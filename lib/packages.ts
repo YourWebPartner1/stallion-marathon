@@ -1,7 +1,25 @@
 import { officialDistancePrices, signaturePackages, studPackages, tiers } from "@/lib/content";
 
 /** Every bookable package, with a stable id so other pages can link straight to it (/book?pkg=id#booking). */
-export type Pkg = { id: string; chapter: "virtual" | "official"; group: string; name: string; detail: string; price: number; address: boolean; tshirt: boolean; kid?: boolean };
+export type Pkg = { id: string; chapter: "virtual" | "official"; group: string; name: string; detail: string; price: number; address: boolean; tshirt: boolean; kid?: boolean; hidden?: boolean };
+
+/**
+ * A ₹1 package for testing real payments end to end (payment, emails, receipt).
+ * It exists only while NEXT_PUBLIC_TEST_PACKAGE=on in Vercel, and even then it is
+ * not listed: only the link /book?pkg=test-1 selects it. Switch it off after testing.
+ */
+export const TEST_PACKAGE_ON = process.env.NEXT_PUBLIC_TEST_PACKAGE === "on";
+const testPackage: Pkg = {
+  id: "test-1",
+  chapter: "virtual",
+  group: "Payment test",
+  name: "Payment test",
+  detail: "Staff payment test, not a race entry",
+  price: 1,
+  address: false,
+  tshirt: false,
+  hidden: true,
+};
 
 export const GST = 0.18;
 
@@ -49,6 +67,7 @@ export const packages: Pkg[] = [
     address: true,
     tshirt: true,
   })),
+  ...(TEST_PACKAGE_ON ? [testPackage] : []),
 ];
 
 /** Price, GST and total in rupees for a package id, worked out the same way on the page and the server. */
