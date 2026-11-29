@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookPanel } from "@/components/book-panel";
+import { BookingForm } from "@/components/booking-form";
 import { FeaturedCardView } from "@/components/featured-chapters";
 import { FactLedger } from "@/components/official-run";
 import { CountLedger, PageHeading } from "@/components/page-heading";
@@ -9,16 +10,15 @@ import { bookingSteps } from "@/lib/content";
 export const metadata: Metadata = {
   alternates: { canonical: "/book" },
   title: "Book Now",
-  description: "Book the Stallion Virtual Run or race day at Gachibowli Stadium on the official website or BookMyShow.",
+  description: "Book the Stallion Virtual Run (19 to 26 January 2027) or Race Day at Gachibowli Stadium on 14 March 2027. Choose your distance or package and send your booking.",
 };
 
 // Short labels for the five booking steps; the sentences are the confirmed wording.
 const stepLabels = ["Chapter", "Distance", "Details", "Pay", "Confirm"];
 
 /**
- * Book Now, in the reference's inner-page layout: heading, the two chapters as
- * cards, a gold-framed panel with both booking channels, the five booking
- * steps, and the terms line.
+ * Book Now: heading, the booking form (chapter, package, details, price with
+ * GST), the panel with both booking channels, the booking steps and the terms.
  */
 export default function BookPage() {
   return (
@@ -72,6 +72,20 @@ export default function BookPage() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section id="booking" aria-labelledby="booking-title" className="scroll-mt-24 px-[max(20px,2.78vw)] py-16">
+        <div className="mb-10 grid gap-y-4 border-b border-ink pb-10 lg:grid-cols-12 lg:gap-x-6">
+          <h2 id="booking-title" className="display m-0 text-[clamp(40px,3.99vw,76px)] leading-none tracking-[-0.02em] lg:col-span-7">
+            Book your place
+          </h2>
+          <p className="m-0 self-end text-base leading-[1.3] text-ink/60 lg:col-span-5 lg:col-start-8 lg:text-right">
+            {process.env.NEXT_PUBLIC_CASHFREE_MODE
+              ? "Choose your chapter and package, add your details, then pay securely online, or send your booking on WhatsApp and pay later."
+              : "Choose your chapter and package, add your details, and send. Our team confirms with a payment link."}
+          </p>
+        </div>
+        <BookingForm />
       </section>
 
       <section aria-label="Where to book" className="px-[max(20px,2.78vw)] py-16">

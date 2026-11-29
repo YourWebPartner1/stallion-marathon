@@ -67,12 +67,13 @@ export function SiteFooter() {
           <Crest height={91} className="bg-[#f2b705] transition-colors group-hover:bg-[#f8f3fe]" />
         </Link>
         <motion.p
-          aria-label={title}
           className="caps m-0 whitespace-nowrap text-[clamp(56px,8.4vw,210px)] leading-[0.9] tracking-[-0.01em] max-[760px]:text-[clamp(44px,13vw,96px)]"
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, amount: 0.6 }}
         >
+          {/* Read as one phrase by screen readers; the letters below are only the animation. */}
+          <span className="sr-only">{title}</span>
           {Array.from(title).map((ch, i) => (
             <span
               key={i}

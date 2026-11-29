@@ -4,6 +4,35 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // The receipt PDF reads the crest from lib/assets, so ship it with the routes that make receipts.
+  outputFileTracingIncludes: {
+    "/api/payments/webhook": ["./lib/assets/**"],
+    "/booking/receipt": ["./lib/assets/**"],
+    "/admin/master": ["./lib/assets/**"],
+  },
+  // Security headers on every response. (Vercel already adds Strict-Transport-Security.)
+  async headers() {
+    const security = [
+      // Other sites may not show these pages inside a frame (stops click-jacking of the booking page).
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+      // Browsers must not guess file types.
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      // Other sites see only our domain, never full addresses (booking pages carry an order number).
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      // Features the site never uses are switched off.
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+    ];
+    return [
+      { source: "/:path*", headers: security },
+      // Payment answers and booking pages are personal: never stored by browsers or shared caches.
+      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
+      { source: "/booking/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+      { source: "/booking", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+      { source: "/admin/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+      { source: "/admin", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+    ];
+  },
   async redirects() {
     return [
       // The Sector Challenges now live on the Volunteers page.

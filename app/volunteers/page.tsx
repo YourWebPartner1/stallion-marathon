@@ -5,7 +5,7 @@ import { FactLedger } from "@/components/official-run";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { RegisterForm } from "@/components/register-form";
 import { ButtonLink } from "@/components/button-link";
-import { challengeHref, challengeSteps, challenges } from "@/lib/content";
+import { challengeHref, challengeSteps, challenges, volunteerRoles, volunteerShifts } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/volunteers" },
@@ -46,12 +46,20 @@ export default function VolunteersPage() {
         />
       </section>
 
+      <section aria-label="Volunteer roles" className="px-[max(20px,2.78vw)] py-16">
+        <FactLedger
+          title="Volunteer roles"
+          aside={{ count: String(volunteerRoles.length), caption: volunteerShifts, link: { label: "Register below", href: "#volunteer" } }}
+          rows={volunteerRoles}
+        />
+      </section>
+
       <section id="volunteer" aria-labelledby="volunteer-title" className="scroll-mt-24 px-[max(20px,2.78vw)] py-16">
         <FormBand
           id="volunteer-title"
           eyebrow="Volunteer with us"
           title="Help bring Chapter I to life."
-          body="Join the team behind Stallion Marathon. Register as a volunteer and we’ll be in touch with roles and timings."
+          body="Join the team behind Stallion Marathon. Choose the role you would like, and we’ll confirm your role and reporting time."
         >
           <RegisterForm kind="volunteer" />
         </FormBand>
@@ -109,6 +117,32 @@ export default function VolunteersPage() {
         >
           <RegisterForm kind="organisation" />
         </FormBand>
+      </section>
+
+      {/* Item #39: ready-made material for HR leads (made by scripts/hr-kit.mjs). */}
+      <section id="hr-kit" aria-labelledby="hr-kit-title" className="scroll-mt-24 px-[max(20px,2.78vw)] pb-[max(64px,5vw)]">
+        <div className="grid gap-y-6 border-y border-ink py-12 lg:grid-cols-12 lg:gap-x-6">
+          <div className="flex flex-col gap-3 lg:col-span-5">
+            <p className="m-0 text-sm text-ink/60">For HR leads</p>
+            <h2 id="hr-kit-title" className="display m-0 text-[clamp(32px,3vw,56px)] leading-none">The HR kit</h2>
+            <p className="m-0 text-base leading-[1.45] text-ink/75">Everything you need to get your colleagues booking: share it on email, print the poster, or show the pitch to your management.</p>
+          </div>
+          <ul className="m-0 grid list-none gap-px bg-ink/15 p-px sm:grid-cols-3 lg:col-span-7">
+            {[
+              { href: "/challenges/stallion-hr-pitch.pdf", title: "One-page pitch", note: "PDF, for HR and management" },
+              { href: "/challenges/stallion-hr-poster.pdf", title: "Office poster", note: "PDF, A4, to print" },
+              { href: "/challenges/stallion-hr-email.txt", title: "Email to staff", note: "Text, ready to copy and send" },
+            ].map((d) => (
+              <li key={d.href} className="bg-navy">
+                <a href={d.href} download className="group flex h-full flex-col gap-2 p-5 no-underline hover:bg-navy-800">
+                  <span className="label text-gold">Download</span>
+                  <span className="display text-[clamp(22px,1.7vw,30px)] leading-[1.1] text-ink">{d.title}</span>
+                  <span className="text-sm text-ink/60">{d.note}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section id="schools" aria-labelledby="schools-title" className="scroll-mt-24 px-[max(20px,2.78vw)] pb-[max(96px,8.33vw)] pt-8">

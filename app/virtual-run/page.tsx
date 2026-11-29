@@ -3,16 +3,7 @@ import { jsonLd, virtualRunEvent } from "@/lib/structured-data";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { FactLedger } from "@/components/official-run";
 import { DistanceChart, PackageGrid, RunnerPanel, StepsLedger } from "@/components/virtual-run";
-import { priceNote, TBA, tiers } from "@/lib/content";
-
-// "Rules to publish" from the content document, in its order.
-const virtualRules = [
-  { label: "Choosing winners", value: TBA, note: "How winners are chosen, for example by time per distance" },
-  { label: "Proof of run", value: TBA, note: "Accepted proof of run and tracking apps" },
-  { label: "Delivery", value: TBA, note: "Delivery areas and timelines for medals and goodie bags" },
-  { label: "One go", value: TBA, note: "Whether each run, and each day of the Two-Day Stallion, is completed in one go" },
-  { label: "Refunds and transfers", value: TBA, note: "Refund and transfer policy" },
-];
+import { priceNote, tiers, virtualRules } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/virtual-run" },
@@ -75,15 +66,14 @@ export default function VirtualRunPage() {
         <StepsLedger />
       </section>
 
-      {/* The five rules the content document lists to publish before launch; each
-          shows "To be announced" until its detail is supplied. */}
+      {/* The five rules the content document lists (item #22): proof, one go, winners, delivery, refunds. */}
       <section aria-label="Rules" className="px-[max(20px,2.78vw)] pb-[max(96px,8.33vw)] pt-16">
         <FactLedger
           title="The rules"
           aside={{
             count: String(virtualRules.length),
-            caption: "Published before the run starts",
-            link: { label: "Read the terms", href: "/terms" },
+            caption: "Rules for the Virtual Run",
+            link: { label: "Refund policy", href: "/refund-policy" },
           }}
           rows={virtualRules}
         />

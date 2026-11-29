@@ -62,8 +62,6 @@ const LABELS: Record<string, string> = {
   date2: "Second choice date",
   slot: "Time slot",
   space: "Space",
-  invited: "Invited by the Stallion team",
-  inviter: "Team member",
   fee: `Understands the ${schoolFee} fee`,
   notes: "Notes",
   featured: "May be featured as a partner",
@@ -75,7 +73,6 @@ const LABELS: Record<string, string> = {
  * filled in, addressed to the team; nothing is stored on this website.
  */
 export function SchoolForm() {
-  const [invited, setInvited] = useState<"" | "Yes" | "No">("");
   const [done, setDone] = useState<{ name: string; link: string } | null>(null);
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -168,29 +165,9 @@ export function SchoolForm() {
           <input id="date2" name="date2" type="date" required className={input} />
         </Field>
         <Choice id="space" label="Space available" options={["Auditorium", "Classroom", "Open ground", "Other"]} />
-        <div>
-          <p id="invited-label" className="m-0 text-sm text-ink/70">
-            Were you invited by our Stallion team?
-          </p>
-          <div role="radiogroup" aria-labelledby="invited-label" className="mt-3 flex gap-6">
-            {(["Yes", "No"] as const).map((v) => (
-              <label key={v} className="flex items-center gap-2 text-base">
-                <input type="radio" name="invited" value={v} required checked={invited === v} onChange={() => setInvited(v)} className="size-5 accent-[#3b1f8e]" />
-                {v}
-              </label>
-            ))}
-          </div>
-        </div>
-        {invited === "Yes" && (
-          <Field id="inviter" label="Name of the team member who invited you" wide>
-            <input id="inviter" name="inviter" required maxLength={120} className={input} />
-          </Field>
-        )}
-        {invited === "No" && (
-          <label className="flex items-start gap-3 text-base sm:col-span-2">
-            <input type="checkbox" name="fee" required className={tick} />I understand the session fee is {schoolFee}.
-          </label>
-        )}
+        <label className="flex items-start gap-3 text-base sm:col-span-2">
+          <input type="checkbox" name="fee" required className={tick} />I understand the session fee is {schoolFee}.
+        </label>
         <Field id="notes" label="Anything else we should know" optional wide>
           <textarea id="notes" name="notes" rows={3} maxLength={600} className={input} />
         </Field>

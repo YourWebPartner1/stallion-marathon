@@ -7,12 +7,11 @@
  * them in as they are confirmed. Open items from the document:
  *  - Official race: distances, prices, early-bird prices, inclusions, premium
  *    ticket details, start time, written venue approval.
- *  - Virtual run: proof-of-run method, how winners are chosen,
- *    prize details, which days count for the Two-Day Stallion, delivery,
- *    GST/fees.
+ *  - Virtual run: prize details. (Proof of run, winners, Two-Day days and
+ *    delivery are set in virtualRules, 28 November 2026.)
  *  - Workshops: dates, venue, speakers, seat booking.
- *  - Sector Challenges: registration form link, attribution, cut-off,
- *    leaderboard visibility, announcement date.
+ *  - Sector Challenges: registration form link. (Attribution, cut-off,
+ *    leaderboard and announcement are set in challengeSteps, 28 November 2026.)
  *  - Brand and legal: dedicated email, partner NGOs, final legal wording.
  */
 
@@ -32,6 +31,8 @@ export const site = {
   whatsapp: "7075701406",
   whatsappDisplay: "+91 70757 01406",
   email: "support@stallionmarathon.com" as string | null,
+  // Item #14 (28 November 2026): when the team answers calls and messages.
+  officeHours: "Monday to Saturday, 10 am to 6 pm",
   // The live address, used for search engines and share links (connected 28 November 2026).
   // NEXT_PUBLIC_SITE_URL can override it, for example on a test copy.
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://stallionmarathon.com").replace(/\/$/, ""),
@@ -80,11 +81,30 @@ export const forms = {
   challengeUrl: null as string | null,
 };
 
+/**
+ * Item #30 (28 November 2026): volunteer roles and when they are needed.
+ * Race-day reporting time is confirmed once the flag-off time is set.
+ */
+export const volunteerRoles = [
+  { label: "Route marshal", value: "Guide runners along the course and keep the route clear and safe.", note: "Race day, 14 March 2027" },
+  { label: "Water station", value: "Hand out water and refreshments, and keep the station tidy.", note: "Race day, 14 March 2027" },
+  { label: "Start and finish", value: "Help runners into their start waves, cheer them home and hand out finisher medals.", note: "Race day, 14 March 2027" },
+  { label: "Baggage and help desk", value: "Look after runners' bags and answer questions at the help desk.", note: "Race day, 14 March 2027" },
+  { label: "First-aid support", value: "Assist the medical team at aid points. Medical and first-aid training preferred.", note: "Race day, 14 March 2027" },
+  { label: "Kids' run helper", value: "Look after the Stud runners (under 12) and their parents at the start and finish.", note: "Race day, 14 March 2027" },
+  { label: "BIB and kit desk", value: "Hand out BIBs and race kits to runners before the race.", note: "In the days before race day" },
+  { label: "Workshops and schools", value: "Support workshop sessions and school visits with the Stallion team and partner NGOs.", note: "January to March 2027, weekends" },
+  { label: "Packing and dispatch", value: "Pack Virtual Run medals and goodie bags for delivery across India.", note: "Late January to February 2027" },
+];
+export const volunteerShifts =
+  "Race-day shifts run from early morning (about 3:30 am) to late morning (about 11 am); the exact reporting time is sent once the flag-off time is set. Shifts before race day are 3 to 4 hours, mostly on weekends.";
+
 /** Until a separate form is supplied, challenges register on the Volunteers page. */
 export const challengeHref = forms.challengeUrl ?? "/volunteers#register-organisation";
 
 /** Where a "Book" button should go. */
-export const bookHref = "/book";
+/** Where a "Book" button goes: straight to the booking form. */
+export const bookHref = "/book#booking";
 
 export const dates = {
   virtualStart: "2027-01-19T00:00:00+05:30",
@@ -169,9 +189,24 @@ export const pillars = [
  * it with scripts/ngo-logos.mjs (it must read well on navy) and list it here. `url`
  * is the NGO's website; while null the logo is not a link.
  */
-export const ngoPartners: { name: string; logo: string; width: number; height: number; url: string | null }[] = [
-  { name: "Animal Warriors Conservation Society", logo: "/ngo/animal-warriors.webp", width: 900, height: 399, url: null },
-  { name: "Kacche Raaste Nature Awareness Center", logo: "/ngo/kacche-raaste.webp", width: 1024, height: 409, url: null },
+// Items #4 and #5, from the NGOs' own public information (28 November 2026). Kacche Raaste has no website online yet.
+export const ngoPartners: { name: string; logo: string; width: number; height: number; url: string | null; about: string }[] = [
+  {
+    name: "Animal Warriors Conservation Society",
+    logo: "/ngo/animal-warriors.webp",
+    width: 900,
+    height: 399,
+    url: "https://www.awcsindia.org",
+    about: "A Hyderabad charity that rescues and treats injured and stray animals, birds and snakes, runs a shelter at Ameenpur, and teaches communities to live alongside wildlife.",
+  },
+  {
+    name: "Kacche Raaste Nature Awareness Center",
+    logo: "/ngo/kacche-raaste.webp",
+    width: 1024,
+    height: 409,
+    url: null,
+    about: "A nature awareness park at Annaram, near Hyderabad, where children and families learn about birds, reptiles, forests and sustainable living through guided walks and hands-on sessions.",
+  },
 ];
 
 export type Tier = {
@@ -229,10 +264,45 @@ export const winnersGet = [
   "A premium ticket to the official Stallion Marathon on 14 March 2027, valid for any race category you choose",
 ];
 
+/**
+ * Virtual Run rules (item #22). Decided 28 November 2026 without waiting for
+ * Maya; change any line here and the Virtual Run page, FAQ and booking emails
+ * follow.
+ */
+export const virtualApps = "Strava, Garmin Connect, Nike Run Club, Google Fit, Apple Fitness, Samsung Health or Adidas Running";
+export const virtualSubmitBy = "26 January 2027, 12 noon";
+export const virtualSubmitHow = `Send a screenshot of your run, with your booking number, on WhatsApp to ${site.whatsappDisplay} by ${virtualSubmitBy}.`;
+export const virtualRules = [
+  {
+    label: "Proof of run",
+    value: `A screenshot from ${virtualApps} showing your name, the date, the distance and your time. Treadmill runs count, with a photo of the treadmill screen.`,
+    note: virtualSubmitHow,
+  },
+  {
+    label: "One go",
+    value: "Each distance is one continuous run, recorded as a single activity; short stops are fine. Two-Day Stallion: 25 km on each of any two days from 19 to 26 January, each day in one go.",
+  },
+  {
+    label: "Choosing winners",
+    value: "The fastest finishing time in each distance, for men and women separately, from accepted proof.",
+    note: "Winners are announced on Republic Day, 26 January 2027.",
+  },
+  {
+    label: "Delivery",
+    value: "Medals and goodie bags go anywhere in India with a courier pin code, dispatched within 3 to 4 weeks of the results.",
+    note: "You get a tracking number on WhatsApp or email. If an address is wrong, we contact you once; sending again is at your cost.",
+  },
+  {
+    label: "Refunds",
+    value: "Tickets are non-refundable.",
+    note: "See the refund policy.",
+  },
+];
+
 export const virtualSteps = [
   { title: "Book", body: "Book your distance on this website or on BookMyShow." },
   { title: "Run", body: "Run between 19 and 26 January 2027, anywhere you like." },
-  { title: "Submit", body: "Submit your run. How to submit will be announced before the start." },
+  { title: "Submit", body: "Send a screenshot of your run with your booking number on WhatsApp by 26 January 2027, 12 noon." },
   { title: "Results", body: "Watch for results on Republic Day, 26 January 2027." },
   { title: "Receive", body: "Receive your medal and goodie bag at home. Winners also receive their trophy and prize." },
 ];
@@ -417,6 +487,8 @@ export type Workshop = {
   id: string;
   title: string;
   body: string;
+  /** The partner NGO that runs it, when one does (item #7). */
+  by?: string;
   phase: "before" | "after";
 };
 
@@ -424,8 +496,8 @@ export const workshops: Workshop[] = [
   { id: "w01", phase: "before", title: "How to Run", body: "Pace, breathing and form for your first or fastest run." },
   { id: "w02", phase: "before", title: "How to Golf", body: "A calm, skilful game you can take up at any age." },
   { id: "w03", phase: "before", title: "Diet for a Working Day", body: "Eat for energy when you sit at a desk all day." },
-  { id: "w13", phase: "before", title: "Snake Awareness Programme", body: "The different kinds of snakes and the habitats they live in." },
-  { id: "w14", phase: "before", title: "Reptile Interaction", body: "How reptiles react and where they live, from the largest plant-eating lizard to desert lizards." },
+  { id: "w13", phase: "before", title: "Snake Awareness Programme", body: "The different kinds of snakes and the habitats they live in.", by: "Animal Warriors Conservation Society" },
+  { id: "w14", phase: "before", title: "Reptile Interaction", body: "How reptiles react and where they live, from the largest plant-eating lizard to desert lizards.", by: "Kacche Raaste Nature Awareness Center" },
   { id: "w04", phase: "after", title: "Physical Wellbeing", body: "Recover well and keep your body moving." },
   { id: "w05", phase: "after", title: "Self-Defence", body: "Practical moves and awareness to stay safe." },
   { id: "w06", phase: "after", title: "Beating Short Attention Span", body: "Focus habits that work in a distracted world." },
@@ -451,11 +523,13 @@ export const challengePrizes = [
   { title: "Winning organisation", body: "A trophy, a stage mention on race day and special-edition medals for its participants." },
 ];
 
+// Item #29 (28 November 2026): cut-off, how a booking counts, announcement, no public leaderboard.
+export const challengeCutoff = "28 February 2027";
 export const challengeSteps = [
   "The HR lead registers the organisation.",
-  "Employees book on the official website or BookMyShow, selecting the organisation.",
-  "Bookings are counted until the cut-off date, to be announced.",
-  "Winners are announced at a date to be confirmed.",
+  `Employees book on the official website and type the organisation's name in "Organisation or team". BookMyShow bookers send their booking ID and organisation name on WhatsApp to ${site.whatsappDisplay}.`,
+  `Bookings are counted until ${challengeCutoff}. There is no public leaderboard: each registered HR lead can ask us for their organisation's count at any time.`,
+  "Winners are announced on stage on race day, 14 March 2027.",
 ];
 
 /** Redesign brief, scene 8: the four causes. A partner is shown once it is confirmed. */
@@ -502,6 +576,11 @@ export const faqs: FaqGroup[] = [
       { q: "How much does it cost?", a: "5 km ₹599, 8 km ₹699, 10 km ₹799, 15 km ₹899, 21 km ₹1,199, 42 km ₹1,299, Two-Day Stallion ₹1,599." },
       { q: "What do I get?", a: "A finisher's medal and a goodie bag delivered to your home, and free workshops if you can attend in Hyderabad." },
       { q: "What do winners get?", a: "A prize, recognition, a trophy delivered to your home, and a premium ticket to the official race on 14 March 2027 in any category you choose." },
+      { q: "How do I submit my run?", a: virtualSubmitHow },
+      { q: "Which apps can I use? Can I run on a treadmill?", a: `${virtualApps}. The screenshot must show your name, the date, the distance and your time. Treadmill runs count, with a photo of the treadmill screen.` },
+      { q: "Do I have to run the distance in one go?", a: "Yes. Each distance is one continuous run, recorded as a single activity; short stops are fine. For the Two-Day Stallion, run 25 km on each of any two days from 19 to 26 January, each day in one go." },
+      { q: "How are winners chosen?", a: "By the fastest finishing time in each distance, for men and women separately, from accepted proof. Winners are announced on Republic Day, 26 January 2027." },
+      { q: "When will my medal arrive?", a: "Medals and goodie bags go anywhere in India with a courier pin code, within 3 to 4 weeks of the results. You get a tracking number on WhatsApp or email." },
     ],
   },
   {
@@ -526,6 +605,10 @@ export const faqs: FaqGroup[] = [
     items: [
       { q: "Are the workshops free?", a: "Yes, for virtual run participants who can attend in Hyderabad." },
       { q: "Can my company take part?", a: "Yes, through the Sector Challenges for Corporate, Hospital, Pharmacy and Bank organisations. HR leads register their organisation." },
+      {
+        q: "How does my booking count for my organisation?",
+        a: `Book on this website and type your organisation's name in "Organisation or team". If you booked on BookMyShow, send your booking ID and organisation name on WhatsApp to ${site.whatsappDisplay}. Bookings count until ${challengeCutoff}, and winners are announced on stage on race day, 14 March 2027.`,
+      },
       { q: "Can my school or college take part?", a: "Yes. Stallion for Schools & Colleges brings an animal care and wildlife workshop to your campus. Register on the Schools & Colleges page." },
       { q: "Can I volunteer?", a: "Yes. Fill in the form on the Volunteers page." },
     ],

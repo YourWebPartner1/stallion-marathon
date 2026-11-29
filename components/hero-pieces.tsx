@@ -111,7 +111,17 @@ export function HeroPieces() {
     }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const phone = window.matchMedia("(max-width: 640px)").matches;
+    // Below 1024px the hero stacks (text, then the artwork). Pieces then sit around the artwork
+    // using the phone spots, measured from where the artwork really is, so sideways phones and
+    // tablets never put a piece on the headline.
+    let stacked = false;
+    let figTop = 0;
+    let figW = 0;
+    // Wide layout: the gap under STALLION, the text column and the artwork, in px from the stage top.
+    let titleBottom = 0;
+    let textTop = 0;
+    let textBottom = 0;
+    let figH = 0;
 
     const scenes = { back: new THREE.Scene(), front: new THREE.Scene() };
 
@@ -137,6 +147,22 @@ export function HeroPieces() {
     const resize = () => {
       width = stage.clientWidth;
       height = stage.clientHeight;
+      stacked = window.matchMedia("(max-width: 1023px)").matches;
+      // Offsets ignore the entrance animations' transforms, so these are the resting places.
+      const topOf = (node: Element | null) => {
+        let t = 0;
+        for (let el = node as HTMLElement | null; el && el !== stage; el = el.offsetParent as HTMLElement | null) t += el.offsetTop;
+        return t;
+      };
+      const fig = stage.querySelector("figure");
+      const title = stage.querySelector("h1");
+      const text = fig?.previousElementSibling as HTMLElement | null | undefined;
+      figTop = topOf(fig);
+      figW = fig?.offsetWidth ?? 0;
+      figH = fig?.offsetHeight ?? 0;
+      titleBottom = title ? topOf(title) + title.offsetHeight : 0;
+      textTop = text ? topOf(text) : 0;
+      textBottom = text ? textTop + text.offsetHeight : 0;
       outlineWidth.value = Math.max(1.6, Math.min(4.2, width * 0.0024));
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * quality;
       for (const r of Object.values(gl)) {
@@ -184,7 +210,32 @@ export function HeroPieces() {
 
     // Where a piece rests, in world units (x right, y up, origin at the stage centre).
     const restOf = (p: Piece) => {
-      const s = phone ? p.spot.phone : p.spot;
+      if (stacked && figW) {
+        // Phone spots were drawn on a 375px screen, where the artwork starts 185.7vw down and is 89.4vw wide.
+        const s = p.spot.phone;
+        const unit = figW / 89.4;
+        return { x: (s.x / 100) * width - width / 2, y: height / 2 - (figTop + (s.y - 185.7) * unit), size: s.size * unit };
+      }
+      const s = p.spot;
+      // Laptops and monitors: the text column's height does not grow with the screen width, so
+      // pieces placed in vw alone land on the headline below about 1366px. Anchor them instead
+      // (offsets as drawn on a 1536px screen): medal and card in the gap under STALLION, token
+      // and coin under the text, horseshoe and bib at the same points of the artwork.
+      if (figH && textBottom > textTop) {
+        const vw = width / 100;
+        const x = (s.x / 100) * width - width / 2;
+        const gap = textTop - titleBottom;
+        const above: Partial<Record<PieceKind, number>> = { medal: -1.6, card: -3.6 };
+        const below: Partial<Record<PieceKind, number>> = { token: 3.6, coin: 8.6 };
+        const onArt: Partial<Record<PieceKind, number>> = { horseshoe: 0.05, bib: 0.776 };
+        const k = s.kind;
+        if (above[k] !== undefined && gap > 0) {
+          const size = Math.min(s.size * vw, gap * 0.8);
+          return { x, y: height / 2 - ((titleBottom + textTop) / 2 + above[k]! * vw), size };
+        }
+        if (below[k] !== undefined) return { x, y: height / 2 - (textBottom + below[k]! * vw), size: s.size * vw };
+        if (onArt[k] !== undefined) return { x, y: height / 2 - (figTop + onArt[k]! * figH), size: s.size * vw };
+      }
       return {
         x: (s.x / 100) * width - width / 2,
         y: height / 2 - (s.y / 100) * width,

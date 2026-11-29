@@ -5,7 +5,11 @@ import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { FitText } from "@/components/fit-text";
 import { useIntroReady } from "@/lib/intro";
-import { HeroPieces } from "@/components/hero-pieces";
+import dynamic from "next/dynamic";
+
+// The 3D pieces (three.js, the largest script on the site) load after the hero is on screen,
+// so phones show the page first. They are overlays, so nothing moves when they arrive.
+const HeroPieces = dynamic(() => import("@/components/hero-pieces").then((m) => m.HeroPieces), { ssr: false });
 
 type Art = { src: string; alt: string; width: number; height: number } | null;
 

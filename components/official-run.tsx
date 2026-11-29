@@ -62,15 +62,17 @@ export function RacePanel() {
 
         <span aria-hidden className="w-px self-stretch bg-[#f8f3fe]/20 max-[900px]:h-px max-[900px]:w-full" />
 
-        <dl className="m-0 flex w-full flex-1 flex-col">
+        <div className="flex w-full flex-1 flex-col">
           <p className="m-0 pb-2 text-sm text-[#f8f3fe]/60">The essentials</p>
-          {facts.map((f) => (
-            <div key={f.label} className="grid grid-cols-[minmax(110px,40%)_1fr] gap-4 border-b border-[#f2b705]/80 py-4">
-              <dt className="text-sm text-[#f8f3fe]/60">{f.label}</dt>
-              <dd className={`m-0 text-lg leading-[1.3] [overflow-wrap:anywhere] ${f.value === TBA ? "italic text-[#f8f3fe]/60" : ""}`}>{f.value}</dd>
-            </div>
-          ))}
-        </dl>
+          <dl className="m-0 flex flex-col">
+            {facts.map((f) => (
+              <div key={f.label} className="grid grid-cols-[minmax(110px,40%)_1fr] gap-4 border-b border-[#f2b705]/80 py-4">
+                <dt className="text-sm text-[#f8f3fe]/60">{f.label}</dt>
+                <dd className={`m-0 text-lg leading-[1.3] [overflow-wrap:anywhere] ${f.value === TBA ? "italic text-[#f8f3fe]/60" : ""}`}>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </motion.div>
   );
@@ -114,11 +116,12 @@ export function FactLedger({
             className="group grid min-h-[120px] grid-cols-12 items-baseline gap-x-[var(--g)] border-b border-ink/15 pb-[46px] pt-10"
           >
             <span className="col-span-1 text-sm tabular-nums text-ink/60">{String(i + 1).padStart(2, "0")}</span>
-            <span className="display col-span-6 -my-[0.2em] py-[0.2em] max-[1080px]:leading-[1.05] min-[1081px]:overflow-hidden min-[1081px]:text-ellipsis min-[1081px]:whitespace-nowrap text-[clamp(32px,3.33vw,64px)] leading-none tracking-[-0.02em] min-[1081px]:col-span-5">
+            {/* On phones the label sits above the text, so longer rules get the full width. */}
+            <span className="display col-span-6 -my-[0.2em] py-[0.2em] max-[1080px]:leading-[1.05] max-[700px]:col-span-11 min-[1081px]:overflow-hidden min-[1081px]:text-ellipsis min-[1081px]:whitespace-nowrap text-[clamp(32px,3.33vw,64px)] leading-none tracking-[-0.02em] min-[1081px]:col-span-5">
               {r.label}
             </span>
-            <span className="col-span-5 flex flex-col gap-1 min-[1081px]:col-span-6">
-              <span className={`text-[clamp(20px,1.57vw,30px)] leading-[1.15] ${r.value === TBA ? "italic text-ink/60" : ""}`}>{r.value}</span>
+            <span className="col-span-5 flex flex-col gap-1 max-[700px]:col-span-11 max-[700px]:col-start-2 max-[700px]:mt-3 min-[1081px]:col-span-6">
+              <span className={`text-[clamp(20px,1.57vw,30px)] leading-[1.15] max-[700px]:text-lg max-[700px]:leading-[1.35] ${r.value === TBA ? "italic text-ink/60" : ""}`}>{r.value}</span>
               {r.note && <span className="text-base leading-[1.2] text-ink/60">{r.note}</span>}
             </span>
           </li>
@@ -472,7 +475,7 @@ export function OfficialPackages() {
                 </div>
 
                 <Link
-                  href={bookHref}
+                  href={`/book?pkg=${pkg.id}#booking`}
                   className={`group flex items-center justify-between gap-4 px-5 py-4 text-base font-bold tracking-[-0.01em] transition-colors duration-300 bg-[#c6f432] text-[#1e1146] ${
                     dark ? "hover:bg-[#f8f3fe]" : "hover:bg-[#3b1f8e] hover:text-[#f8f3fe]"
                   }`}

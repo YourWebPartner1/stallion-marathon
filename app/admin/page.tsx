@@ -1,0 +1,271 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import Link from "next/link";
+import { Suspense } from "react";
+import { ADMIN_COOKIE, adminIsSetUp, isValidSession } from "@/lib/admin-auth";
+import { applyFilter, istDate, readFilter, summarise, type BookingFilter } from "@/lib/admin-bookings";
+import { packages } from "@/lib/packages";
+import { ADD_ON_PRICE } from "@/lib/package-logic";
+import { listBookings, storeIsLive } from "@/lib/store";
+
+export const metadata: Metadata = {
+  title: "Bookings (team)",
+  robots: { index: false, follow: false },
+};
+
+type Search = Record<string, string | string[] | undefined>;
+const PER_PAGE = 100;
+const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+const field = "mt-1 block w-full border border-ink/30 bg-transparent px-3 py-2 text-base text-ink";
+
+/** The team's bookings page: password login, then every booking with search, filters and a CSV download. */
+export default function AdminPage({ searchParams }: { searchParams: Promise<Search> }) {
+  return (
+    <div className="theme-light bg-navy text-ink">
+      <section className="px-[max(20px,2.78vw)] pb-24 pt-[max(120px,9.44vw)]">
+        <Suspense fallback={<p className="m-0 text-lg">Loading…</p>}>
+          <Admin searchParams={searchParams} />
+        </Suspense>
+      </section>
+    </div>
+  );
+}
+
+async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
+  const [jar, params] = await Promise.all([cookies(), searchParams]);
+  if (!isValidSession(jar.get(ADMIN_COOKIE)?.value)) return <Login error={String(params.error ?? "")} />;
+
+  const filter = readFilter(params);
+  const all = await listBookings();
+  const shown = applyFilter(all, filter);
+  const totals = summarise(all);
+  const page = Math.max(1, Number(params.page) || 1);
+  const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
+  const rows = shown.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const qs = (f: Partial<BookingFilter> & { page?: number }) => {
+    const p = new URLSearchParams();
+    const m = { ...filter, ...f };
+    for (const [k, v] of Object.entries(m)) if (v) p.set(k, String(v));
+    const s = p.toString();
+    return s ? `?${s}` : "";
+  };
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-6">
+        <div>
+          <p className="label m-0 text-gold">Team only</p>
+          <h1 className="display m-0 text-[clamp(36px,3.4vw,64px)] leading-none">Bookings</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/admin/coupons" className="label inline-flex border border-ink/40 px-5 py-3 text-[0.8rem] text-ink no-underline hover:bg-ink hover:text-navy">
+            Coupons
+          </Link>
+          <a href="/admin/master" className="label inline-flex bg-[#3b1f8e] px-5 py-3 text-[0.8rem] font-bold text-[#f8f3fe] no-underline hover:bg-[#1e1146]">
+            Master sheet (Excel)
+          </a>
+          <a href={`/admin/export${qs({ page: undefined })}`} className="label inline-flex bg-[#c6f432] px-5 py-3 text-[0.8rem] font-bold text-[#1e1146] no-underline hover:bg-[#3b1f8e] hover:text-[#f8f3fe]">
+            Download CSV ({shown.length})
+          </a>
+          <form method="post" action="/api/admin/logout">
+            <button type="submit" className="label cursor-pointer border border-ink/40 bg-transparent px-5 py-3 text-[0.8rem] text-ink hover:bg-ink hover:text-navy">
+              Sign out
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {!storeIsLive() && (
+        <p role="note" className="m-0 border border-[#b42318]/40 bg-[#b42318]/10 px-4 py-3 text-sm">
+          Test mode: bookings are kept in a file on this computer. On the live site, connect the Upstash database in Vercel so bookings are stored safely.
+        </p>
+      )}
+
+      <dl className="m-0 grid grid-cols-2 gap-px bg-ink/15 p-px md:grid-cols-3 xl:grid-cols-6">
+        {(
+          [
+            ["Paid bookings", String(totals.paid)],
+            ["Collected (incl. GST)", rupees(totals.revenue)],
+            ["GST in that", rupees(totals.gst)],
+            ["Virtual Run · Race Day", `${totals.virtual} · ${totals.official}`],
+            ["Pay-later requests", String(totals.payLater)],
+            ["Coupon discounts given", rupees(totals.discounts)],
+          ] as const
+        ).map(([k, v]) => (
+          <div key={k} className="bg-navy p-4">
+            <dt className="text-sm text-ink/60">{k}</dt>
+            <dd className="m-0 mt-1 text-2xl font-semibold tabular-nums">{v}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {totals.byPkg.length > 0 && (
+        <p className="m-0 text-sm leading-[1.6] text-ink/70">
+          <span className="text-ink/50">Paid by package: </span>
+          {totals.byPkg.map((p) => `${p.name} ${p.count}`).join(" · ")}
+        </p>
+      )}
+
+      <form method="get" action="/admin" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.5fr_auto] lg:items-end">
+        <label className="text-sm text-ink/70">
+          Search name, phone, email, booking or payment ID
+          <input name="q" defaultValue={filter.q} className={field} />
+        </label>
+        <label className="text-sm text-ink/70">
+          Status
+          <select name="status" defaultValue={filter.status} className={field}>
+            <option value="">All</option>
+            <option value="paid">Paid</option>
+            <option value="pay-later">Pay later</option>
+          </select>
+        </label>
+        <label className="text-sm text-ink/70">
+          Chapter
+          <select name="chapter" defaultValue={filter.chapter} className={field}>
+            <option value="">Both</option>
+            <option value="virtual">Virtual Run</option>
+            <option value="official">Race Day</option>
+          </select>
+        </label>
+        <label className="text-sm text-ink/70">
+          Package
+          <select name="pkg" defaultValue={filter.pkg} className={field}>
+            <option value="">All packages</option>
+            {packages.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.chapter === "virtual" ? "Virtual" : "Race"} · {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="flex gap-2">
+          <button type="submit" className="label cursor-pointer border-0 bg-[#3b1f8e] px-5 py-3 text-[0.8rem] text-[#f8f3fe]">
+            Apply
+          </button>
+          <Link href="/admin" className="label inline-flex items-center border border-ink/30 px-4 py-3 text-[0.8rem] text-ink no-underline">
+            Clear
+          </Link>
+        </div>
+      </form>
+
+      <p className="m-0 text-sm text-ink/60">
+        {shown.length} of {all.length} bookings{pages > 1 ? ` · page ${page} of ${pages}` : ""}. Click a row for the full details.
+      </p>
+
+      {rows.length === 0 ? (
+        <p className="m-0 border border-ink/15 p-8 text-center text-lg text-ink/70">No bookings{all.length ? " match these filters" : " yet"}.</p>
+      ) : (
+        <div className="flex flex-col border-t border-ink/20">
+          {rows.map((b) => (
+            <details key={b.orderId} className="group border-b border-ink/15">
+              <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-3 hover:bg-ink/5 md:grid-cols-[150px_100px_1.2fr_1.4fr_130px_100px] md:items-center">
+                <span className="text-sm text-ink/60 md:order-none">{istDate(b.at)}</span>
+                <span className={`label w-fit px-2 py-1 text-[0.7rem] ${b.status === "paid" ? "bg-[#c6f432] text-[#1e1146]" : "bg-ink/10 text-ink"}`}>
+                  {b.status === "paid" ? "Paid" : "Pay later"}
+                </span>
+                <span className="font-semibold">
+                  {b.runner}
+                  {b.guardian ? <span className="font-normal text-ink/60"> (parent: {b.guardian})</span> : null}
+                  {b.group ? <span className="block text-xs font-normal text-ink/60">{b.group}</span> : null}
+                </span>
+                <span className="text-sm">
+                  {b.pkgName} <span className="text-ink/60">· {b.chapter === "virtual" ? "Virtual" : "Race Day"}</span>
+                  {b.bib ? <span className="block text-xs text-ink/60">BIB {b.bib}</span> : null}
+                </span>
+                <span className="text-sm tabular-nums">{b.phone}</span>
+                <span className="text-right font-semibold tabular-nums">{rupees(b.total)}</span>
+              </summary>
+              <dl className="m-0 grid gap-x-8 gap-y-2 pb-5 pl-0 text-sm sm:grid-cols-2 md:pl-[150px]">
+                {(
+                  [
+                    ["Booking", b.ref],
+                    ["BIB number", b.bib ? String(b.bib) : undefined],
+                    ["Order ID", b.status === "paid" ? (b.order ?? b.orderId) : "-"],
+                    ["Group", b.group],
+                    ["Email", b.email],
+                    ["Date of birth, gender", b.born],
+                    ["City", b.city],
+                    ["T-shirt", b.tshirt],
+                    ["Race distance", b.distance],
+                    ["Shorts", b.shorts],
+                    ["Workshops", b.workshops?.join(", ")],
+                    ["Workshop add-on", b.addOn ? `Yes (${rupees(ADD_ON_PRICE)} + GST)` : undefined],
+                    ["Pick-up and drop", b.pickup],
+                    ["Health check", b.health],
+                    ["Company and GSTIN", b.gstin],
+                    ["Delivery address", b.address],
+                    ["Emergency contact", b.emergency],
+                    ["Organisation and notes", b.extra],
+                    ["Amount", `${rupees(b.price)}${b.discount ? ` - ${rupees(b.discount)} (${b.coupon})` : ""}${b.addOn ? ` + add-on ${rupees(ADD_ON_PRICE)}` : ""} + GST ${rupees(b.gst)} = ${rupees(b.total)}`],
+                    ["Payment", b.status === "paid" ? `${b.method ?? ""} · ${b.paymentId ?? ""}` : "Not paid yet (WhatsApp request)"],
+                  ] as [string, string | undefined][]
+                )
+                  .filter(([, v]) => v)
+                  .map(([k, v]) => (
+                    <div key={k} className="grid grid-cols-[140px_1fr] gap-3">
+                      <dt className="text-ink/60">{k}</dt>
+                      <dd className="m-0 [overflow-wrap:anywhere]">{v}</dd>
+                    </div>
+                  ))}
+                {b.status === "paid" && (
+                  <div className="flex gap-4 sm:col-span-2">
+                    <a href={`/booking?order=${encodeURIComponent(b.order ?? b.orderId)}`} target="_blank" rel="noopener noreferrer" className="underline">
+                      Booking page
+                    </a>
+                    <a href={`/booking/receipt?order=${encodeURIComponent(b.order ?? b.orderId)}`} target="_blank" rel="noopener noreferrer" className="underline">
+                      Receipt (PDF)
+                    </a>
+                  </div>
+                )}
+              </dl>
+            </details>
+          ))}
+        </div>
+      )}
+
+      {pages > 1 && (
+        <nav aria-label="Pages" className="flex flex-wrap gap-2">
+          {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+            <Link
+              key={n}
+              href={`/admin${qs({ page: n })}`}
+              aria-current={n === page ? "page" : undefined}
+              className={`border px-3 py-1 text-sm no-underline ${n === page ? "border-ink bg-ink text-navy" : "border-ink/30 text-ink"}`}
+            >
+              {n}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}
+
+function Login({ error }: { error: string }) {
+  const message =
+    error === "wrong"
+      ? "That password is not right."
+      : error === "wait"
+        ? "Too many tries. Please wait 15 minutes."
+        : error === "setup" || !adminIsSetUp()
+          ? "The admin password is not set up yet (ADMIN_PASSWORD, at least 8 characters)."
+          : "";
+  return (
+    <form method="post" action="/api/admin/login" className="mx-auto flex max-w-md flex-col gap-5 border-t border-ink/25 pt-8">
+      <p className="label m-0 text-gold">Team only</p>
+      <h1 className="display m-0 text-[clamp(32px,3vw,52px)] leading-none">Bookings</h1>
+      <label className="text-sm text-ink/70">
+        Admin password
+        <input type="password" name="password" required autoComplete="current-password" className={field} />
+      </label>
+      {message && (
+        <p role="alert" className="m-0 bg-[#b42318]/10 px-3 py-2 text-sm text-[#8a1c1c]">
+          {message}
+        </p>
+      )}
+      <button type="submit" className="label cursor-pointer border-0 bg-[#c6f432] px-6 py-4 text-[0.8rem] font-bold text-[#1e1146] hover:bg-[#3b1f8e] hover:text-[#f8f3fe]">
+        Sign in
+      </button>
+    </form>
+  );
+}
