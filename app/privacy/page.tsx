@@ -40,7 +40,7 @@ export default function PrivacyPage() {
           heading: "Payments",
           body: [
             "Online payments on this website are processed by Cashfree Payments. Your card, UPI or bank details go straight to Cashfree and are never seen or stored by us. We receive the payment confirmation and the booking details you entered, to manage your place. Cashfree's own privacy policy also applies.",
-            "When you book, online or with \"book now, pay later\", we keep the booking details you entered (name, contact details, date of birth, T-shirt size, delivery address, emergency contact) and, for online payments, the payment confirmation, in a secure database. Only our team can see them, behind a password, and we use them only to manage your place, deliveries and race-day arrangements.",
+            "When you book, online or by WhatsApp request, we keep the booking details you entered (name, contact details, date of birth, T-shirt size, delivery address, emergency contact) and, for online payments, the payment confirmation, in a secure database. Only our team can see them, behind a password, and we use them only to manage your place, deliveries and race-day arrangements.",
           ],
         },
         {

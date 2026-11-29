@@ -172,7 +172,7 @@ function notCompleted(reason?: string) {
     reason && !/abort|cancel|closed|dropped/i.test(reason)
       ? ` (${reason.replace(/[.\s]+$/, "")})`
       : "";
-  return `Payment not completed${why}. You can try again, or book now and pay later.`;
+  return `Payment not completed${why}. Please try again.`;
 }
 
 // The open payment, kept for this browser tab so a reload or a Back press can still find a payment that went through.
@@ -1531,6 +1531,9 @@ export function BookingForm() {
                             : `Pay ${rupees(total)} now`}
                       </button>
                     )}
+                    {/* Once online payment is on, everyone pays online; the WhatsApp request stays only for
+                        VIP applications, or while payments are off (the live site until the live keys are in). */}
+                    {(!ONLINE || application) && (
                     <button
                       type="submit"
                       value="whatsapp"
@@ -1541,12 +1544,9 @@ export function BookingForm() {
                           : "border-0 bg-[#c6f432] text-[#1e1146] hover:bg-[#f8f3fe]"
                       }`}
                     >
-                      {application
-                        ? "Send VIP application"
-                        : ONLINE
-                          ? "Or book now, pay later"
-                          : "Send booking request"}
+                      {application ? "Send VIP application" : "Send booking request"}
                     </button>
+                    )}
                     {error && (
                       <p
                         role="alert"
@@ -1559,7 +1559,7 @@ export function BookingForm() {
                       {application
                         ? "Black Stallion VIP is by application (20 to 30 places). This sends your application on WhatsApp, and our team calls you back to confirm."
                         : ONLINE
-                          ? "Secure payment by Cashfree: UPI, cards, net banking and wallets. Pay later sends your booking on WhatsApp and our team replies with a payment link."
+                          ? "Secure payment by Cashfree: UPI, cards, net banking and wallets."
                           : "This opens WhatsApp with your booking filled in. Our team replies with a secure payment link."}
                     </p>
                   </>

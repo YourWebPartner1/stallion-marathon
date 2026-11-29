@@ -81,7 +81,7 @@ export default function BookPage() {
           </h2>
           <p className="m-0 self-end text-base leading-[1.3] text-ink/60 lg:col-span-5 lg:col-start-8 lg:text-right">
             {process.env.NEXT_PUBLIC_CASHFREE_MODE
-              ? "Choose your chapter and package, add your details, then pay securely online, or send your booking on WhatsApp and pay later."
+              ? "Choose your chapter and package, add your details, then pay securely online."
               : "Choose your chapter and package, add your details, and send. Our team confirms with a payment link."}
           </p>
         </div>
