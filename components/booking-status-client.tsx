@@ -36,6 +36,28 @@ export function AutoRefresh({ every = 4, pending = true }: { every?: number; pen
   );
 }
 
+/** "Payment started at 8:10 pm · waiting 5 min 12 s", counting up every second while a payment is pending. */
+export function WaitTimer({ since }: { since: string }) {
+  const start = Date.parse(since);
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (!Number.isFinite(start)) return null;
+  const at = new Date(start).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true });
+  const secs = now === null ? null : Math.max(0, Math.floor((now - start) / 1000));
+  const waited = secs === null ? "" : secs < 60 ? `${secs} s` : `${Math.floor(secs / 60)} min ${String(secs % 60).padStart(2, "0")} s`;
+  return (
+    <p className="m-0 text-base text-ink/70 tabular-nums">
+      Payment started at <strong>{at}</strong>
+      {waited && <> · waiting {waited}</>}
+    </p>
+  );
+}
+
 /** Opens the browser's print dialog for the confirmation page. */
 export function PrintButton() {
   return (

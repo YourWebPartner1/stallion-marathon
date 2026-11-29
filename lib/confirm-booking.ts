@@ -147,7 +147,7 @@ export async function loadPaidBooking(orderId: string): Promise<PaidBooking | nu
 /** What the booking status page shows for an order. */
 export type BookingStatus =
   | { state: "paid"; booking: PaidBooking }
-  | { state: "pending"; orderId: string; ref: string; pkg: Pkg | null; total: number; runners?: number }
+  | { state: "pending"; orderId: string; ref: string; pkg: Pkg | null; total: number; runners?: number; startedAt?: string }
   | { state: "failed"; orderId: string; ref: string; pkg: Pkg | null; total: number; runners?: number; reason: string; expired: boolean }
   | { state: "notfound" };
 
@@ -180,7 +180,7 @@ export async function bookingStatus(orderId: string): Promise<BookingStatus> {
   // counts as still processing for 15 minutes after the attempt started.
   const recent = latest?.payment_time ? Date.now() - new Date(latest.payment_time).getTime() < 15 * 60_000 : false;
   if (order.order_status === "ACTIVE" && (latest?.payment_status === "PENDING" || (latest?.payment_status === "NOT_ATTEMPTED" && recent)))
-    return { state: "pending", ...base };
+    return { state: "pending", ...base, startedAt: latest?.payment_time ? new Date(latest.payment_time).toISOString() : undefined };
   if (order.order_status === "PAID" && !paid) return { state: "failed", ...base, reason: "The amount paid does not match the package. Our team will contact you.", expired: false };
 
   const expired = order.order_status === "EXPIRED" || order.order_status === "TERMINATED";
