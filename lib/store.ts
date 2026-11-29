@@ -16,7 +16,7 @@ import type { Coupon, CouponRule } from "@/lib/coupons";
 export type BookingRecord = {
   orderId: string;
   ref: string;
-  status: "paid" | "pay-later";
+  status: "paid" | "pay-later" | "refunded";
   at: string; // ISO time: paid, or requested for pay-later
   chapter: "virtual" | "official";
   pkgId: string;
@@ -45,6 +45,9 @@ export type BookingRecord = {
   discount?: number;
   /** Bib number, given when a Race Day booking is paid (see lib/bibs.ts). */
   bib?: number;
+  /** Refunds (from Cashfree): when, and how much of this row (₹). A partial refund leaves the row paid. */
+  refundedAt?: string;
+  refunded?: number;
   /** Extra details from Maya's tracker (see lib/package-logic.ts). */
   distance?: string;
   shorts?: string;
@@ -123,6 +126,7 @@ type FileDb = {
   couponUses?: Record<string, string[]>;
   bibs?: Record<string, number>;
   bibSeq?: Record<string, number>;
+  refundedOrders?: Record<string, true>;
 };
 const FILE = join(tmpdir(), "stallion-bookings.json");
 async function readDb(): Promise<FileDb> {
@@ -142,6 +146,8 @@ async function writeDb(db: FileDb) {
  * turned back into pay-later.
  */
 export async function saveBooking(rec: BookingRecord) {
+  // A refunded order stays refunded: reopening its booking page must not save it as paid again.
+  if (rec.status === "paid" && (await orderRefunded(rec.order ?? rec.orderId.split("#")[0]))) return;
   const time = Date.parse(rec.at) || Date.now();
   if (storeIsLive()) {
     if (rec.status === "pay-later") {
@@ -387,4 +393,41 @@ export async function releaseBib(bib: number, group: string, start: number) {
     db.bibSeq = { ...(db.bibSeq ?? {}), [seqKey]: seq - 1 };
     await writeDb(db);
   }
+}
+
+// ---- refunds ----
+
+/** Marks a whole order as refunded, for good. */
+export async function markOrderRefunded(order: string) {
+  if (storeIsLive()) {
+    await redis([["SET", `refunded:${order}`, "1"]]);
+    return;
+  }
+  const db = await readDb();
+  db.refundedOrders = { ...(db.refundedOrders ?? {}), [order]: true };
+  await writeDb(db);
+}
+
+export async function orderRefunded(order: string): Promise<boolean> {
+  if (storeIsLive()) {
+    const [v] = (await redis([["GET", `refunded:${order}`]])) as [string | null];
+    return Boolean(v);
+  }
+  return Boolean((await readDb()).refundedOrders?.[order]);
+}
+
+/** Removes a runner's bib claim; returns the bib it held, if any. */
+export async function dropBibClaim(rowId: string): Promise<number | null> {
+  if (storeIsLive()) {
+    const [v] = (await redis([["GET", `bibfor:${rowId}`]])) as [string | null];
+    if (v) await redis([["DEL", `bibfor:${rowId}`]]);
+    return v ? Number(v) : null;
+  }
+  const db = await readDb();
+  const bib = db.bibs?.[rowId] ?? null;
+  if (bib) {
+    delete db.bibs![rowId];
+    await writeDb(db);
+  }
+  return bib;
 }

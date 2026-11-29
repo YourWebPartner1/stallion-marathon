@@ -1,7 +1,7 @@
 import type { BookingRecord } from "@/lib/store";
 
 /** The admin list's filters, read from the address (?q=&status=&chapter=&pkg=). */
-export type BookingFilter = { q: string; status: "" | "paid" | "pay-later"; chapter: "" | "virtual" | "official"; pkg: string };
+export type BookingFilter = { q: string; status: "" | "paid" | "pay-later" | "refunded"; chapter: "" | "virtual" | "official"; pkg: string };
 
 export function readFilter(params: Record<string, string | string[] | undefined>): BookingFilter {
   const one = (k: string) => String(Array.isArray(params[k]) ? params[k]![0] : (params[k] ?? "")).trim();
@@ -9,7 +9,7 @@ export function readFilter(params: Record<string, string | string[] | undefined>
   const chapter = one("chapter");
   return {
     q: one("q").slice(0, 100),
-    status: status === "paid" || status === "pay-later" ? status : "",
+    status: status === "paid" || status === "pay-later" || status === "refunded" ? status : "",
     chapter: chapter === "virtual" || chapter === "official" ? chapter : "",
     pkg: one("pkg").slice(0, 40),
   };
@@ -28,6 +28,40 @@ export function applyFilter(list: BookingRecord[], f: BookingFilter) {
   });
 }
 
+/** A booking's status as the team reads it. */
+export function statusLabel(b: BookingRecord) {
+  if (b.status === "refunded") return "Refunded";
+  if (b.status === "pay-later") return "WhatsApp request";
+  return b.refunded ? "Paid (part refunded)" : "Paid";
+}
+
+/**
+ * Paid rows that look like the same runner paying twice: same phone and same
+ * package, from different orders, within 24 hours. Returns their row ids.
+ */
+export function possibleDoubles(list: BookingRecord[]) {
+  const paid = list.filter((b) => b.status === "paid");
+  const out = new Set<string>();
+  const key = (b: BookingRecord) => `${(b.phone ?? "").replace(/\D/g, "").slice(-10)}|${b.pkgId}`;
+  const groups = new Map<string, BookingRecord[]>();
+  for (const b of paid) {
+    if (!(b.phone ?? "").replace(/\D/g, "")) continue;
+    groups.set(key(b), [...(groups.get(key(b)) ?? []), b]);
+  }
+  for (const rows of groups.values()) {
+    for (let i = 0; i < rows.length; i++)
+      for (let j = i + 1; j < rows.length; j++) {
+        const a = rows[i], c = rows[j];
+        const sameOrder = (a.order ?? a.orderId.split("#")[0]) === (c.order ?? c.orderId.split("#")[0]);
+        if (!sameOrder && Math.abs(Date.parse(a.at) - Date.parse(c.at)) <= 86_400_000) {
+          out.add(a.orderId);
+          out.add(c.orderId);
+        }
+      }
+  }
+  return out;
+}
+
 /** Totals for the summary cards. */
 export function summarise(list: BookingRecord[]) {
   const paid = list.filter((b) => b.status === "paid");
@@ -35,7 +69,9 @@ export function summarise(list: BookingRecord[]) {
   for (const b of paid) byPkg.set(b.pkgId, { name: b.pkgName, count: (byPkg.get(b.pkgId)?.count ?? 0) + 1 });
   return {
     paid: paid.length,
-    payLater: list.length - paid.length,
+    payLater: list.filter((b) => b.status === "pay-later").length,
+    refunds: list.filter((b) => b.status === "refunded").length,
+    refundedAmount: list.reduce((s, b) => s + (b.refunded ?? 0), 0),
     revenue: paid.reduce((s, b) => s + b.total, 0),
     discounts: paid.reduce((s, b) => s + (b.discount ?? 0), 0),
     gst: paid.reduce((s, b) => s + b.gst, 0),
@@ -50,7 +86,8 @@ export const istDate = (iso: string) =>
 
 const COLUMNS: [string, (b: BookingRecord) => string | number | undefined][] = [
   ["Date (IST)", (b) => istDate(b.at)],
-  ["Status", (b) => (b.status === "paid" ? "Paid" : "WhatsApp request")],
+  ["Status", (b) => statusLabel(b)],
+  ["Refunded (₹)", (b) => b.refunded],
   ["Booking", (b) => b.ref],
   ["Bib no.", (b) => b.bib],
   ["Order ID", (b) => (b.status === "paid" ? (b.order ?? b.orderId) : "")],
@@ -89,11 +126,13 @@ const COLUMNS: [string, (b: BookingRecord) => string | number | undefined][] = [
  * Cells that start like a formula are prefixed so Excel shows them as text.
  */
 export function toCsv(list: BookingRecord[]) {
+  const doubles = possibleDoubles(list);
   const cell = (v: string | number | undefined) => {
     let s = v === undefined || v === null ? "" : String(v);
     if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     return `"${s.replace(/"/g, '""')}"`;
   };
-  const rows = [COLUMNS.map(([h]) => cell(h)).join(","), ...list.map((b) => COLUMNS.map(([, f]) => cell(f(b))).join(","))];
+  const head = [...COLUMNS.map(([h]) => h), "Possible double payment"];
+  const rows = [head.map((h) => cell(h)).join(","), ...list.map((b) => [...COLUMNS.map(([, f]) => cell(f(b))), cell(doubles.has(b.orderId) ? "Check" : "")].join(","))];
   return `﻿${rows.join("\r\n")}\r\n`;
 }
