@@ -113,7 +113,7 @@ type CheckoutResult = {
 type CashfreeSdk = {
   checkout: (o: {
     paymentSessionId: string;
-    redirectTarget: "_modal" | HTMLElement;
+    redirectTarget: "_modal" | "_self" | HTMLElement;
     appearance?: { width: string; height: string };
   }) => Promise<CheckoutResult>;
 };
@@ -541,10 +541,20 @@ export function BookingForm() {
         throw new Error(
           "The payment window could not load. Check your connection and try again.",
         );
+      remember(order.orderId);
+      // Pay on Cashfree's own page. Inside our page, net banking and card OTP pages need a pop-up
+      // window that browsers often block; on Cashfree's page every method works, and Cashfree
+      // brings the runner back to /booking?order=… to see the result.
+      if (window.location.protocol === "https:") {
+        await window
+          .Cashfree({ mode: order.mode === "production" ? "production" : MODE })
+          .checkout({ paymentSessionId: order.sessionId, redirectTarget: "_self" });
+        return;
+      }
+      // Test machine (http): Cashfree cannot return to it, so keep the checkout inside the page.
       const id = (attempt.current?.id ?? 0) + 1;
       attempt.current = { id, orderId: order.orderId, ref, get };
       setSheet({ orderId: order.orderId, total });
-      remember(order.orderId);
       // Check with Cashfree every few seconds while the panel is open, so a finished payment is caught
       // even if the checkout never reports back (for example after a bank's popup page).
       const poll = window.setInterval(async () => {
