@@ -122,11 +122,12 @@ export async function POST(request: Request) {
   }
   const tags = Object.fromEntries(Object.entries(candidate).filter(([, v]) => v));
 
-  // The webhook and the return address only work on the public https site, never from a test machine.
+  // Checkout runs on Cashfree's own page, which sends the runner back here (any https copy of the
+  // site, so the private test copy works too). Cashfree's payment notice goes only to the live site.
   const origin = request.headers.get("origin") ?? "";
   const live = origin === new URL(site.url).origin;
-  const orderMeta = live
-    ? { return_url: `${origin}/booking?order=${orderId}`, notify_url: `${origin}/api/payments/webhook` }
+  const orderMeta = origin.startsWith("https://")
+    ? { return_url: `${origin}/booking?order=${orderId}`, ...(live ? { notify_url: `${origin}/api/payments/webhook` } : {}) }
     : undefined;
 
   try {
