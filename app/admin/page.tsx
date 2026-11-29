@@ -36,6 +36,8 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
   if (!isValidSession(jar.get(ADMIN_COOKIE)?.value)) return <Login error={String(params.error ?? "")} />;
 
   const filter = readFilter(params);
+  const deleted = typeof params.deleted === "string" ? params.deleted.slice(0, 40) : "";
+  const deletedOk = Boolean(deleted) && !["unconfirmed", "none", "failed"].includes(deleted);
   const all = await listBookings();
   const shown = applyFilter(all, filter);
   const totals = summarise(all);
@@ -74,6 +76,18 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
           </form>
         </div>
       </div>
+
+      {deleted && (
+        <p role="status" className={`m-0 px-4 py-3 text-sm ${deletedOk ? "bg-[#c6f432]/30" : "border border-[#b42318]/40 bg-[#b42318]/10"}`}>
+          {deleted === "unconfirmed"
+            ? "Nothing was deleted: tick the box to confirm, then press Delete booking."
+            : deleted === "none"
+              ? "That booking was not found; it may have been deleted already."
+              : deleted === "failed"
+                ? "The booking could not be deleted. Please try again."
+                : `Booking ${deleted} was deleted.`}
+        </p>
+      )}
 
       {!storeIsLive() && (
         <p role="note" className="m-0 border border-[#b42318]/40 bg-[#b42318]/10 px-4 py-3 text-sm">
@@ -217,6 +231,20 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
                     </a>
                   </div>
                 )}
+                {/* For test or duplicate bookings. A real payment stays in Cashfree and is refunded there. */}
+                <form method="post" action="/api/admin/bookings/delete" className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-ink/15 pt-4 sm:col-span-2">
+                  <input type="hidden" name="order" value={b.order ?? b.orderId} />
+                  <label className="flex items-center gap-2 text-sm text-ink/80">
+                    <input type="checkbox" name="confirm" required className="size-5 accent-[#b42318]" />
+                    Yes, delete this booking{b.group ? " and every runner in it" : ""} for good
+                  </label>
+                  <button type="submit" className="label cursor-pointer border border-[#b42318] bg-transparent px-4 py-2 text-[0.75rem] text-[#b42318] hover:bg-[#b42318] hover:text-[#f8f3fe]">
+                    Delete booking
+                  </button>
+                  {b.status === "paid" && (
+                    <span className="w-full text-xs text-ink/60">This only removes it from this list and the master sheet. The money stays in Cashfree; refund it there if needed.</span>
+                  )}
+                </form>
               </dl>
             </details>
           ))}
