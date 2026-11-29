@@ -85,12 +85,26 @@ const url = () => (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST
 const token = () => (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "").trim();
 export const storeIsLive = () => Boolean(url() && token());
 
+/**
+ * Test copies (Vercel Preview) share the live database, so everything they save
+ * goes under "test:". Test bookings then never reach the live admin list, the
+ * master sheet or the bib numbers.
+ */
+const KEY_PREFIX = process.env.VERCEL_ENV === "preview" ? "test:" : "";
+function scoped(command: (string | number)[]) {
+  if (!KEY_PREFIX) return command;
+  const [name, ...args] = command;
+  // MGET takes only keys; every other command used here has its one key first.
+  if (String(name).toUpperCase() === "MGET") return [name, ...args.map((k) => KEY_PREFIX + k)];
+  return [name, KEY_PREFIX + args[0], ...args.slice(1)];
+}
+
 /** Runs Redis commands through Upstash's REST API in one round trip. */
 async function redis(commands: (string | number)[][]): Promise<unknown[]> {
   const res = await fetch(`${url()}/pipeline`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
-    body: JSON.stringify(commands),
+    body: JSON.stringify(commands.map(scoped)),
     cache: "no-store",
   });
   if (!res.ok) throw new Error(`Booking store: HTTP ${res.status}`);
@@ -317,4 +331,60 @@ export async function listBookings(): Promise<BookingRecord[]> {
   }
   const db = await readDb();
   return Object.values(db.bookings).sort((a, b) => b.at.localeCompare(a.at));
+}
+
+// ---- removing a booking (admin) ----
+
+/**
+ * Removes booking rows from the admin list, with their saved runners, email
+ * note and bib claims. Returns the bibs the rows held (rowId -> bib).
+ */
+export async function removeBookingRows(order: string, rowIds: string[]): Promise<Record<string, number>> {
+  const held: Record<string, number> = {};
+  if (storeIsLive()) {
+    if (!rowIds.length) return held;
+    const bibs = (await redis(rowIds.map((id) => ["GET", `bibfor:${id}`]))) as (string | null)[];
+    rowIds.forEach((id, i) => {
+      if (bibs[i]) held[id] = Number(bibs[i]);
+    });
+    await redis([
+      ...rowIds.flatMap((id) => [
+        ["DEL", `booking:${id}`],
+        ["ZREM", "bookings", id],
+        ["DEL", `bibfor:${id}`],
+      ]),
+      ["DEL", `group:${order}`],
+      ["DEL", `emailed:${order}`],
+    ]);
+    return held;
+  }
+  const db = await readDb();
+  for (const id of rowIds) {
+    if (db.bibs?.[id]) held[id] = db.bibs[id];
+    delete db.bookings[id];
+    delete db.bibs?.[id];
+  }
+  delete db.groups?.[order];
+  delete db.emailed[order];
+  await writeDb(db);
+  return held;
+}
+
+/**
+ * Gives a removed booking's bib back when it was the last one handed out in its
+ * range, so the next runner gets it. An earlier number is simply left unused.
+ */
+export async function releaseBib(bib: number, group: string, start: number) {
+  const seqKey = group.replace(/\s+/g, "-").toLowerCase();
+  if (storeIsLive()) {
+    const [seq] = (await redis([["GET", `bibseq:${seqKey}`]])) as [string | null];
+    if (seq && bib === start + Number(seq) - 1) await redis([["DECR", `bibseq:${seqKey}`]]);
+    return;
+  }
+  const db = await readDb();
+  const seq = db.bibSeq?.[seqKey] ?? 0;
+  if (bib === start + seq - 1) {
+    db.bibSeq = { ...(db.bibSeq ?? {}), [seqKey]: seq - 1 };
+    await writeDb(db);
+  }
 }
