@@ -97,7 +97,7 @@ async function Status({ orderId }: { orderId: string }) {
   if (status.state === "failed") {
     const retry = status.pkg ? `/book?pkg=${status.pkg.id}#booking` : "/book#booking";
     const later = `https://wa.me/91${site.whatsapp}?text=${encodeURIComponent(
-      `Stallion Marathon: I tried to pay for booking ${status.ref}${status.pkg ? ` (${status.runners ? `${status.runners} runners` : status.pkg.name}, ${rupees(status.total)})` : ""} but it did not go through. Please send me a payment link.`,
+      `Stallion Marathon: I tried to pay for booking ${status.ref}${status.pkg ? ` (${status.runners ? `${status.runners} runners` : status.pkg.name}, ${rupees(status.total)})` : ""} but it did not go through. Please help me complete it.`,
     )}`;
     return (
       <Panel tone="bad" label={`Booking ${status.ref}`} title="Payment not completed">
@@ -110,7 +110,7 @@ async function Status({ orderId }: { orderId: string }) {
             Try again
           </Link>
           <a href={later} target="_blank" rel="noopener noreferrer" className={btnSecondary}>
-            Book now, pay later on WhatsApp
+            Ask us on WhatsApp
           </a>
         </div>
         <p className="m-0 text-sm text-ink/60">

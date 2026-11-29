@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   if (!price) return Response.json({ error: "Please choose a package." }, { status: 400 });
   if (needs(price.pkg).application) return Response.json({ error: "Black Stallion VIP is by application: please send the VIP application and our team will call you back." }, { status: 400 });
   // Every online order keeps its details in the bookings database (Cashfree's notes are too small).
-  if (!groupsAvailable()) return Response.json({ error: "Online payment is not available just yet. Please book now and pay later on WhatsApp." }, { status: 503 });
+  if (!groupsAvailable()) return Response.json({ error: "Online payment is not available just yet. Please try again shortly, or message us on WhatsApp." }, { status: 503 });
 
   const text = (k: string, max = 250) => String(body[k] ?? "").trim().slice(0, max);
   const name = text("name", 100);

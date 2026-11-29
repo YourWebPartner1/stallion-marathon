@@ -102,7 +102,7 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
             ["Collected (incl. GST)", rupees(totals.revenue)],
             ["GST in that", rupees(totals.gst)],
             ["Virtual Run · Race Day", `${totals.virtual} · ${totals.official}`],
-            ["Pay-later requests", String(totals.payLater)],
+            ["WhatsApp requests", String(totals.payLater)],
             ["Coupon discounts given", rupees(totals.discounts)],
           ] as const
         ).map(([k, v]) => (
@@ -130,7 +130,7 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
           <select name="status" defaultValue={filter.status} className={field}>
             <option value="">All</option>
             <option value="paid">Paid</option>
-            <option value="pay-later">Pay later</option>
+            <option value="pay-later">WhatsApp request</option>
           </select>
         </label>
         <label className="text-sm text-ink/70">
@@ -175,7 +175,7 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
               <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-3 hover:bg-ink/5 md:grid-cols-[150px_100px_1.2fr_1.4fr_130px_100px] md:items-center">
                 <span className="text-sm text-ink/60 md:order-none">{istDate(b.at)}</span>
                 <span className={`label w-fit px-2 py-1 text-[0.7rem] ${b.status === "paid" ? "bg-[#c6f432] text-[#1e1146]" : "bg-ink/10 text-ink"}`}>
-                  {b.status === "paid" ? "Paid" : "Pay later"}
+                  {b.status === "paid" ? "Paid" : "WhatsApp request"}
                 </span>
                 <span className="font-semibold">
                   {b.runner}
