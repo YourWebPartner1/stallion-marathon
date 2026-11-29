@@ -27,7 +27,7 @@ export default function ContactPage() {
           aside={
             <div className="flex flex-col gap-2">
               <p className="m-0 text-base leading-[1.2] text-ink/60">Call the team</p>
-              <a href={`tel:+91${site.phone}`} className="group caps text-[clamp(44px,3.99vw,76px)] leading-[0.9]">
+              <a href={`tel:+91${site.phone}`} className="group caps text-[clamp(30px,2.5vw,56px)] leading-[0.9] max-lg:text-[clamp(32px,9vw,56px)]">
                 <Roll text={site.phoneDisplay} under="text-gold" />
               </a>
               <dl className="m-0 mt-4 flex flex-col border-t border-ink/20">
@@ -35,10 +35,11 @@ export default function ContactPage() {
                   { label: "Organiser", value: site.organiser },
                   { label: "Email", value: site.email ? <a href={`mailto:${site.email}`} className="underline underline-offset-4 hover:text-gold">{site.email}</a> : "To be announced" },
                   { label: "Bookings", value: "Website, BookMyShow" },
+                  { label: "Office hours", value: site.officeHours },
                 ].map((r) => (
                   <div key={r.label} className="flex justify-between gap-4 border-b border-ink/20 py-2 text-base leading-[1.25]">
                     <dt>{r.label}</dt>
-                    <dd className="m-0 text-right text-ink/60">{r.value}</dd>
+                    <dd className="m-0 text-right text-ink/60 [overflow-wrap:anywhere]">{r.value}</dd>
                   </div>
                 ))}
               </dl>

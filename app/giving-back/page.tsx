@@ -72,7 +72,7 @@ export default function GivingBackPage() {
           </a>
         </div>
         <VetScene className="mx-auto max-w-[1320px]" />
-        <NgoPartners className="mt-[max(48px,4.5vw)]" />
+        <NgoPartners details className="mt-[max(48px,4.5vw)]" />
       </section>
 
       <section id="causes" aria-labelledby="dera-title" className="scroll-mt-24 px-[max(20px,2.78vw)] py-16">

@@ -1,7 +1,7 @@
 import { HeroStage } from "@/components/hero";
 import { Interlude } from "@/components/interlude";
 import { StatTable } from "@/components/stat-table";
-import { StartLineArt } from "@/components/start-line-art";
+import { StartLineVideo } from "@/components/start-line-video";
 import { GivingPie } from "@/components/giving-pie";
 import { NgoPartners } from "@/components/ngo-partners";
 import { Roll } from "@/components/roll";
@@ -36,7 +36,7 @@ export default function Home() {
       <TeaserBand
         id="schools-teaser"
         figure="₹9,999"
-        figureCaption="per session, or free if our team invited you"
+        figureCaption="per session"
         lines={["Bring Stallion", "to your campus."]}
         note="Animal care and wildlife workshops at your school or college, led by partner NGOs. Certificates for everyone, prizes for quiz winners."
         cta={{ label: "Schools & Colleges", href: "/schools" }}
@@ -46,7 +46,7 @@ export default function Home() {
         figure="₹50K"
         figureCaption="HR Champion prize"
         lines={["Your team runs on deadlines.", "Give them a finish line."]}
-        note="Corporate, Hospital, Pharmacy and Bank Challenges. The HR lead who brings the most bookings wins ₹50,000. Your team gets a wellness day they’ll actually show up for, and a leaderboard they’ll argue about on Slack."
+        note="Corporate, Hospital, Pharmacy and Bank Challenges. The HR lead who brings the most bookings wins ₹50,000. Your team gets a wellness day they’ll actually show up for, and bragging rights they’ll argue about on Slack."
         cta={{ label: "Enter your organisation", href: "/volunteers#register-organisation" }}
       />
       <GivingBackStrip />
@@ -118,8 +118,8 @@ function StartLine() {
       className="theme-light relative -mt-px bg-navy px-[max(20px,2.78vw)] pb-[max(96px,8.33vw)] text-ink"
     >
       <div className="grid items-center gap-x-6 gap-y-12 border-t border-ink pt-[max(64px,5.87vw)] lg:grid-cols-12">
-        <div className="theme-dark lg:col-span-6">
-          <StartLineArt />
+        <div className="theme-dark lg:col-span-7">
+          <StartLineVideo />
         </div>
         <div className="flex flex-col gap-6 lg:col-span-5 lg:col-start-8">
           <span aria-hidden className="flex w-[clamp(140px,15.5vw,220px)] items-center gap-3">

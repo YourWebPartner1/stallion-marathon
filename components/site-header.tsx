@@ -166,7 +166,7 @@ export function SiteHeader() {
         ))}
 
         <div
-          className="relative h-full overflow-y-auto px-[clamp(20px,2.78vw,64px)] pb-[clamp(48px,5vw,80px)] pt-[clamp(120px,14vw,200px)] max-[1000px]:pb-12 max-[1000px]:pt-24"
+          className="relative h-full overflow-y-auto px-[clamp(20px,2.78vw,64px)] pb-[clamp(48px,5vw,80px)] pt-[clamp(120px,14vw,200px)] max-[1000px]:pb-12 max-[1000px]:pt-[140px] max-[1000px]:landscape:pb-6"
           style={{
             opacity: open ? 1 : 0,
             visibility: open ? "visible" : "hidden",
@@ -175,8 +175,8 @@ export function SiteHeader() {
               : `opacity 0.35s ${curve(easeIn)}, visibility 0s linear 0.35s`,
           }}
         >
-          {/* Two columns sharing the width 1 : 2, like the reference; stacked and centred below 1000px. */}
-          <div className="flex gap-[clamp(2rem,6vw,6rem)] max-[1000px]:min-h-full max-[1000px]:flex-col max-[1000px]:justify-center">
+          {/* Two columns sharing the width 1 : 2, like the reference; stacked and centred below 1000px, side by side again on a sideways phone so it fits the short screen. */}
+          <div className="flex gap-[clamp(2rem,6vw,6rem)] max-[1000px]:min-h-full max-[1000px]:flex-col max-[1000px]:justify-center max-[1000px]:landscape:flex-row max-[1000px]:landscape:justify-start">
             {/* Left column: countdown and small links on top, credit at the bottom. */}
             <div className="order-1 flex flex-1 flex-col justify-between gap-8 max-[1000px]:order-2">
               <div>

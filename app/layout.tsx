@@ -1,3 +1,4 @@
+import { ErrorListener } from "@/components/error-listener";
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Hanken_Grotesk, IBM_Plex_Mono, Noto_Serif_Display } from "next/font/google";
 import "./globals.css";
@@ -70,6 +71,8 @@ export const viewport: Viewport = {
   themeColor: "#3b1f8e",
 };
 
+const GAMBARINO = "https://api.fontshare.com/v2/css?f[]=gambarino@400&display=swap";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -79,10 +82,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Gambarino (Indian Type Foundry, free licence) for sentence-case headings and menu links. */}
         <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=gambarino@400&display=swap" />
+        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
+        {/* Added by script so it does not hold up the first paint (the intro covers the brief font swap). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(GAMBARINO)};document.head.appendChild(l)})()`,
+          }}
+        />
+        <noscript>
+          <link rel="stylesheet" href={GAMBARINO} />
+        </noscript>
       </head>
       <body className="flex min-h-full flex-col">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([organization, website]) }} />
+        <ErrorListener />
         <SmoothScroll />
         <IntroLoader />
         <noscript>

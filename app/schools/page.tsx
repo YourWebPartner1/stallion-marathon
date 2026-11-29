@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/schools" },
   title: { absolute: "Stallion for Schools & Colleges | Animal & Wildlife Workshops in Hyderabad" },
   description:
-    "Book animal care and wildlife conservation workshops at your school or college in Hyderabad, led by partner NGOs with the Stallion Marathon team. Certificates for students and coordinators, quiz prizes for winners.",
+    "Animal care and wildlife workshops at your school or college in Hyderabad, led by partner NGOs. Certificates for all, quiz prizes for winners.",
   keywords: [
     "school workshops Hyderabad",
     "college workshops Hyderabad",
@@ -64,7 +64,7 @@ export default function SchoolsPage() {
           aside={
             <CountLedger
               count={schoolFee}
-              caption="per session if you book yourself. Free if our team invited you."
+              caption="per session."
               rows={[
                 { label: "Where", value: "Your campus" },
                 { label: "Certificates", value: "Everyone" },
@@ -78,8 +78,7 @@ export default function SchoolsPage() {
           <div className="flex flex-col gap-6 lg:col-span-7">
             <p className="display m-0 text-[clamp(22px,1.68vw,32px)] leading-[1.3]">
               Our team and partner NGOs come to your school or college and run a hands-on workshop on animal care, wildlife
-              and conservation. Free if our team invited you, {schoolFee} per session if you book yourself. Certificates
-              for everyone. Prizes for quiz winners.
+              and conservation. {schoolFee} per session. Certificates for everyone. Prizes for quiz winners.
             </p>
             <div id="schools-hero-cta" className="flex flex-wrap items-center gap-x-8 gap-y-4">
               <ButtonLink href="#register">Register your institution</ButtonLink>
@@ -173,6 +172,7 @@ export default function SchoolsPage() {
               <div className="flex flex-col gap-3">
                 <h3 className="display m-0 text-[clamp(26px,2.1vw,40px)] leading-[1.05]">{t.title}</h3>
                 <p className="m-0 text-base leading-[1.45] text-ink/75">{t.body}</p>
+                <p className="m-0 text-sm text-ink/60">With {t.by}</p>
               </div>
             </li>
           ))}
@@ -200,7 +200,8 @@ export default function SchoolsPage() {
             <p className="m-0 text-lg leading-[1.45] text-ink/80">
               Every student who attends receives a Certificate of Participation. The school or college coordinator who
               organises the session receives a Certificate of Participation as well, in recognition of bringing the program
-              to their campus.
+              to their campus. All certificates are emailed to the coordinator as PDFs within 7 working days, ready to print
+              or share.
             </p>
           </div>
           <div className="lg:col-span-6 lg:col-start-7">
@@ -311,6 +312,7 @@ export default function SchoolsPage() {
                 </a>
               </p>
             )}
+            <p className="m-0">Office hours: {site.officeHours}</p>
             <p className="m-0 text-base text-ink/70">Organised by Lemerian Workin Pvt Ltd, Banjara Hills, Hyderabad.</p>
           </div>
         </div>

@@ -134,6 +134,7 @@ export function WorkshopGrid({ workshops }: { workshops: Workshop[] }) {
                   {w.title}
                 </h3>
                 <p className="m-0 mt-3 text-sm leading-[1.4] opacity-70">{w.body}</p>
+                {w.by && <p className="m-0 mt-2 text-xs leading-[1.4] opacity-60">With {w.by}</p>}
                 <p className="m-0 mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm opacity-70">
                   {["Hyderabad", "30–100 per batch", "Free"].map((m, i) => (
                     <span key={m} className="flex items-center gap-2">

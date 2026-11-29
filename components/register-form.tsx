@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { challenges, site } from "@/lib/content";
+import { challenges, site, volunteerRoles } from "@/lib/content";
 
 type Field = {
   name: string;
@@ -26,6 +26,7 @@ const forms = {
       { name: "name", label: "Full name", autoComplete: "name", wide: true },
       ...contact,
       { name: "area", label: "Area or city" },
+      { name: "role", label: "Preferred role", type: "select", options: [...volunteerRoles.map((r) => r.label), "Any role"] },
       { name: "when", label: "When can you help?", type: "select", options: ["Before race day", "On race day", "Both"] },
       { name: "note", label: "Anything you would like to help with", type: "textarea", optional: true, wide: true },
     ],

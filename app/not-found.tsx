@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
 import { Roll } from "@/components/roll";
 import { ButtonLink } from "@/components/ui";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false },
+};
 
 const ways = [
   { href: "/", label: "Home" },
