@@ -57,7 +57,7 @@ async function Status({ orderId }: { orderId: string }) {
           </a>{" "}
           quoting order <strong>{orderId}</strong>.
         </p>
-        <AutoRefresh every={10} />
+        <AutoRefresh every={10} pending={false} />
       </Panel>
     );
   }
@@ -83,7 +83,7 @@ async function Status({ orderId }: { orderId: string }) {
           {status.pkg ? (
             <>
               {" "}
-              for <strong>{status.runners ? `${status.runners} runners` : status.pkg.name}</strong>
+              for <strong>{status.runners && status.runners > 1 ? `${status.runners} runners` : status.pkg.name}</strong>
             </>
           ) : null}{" "}
           is being processed by your bank or UPI app. This usually takes under a minute. Please keep this page open; you do not need to pay again.
