@@ -50,7 +50,7 @@ export const istDate = (iso: string) =>
 
 const COLUMNS: [string, (b: BookingRecord) => string | number | undefined][] = [
   ["Date (IST)", (b) => istDate(b.at)],
-  ["Status", (b) => (b.status === "paid" ? "Paid" : "Pay later")],
+  ["Status", (b) => (b.status === "paid" ? "Paid" : "WhatsApp request")],
   ["Booking", (b) => b.ref],
   ["Bib no.", (b) => b.bib],
   ["Order ID", (b) => (b.status === "paid" ? (b.order ?? b.orderId) : "")],
