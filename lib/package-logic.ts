@@ -52,6 +52,7 @@ export type PackageNeeds = {
 export function needs(pkg: Pkg): PackageNeeds {
   const base: PackageNeeds = { picks: 0, addOn: false, shorts: false, pickup: false, health: false, application: false, distance: false };
   // Maya (28 Nov 2026): every Virtual Run package includes one complimentary workshop, chosen while booking.
+  if (pkg.id === "test-1") return base; // the ₹1 payment test asks for nothing extra
   if (pkg.chapter === "virtual") return { ...base, picks: 1 };
   if (pkg.id.startsWith("basic-")) return { ...base, addOn: true };
   if (pkg.id.startsWith("standard-") || pkg.id.startsWith("premium-")) return { ...base, picks: 1 };
