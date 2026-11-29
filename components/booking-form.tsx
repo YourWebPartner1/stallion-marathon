@@ -389,7 +389,8 @@ export function BookingForm() {
     } catch {}
   }, [pkgId]);
 
-  const list = packages.filter((p) => p.chapter === activeChapter);
+  // Hidden packages (the ₹1 payment test) appear only when chosen through their link.
+  const list = packages.filter((p) => p.chapter === activeChapter && (!p.hidden || p.id === pkgId));
   const groups = [...new Set(list.map((p) => p.group))].map((g) => ({
     group: g,
     items: list.filter((p) => p.group === g),
