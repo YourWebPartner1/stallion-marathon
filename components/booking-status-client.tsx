@@ -36,6 +36,65 @@ export function AutoRefresh({ every = 4, pending = true }: { every?: number; pen
   );
 }
 
+/**
+ * "Money not taken? Pay again": for a runner whose payment is stuck pending but whose bank shows no
+ * deduction. Cancels the old order at Cashfree first (so it cannot charge them later), then goes
+ * back to the booking form, which still has their details.
+ */
+export function PayAgain({ orderId, retryHref }: { orderId: string; retryHref: string }) {
+  const router = useRouter();
+  const [sure, setSure] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function go() {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/payments/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId }) });
+      const out = (await res.json().catch(() => ({}))) as { cancelled?: boolean; paid?: boolean; error?: string };
+      if (out.paid) {
+        // It went through after all: show the confirmation instead.
+        router.refresh();
+        return;
+      }
+      if (!res.ok || !out.cancelled) throw new Error(out.error ?? "We could not cancel this payment just now.");
+      try {
+        sessionStorage.removeItem("sm-pending-payment");
+      } catch {}
+      window.location.href = retryHref;
+    } catch (err) {
+      setBusy(false);
+      setError(err instanceof Error ? err.message : "We could not cancel this payment just now.");
+    }
+  }
+  return (
+    <div className="flex max-w-2xl flex-col gap-3 border border-ink/20 p-5">
+      <p className="m-0 text-base font-semibold text-ink">Money not taken from your account?</p>
+      <p className="m-0 text-sm leading-[1.5] text-ink/70">
+        If your bank or UPI app shows no deduction, you can cancel this payment and pay again. If money was taken, please wait: your
+        booking confirms by itself.
+      </p>
+      <label className="flex items-start gap-3 text-sm leading-[1.4] text-ink">
+        <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[#3b1f8e]" />
+        I checked my bank or UPI app: no money was taken for this payment.
+      </label>
+      <button
+        type="button"
+        onClick={go}
+        disabled={!sure || busy}
+        className="label w-fit cursor-pointer border-0 bg-[#3b1f8e] px-5 py-3 text-[0.8rem] text-[#f8f3fe] hover:bg-[#1e1146] disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {busy ? "Cancelling…" : "Cancel this payment and pay again"}
+      </button>
+      {error && (
+        <p role="alert" className="m-0 text-sm text-[#8a1c1c]">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** "Payment started at 8:10 pm · waiting 5 min 12 s", counting up every second while a payment is pending. */
 export function WaitTimer({ since }: { since: string }) {
   const start = Date.parse(since);
