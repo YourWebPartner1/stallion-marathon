@@ -19,6 +19,10 @@ export async function POST(request: Request) {
   } catch {
     return new Response(null, { status: 400 });
   }
+  // Robot browsers (deploy screenshots, search crawlers, speed tests) are not visitors: no alert for them.
+  const agent = request.headers.get("user-agent") ?? "";
+  if (/HeadlessChrome|bot|crawler|spider|Lighthouse|PageSpeed|Chrome-Lighthouse|vercel|Prerender|PhantomJS|Puppeteer|Playwright/i.test(agent))
+    return new Response(null, { status: 204 });
   const text = (k: string, n: number) => String(body[k] ?? "").slice(0, n);
   const message = text("message", 500);
   if (!message) return new Response(null, { status: 400 });
