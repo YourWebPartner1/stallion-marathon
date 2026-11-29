@@ -183,9 +183,16 @@ export async function bookingStatus(orderId: string): Promise<BookingStatus> {
     return { state: "pending", ...base, startedAt: latest?.payment_time ? new Date(latest.payment_time).toISOString() : undefined };
   if (order.order_status === "PAID" && !paid) return { state: "failed", ...base, reason: "The amount paid does not match the package. Our team will contact you.", expired: false };
 
-  const expired = order.order_status === "EXPIRED" || order.order_status === "TERMINATED";
-  let reason = expired ? "This payment session expired before it was completed." : "The payment was not completed.";
-  if (latest?.payment_status === "FAILED") reason = latest.payment_message && !/simulated/i.test(latest.payment_message) ? `The payment failed: ${latest.payment_message.replace(/[.\s]+$/, "")}.` : "The payment failed at the bank or payment app.";
+  const expired = order.order_status === "EXPIRED" || order.order_status === "TERMINATED" || order.order_status === "TERMINATION_REQUESTED";
+  const cancelled = order.order_status === "TERMINATED" || order.order_status === "TERMINATION_REQUESTED";
+  let reason = cancelled
+    ? "You cancelled this payment to pay again."
+    : expired
+      ? "This payment session expired before it was completed."
+      : "The payment was not completed.";
+  if (cancelled) {
+    // Keep the cancel message, whatever the bank says about the old attempt.
+  } else if (latest?.payment_status === "FAILED") reason = latest.payment_message && !/simulated/i.test(latest.payment_message) ? `The payment failed: ${latest.payment_message.replace(/[.\s]+$/, "")}.` : "The payment failed at the bank or payment app.";
   else if (latest?.payment_status === "USER_DROPPED") reason = "The payment was cancelled before it was completed.";
   return { state: "failed", ...base, reason, expired };
 }

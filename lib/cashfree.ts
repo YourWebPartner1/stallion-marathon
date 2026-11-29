@@ -50,7 +50,7 @@ export function cashfreeKeys() {
 /** The secret, for checking webhook signatures. */
 export const cashfreeSecret = () => cashfreeKeys()?.secret ?? null;
 
-export async function cashfree<T>(path: string, init: { method: "GET" | "POST"; body?: unknown }): Promise<T> {
+export async function cashfree<T>(path: string, init: { method: "GET" | "POST" | "PATCH"; body?: unknown }): Promise<T> {
   const keys = cashfreeKeys();
   if (!keys) throw new Error("Cashfree keys are not set.");
   const res = await fetch(`${keys.base}${path}`, {
