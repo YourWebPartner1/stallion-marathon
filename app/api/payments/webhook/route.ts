@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { reportError } from "@/lib/monitor";
 import { CashfreeError, cashfreeSecret } from "@/lib/cashfree";
 import { loadPaidBooking, recordPaid, sendBookingEmails } from "@/lib/confirm-booking";
+import { syncRefund } from "@/lib/refund";
 import { claimEmail, releaseEmail } from "@/lib/store";
 
 /**
@@ -31,15 +32,27 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid signature." }, { status: 401 });
   }
 
-  let event: { type?: string; data?: { order?: { order_id?: string }; payment?: { payment_status?: string; payment_message?: string } } };
+  let event: { type?: string; data?: { order?: { order_id?: string }; refund?: { order_id?: string }; payment?: { payment_status?: string; payment_message?: string } } };
   try {
     event = JSON.parse(raw);
   } catch {
     return Response.json({ error: "Invalid body." }, { status: 400 });
   }
-  const orderId = event.data?.order?.order_id ?? "";
+  const orderId = event.data?.order?.order_id ?? event.data?.refund?.order_id ?? "";
   const attempt = request.headers.get("x-webhook-attempt") ?? "1";
   console.log(`[webhook] ${event.type} ${orderId} attempt ${attempt}`);
+
+  // A refund made in the Cashfree dashboard: re-read Cashfree and mark the booking refunded.
+  if (event.type === "REFUND_STATUS_WEBHOOK") {
+    try {
+      const result = orderId ? await syncRefund(orderId) : "no-booking";
+      console.log(`[webhook] refund ${orderId}: ${result}`);
+      return Response.json({ ok: true, refund: result });
+    } catch (err) {
+      await reportError({ source: "webhook", path: "/api/payments/webhook", message: `Refund not recorded yet (Cashfree will retry): ${err instanceof Error ? err.message : err}`, extra: { order: orderId } });
+      return Response.json({ error: "Try again." }, { status: 500 });
+    }
+  }
 
   if (event.type !== "PAYMENT_SUCCESS_WEBHOOK") {
     // Failed or abandoned payments: nothing to confirm; the runner can try again on the page.

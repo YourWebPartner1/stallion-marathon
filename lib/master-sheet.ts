@@ -42,7 +42,7 @@ function columns(b: BookingRecord): Record<string, string | number | null> {
     A: n ? `${b.ref}/${n}` : b.ref,
     B: istSerial(b.at),
     C: pkg ? trackerPackage(pkg) : b.pkgName,
-    D: b.status === "paid" ? "Paid" : "Pending",
+    D: b.status === "paid" ? "Paid" : b.status === "refunded" ? "Refunded" : "Pending",
     E: b.runner,
     F: b.phone ?? "",
     G: b.email ?? "",

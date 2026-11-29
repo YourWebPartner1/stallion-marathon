@@ -5,6 +5,7 @@ import { AutoRefresh, ClearBookingDraft, ForgetPayment, PayAgain, PrintButton, W
 import { bookingStatus, recordPaid, type BookingStatus } from "@/lib/confirm-booking";
 import { site, venue, virtualSubmitHow } from "@/lib/content";
 import { extraBits, extraRows } from "@/lib/booking-email";
+import { orderRefunded } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: "Your booking",
@@ -90,7 +91,7 @@ async function Status({ orderId }: { orderId: string }) {
         </p>
         {status.startedAt && <WaitTimer since={status.startedAt} />}
         <AutoRefresh />
-        <PayAgain orderId={status.orderId} retryHref={status.pkg ? `/book?pkg=${status.pkg.id}#booking` : "/book#booking"} />
+        <PayAgain orderId={status.orderId} since={status.startedAt} retryHref={status.pkg ? `/book?pkg=${status.pkg.id}#booking` : "/book#booking"} />
         <p className="m-0 text-sm text-ink/60">Order {status.orderId}</p>
       </Panel>
     );
@@ -126,6 +127,22 @@ async function Status({ orderId }: { orderId: string }) {
   }
 
   const b = status.booking;
+  if (await orderRefunded(b.orderId)) {
+    return (
+      <Panel tone="neutral" label={`Booking ${b.ref}`} title="This booking was refunded">
+        <p className="m-0 max-w-2xl text-lg leading-[1.45] text-ink/80">
+          The payment of <strong>{rupees(b.total)}</strong> for {b.pkg.name} was refunded, so this booking is cancelled. The money goes back to the
+          account or card you paid from, usually within 5 to 7 working days.
+        </p>
+        <p className="m-0 text-sm text-ink/60">
+          Order {b.orderId} · Questions?{" "}
+          <a href={`mailto:${site.email}?subject=${encodeURIComponent(`Refund for order ${b.orderId}`)}`} className="underline">
+            {site.email}
+          </a>
+        </p>
+      </Panel>
+    );
+  }
   // Make sure the admin list has it, even if Cashfree's notice has not arrived yet (saving twice is harmless).
   await recordPaid(b);
   const first = (b.runner.split(" ")[0] || "runner").trim();
