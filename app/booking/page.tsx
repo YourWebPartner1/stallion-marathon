@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { AutoRefresh, ClearBookingDraft, ForgetPayment, PrintButton, WaitTimer } from "@/components/booking-status-client";
+import { AutoRefresh, ClearBookingDraft, ForgetPayment, PayAgain, PrintButton, WaitTimer } from "@/components/booking-status-client";
 import { bookingStatus, recordPaid, type BookingStatus } from "@/lib/confirm-booking";
 import { site, venue, virtualSubmitHow } from "@/lib/content";
 import { extraBits, extraRows } from "@/lib/booking-email";
@@ -90,6 +90,7 @@ async function Status({ orderId }: { orderId: string }) {
         </p>
         {status.startedAt && <WaitTimer since={status.startedAt} />}
         <AutoRefresh />
+        <PayAgain orderId={status.orderId} retryHref={status.pkg ? `/book?pkg=${status.pkg.id}#booking` : "/book#booking"} />
         <p className="m-0 text-sm text-ink/60">Order {status.orderId}</p>
       </Panel>
     );
