@@ -55,6 +55,8 @@ export function StartLineVideo() {
           <video
             ref={ref}
             src={near ? "/video/start-line.mp4" : undefined}
+            // A still of the first frame (36 KB), so the frame is never an empty box while the video loads.
+            poster="/video/start-line-poster.webp"
             muted
             loop
             playsInline

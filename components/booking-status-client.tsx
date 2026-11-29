@@ -41,8 +41,17 @@ export function AutoRefresh({ every = 4, pending = true }: { every?: number; pen
  * deduction. Cancels the old order at Cashfree first (so it cannot charge them later), then goes
  * back to the booking form, which still has their details.
  */
-export function PayAgain({ orderId, retryHref }: { orderId: string; retryHref: string }) {
+export function PayAgain({ orderId, retryHref, since }: { orderId: string; retryHref: string; since?: string }) {
   const router = useRouter();
+  // Shown only after 2 minutes: a UPI request often still waits for approval in the app before that,
+  // and cancelling then could leave the runner approving the old one.
+  const start = since ? Date.parse(since) : NaN;
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const wait = Number.isFinite(start) ? Math.max(0, start + 120_000 - Date.now()) : 120_000;
+    const t = setTimeout(() => setReady(true), wait);
+    return () => clearTimeout(t);
+  }, [start]);
   const [sure, setSure] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -67,6 +76,7 @@ export function PayAgain({ orderId, retryHref }: { orderId: string; retryHref: s
       setError(err instanceof Error ? err.message : "We could not cancel this payment just now.");
     }
   }
+  if (!ready) return null;
   return (
     <div className="flex max-w-2xl flex-col gap-3 border border-ink/20 p-5">
       <p className="m-0 text-base font-semibold text-ink">Money not taken from your account?</p>

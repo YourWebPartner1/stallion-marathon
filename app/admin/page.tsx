@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ADMIN_COOKIE, adminIsSetUp, isValidSession } from "@/lib/admin-auth";
-import { applyFilter, istDate, readFilter, summarise, type BookingFilter } from "@/lib/admin-bookings";
+import { applyFilter, istDate, possibleDoubles, readFilter, statusLabel, summarise, type BookingFilter } from "@/lib/admin-bookings";
 import { packages } from "@/lib/packages";
 import { ADD_ON_PRICE } from "@/lib/package-logic";
 import { listBookings, storeIsLive } from "@/lib/store";
@@ -38,7 +38,10 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
   const filter = readFilter(params);
   const deleted = typeof params.deleted === "string" ? params.deleted.slice(0, 40) : "";
   const deletedOk = Boolean(deleted) && !["unconfirmed", "none", "failed"].includes(deleted);
+  const refund = typeof params.refund === "string" ? params.refund : "";
+  const refundOrder = typeof params.order === "string" ? params.order.slice(0, 60) : "";
   const all = await listBookings();
+  const doubles = possibleDoubles(all);
   const shown = applyFilter(all, filter);
   const totals = summarise(all);
   const page = Math.max(1, Number(params.page) || 1);
@@ -89,6 +92,29 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
         </p>
       )}
 
+      {refund && (
+        <p role="status" className={`m-0 px-4 py-3 text-sm ${refund === "full" || refund === "partial" ? "bg-[#c6f432]/30" : "border border-[#b42318]/40 bg-[#b42318]/10"}`}>
+          {refund === "full"
+            ? `Booking ${refundOrder} is marked Refunded (Cashfree confirms the full refund). Its bib numbers were freed.`
+            : refund === "partial"
+              ? `Cashfree shows a partial refund for ${refundOrder}. It is noted on the booking, which stays paid.`
+              : refund === "none"
+                ? `Cashfree shows no completed refund for ${refundOrder} yet. Refund it in the Cashfree dashboard first (a refund can take a few minutes to complete), then try again.`
+                : refund === "unconfirmed"
+                  ? "Nothing changed: tick the box to confirm, then press Mark as refunded."
+                  : refund === "no-keys"
+                    ? "Online payment is not switched on, so Cashfree cannot be checked."
+                    : "The refund could not be checked just now. Please try again."}
+        </p>
+      )}
+
+      {doubles.size > 0 && (
+        <p role="note" className="m-0 border border-[#b42318]/40 bg-[#b42318]/10 px-4 py-3 text-sm">
+          {doubles.size} paid bookings look like double payments (same phone and package within 24 hours). They are marked &ldquo;Check&rdquo; below:
+          if a runner paid twice, refund one in the Cashfree dashboard, then press Mark as refunded on it.
+        </p>
+      )}
+
       {!storeIsLive() && (
         <p role="note" className="m-0 border border-[#b42318]/40 bg-[#b42318]/10 px-4 py-3 text-sm">
           Test mode: bookings are kept in a file on this computer. On the live site, connect the Upstash database in Vercel so bookings are stored safely.
@@ -103,6 +129,7 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
             ["GST in that", rupees(totals.gst)],
             ["Virtual Run · Race Day", `${totals.virtual} · ${totals.official}`],
             ["WhatsApp requests", String(totals.payLater)],
+            ["Refunds", totals.refunds || totals.refundedAmount ? `${totals.refunds} · ${rupees(totals.refundedAmount)}` : "0"],
             ["Coupon discounts given", rupees(totals.discounts)],
           ] as const
         ).map(([k, v]) => (
@@ -131,6 +158,7 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
             <option value="">All</option>
             <option value="paid">Paid</option>
             <option value="pay-later">WhatsApp request</option>
+            <option value="refunded">Refunded</option>
           </select>
         </label>
         <label className="text-sm text-ink/70">
@@ -174,8 +202,13 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
             <details key={b.orderId} className="group border-b border-ink/15">
               <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-3 hover:bg-ink/5 md:grid-cols-[150px_100px_1.2fr_1.4fr_130px_100px] md:items-center">
                 <span className="text-sm text-ink/60 md:order-none">{istDate(b.at)}</span>
-                <span className={`label w-fit px-2 py-1 text-[0.7rem] ${b.status === "paid" ? "bg-[#c6f432] text-[#1e1146]" : "bg-ink/10 text-ink"}`}>
-                  {b.status === "paid" ? "Paid" : "WhatsApp request"}
+                <span className="flex flex-wrap items-center gap-1">
+                  <span
+                    className={`label w-fit px-2 py-1 text-[0.7rem] ${b.status === "paid" ? "bg-[#c6f432] text-[#1e1146]" : b.status === "refunded" ? "bg-[#b42318]/15 text-[#8a1c1c]" : "bg-ink/10 text-ink"}`}
+                  >
+                    {statusLabel(b)}
+                  </span>
+                  {doubles.has(b.orderId) && <span className="label w-fit bg-[#b42318] px-2 py-1 text-[0.7rem] text-[#f8f3fe]">Check</span>}
                 </span>
                 <span className="font-semibold">
                   {b.runner}
@@ -211,7 +244,9 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
                     ["Emergency contact", b.emergency],
                     ["Organisation and notes", b.extra],
                     ["Amount", `${rupees(b.price)}${b.discount ? ` - ${rupees(b.discount)} (${b.coupon})` : ""}${b.addOn ? ` + add-on ${rupees(ADD_ON_PRICE)}` : ""} + GST ${rupees(b.gst)} = ${rupees(b.total)}`],
-                    ["Payment", b.status === "paid" ? `${b.method ?? ""} · ${b.paymentId ?? ""}` : "Not paid yet (WhatsApp request)"],
+                    ["Payment", b.status === "pay-later" ? "Not paid yet (WhatsApp request)" : `${b.method ?? ""} · ${b.paymentId ?? ""}`],
+                    ["Refund", b.refunded ? `${rupees(b.refunded)} on ${b.refundedAt ? istDate(b.refundedAt) : ""}${b.status === "refunded" ? "" : " (partial)"}` : undefined],
+                    ["Possible double payment", doubles.has(b.orderId) ? "Same phone and package paid in another order within 24 hours. Check, and refund one if the runner paid twice." : undefined],
                   ] as [string, string | undefined][]
                 )
                   .filter(([, v]) => v)
@@ -230,6 +265,21 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
                       Receipt (PDF)
                     </a>
                   </div>
+                )}
+                {b.status === "paid" && (
+                  <form method="post" action="/api/admin/bookings/refund" className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-ink/15 pt-4 sm:col-span-2">
+                    <input type="hidden" name="order" value={b.order ?? b.orderId} />
+                    <label className="flex items-center gap-2 text-sm text-ink/80">
+                      <input type="checkbox" name="confirm" required className="size-5 accent-[#3b1f8e]" />
+                      I refunded this in the Cashfree dashboard
+                    </label>
+                    <button type="submit" className="label cursor-pointer border border-ink/40 bg-transparent px-4 py-2 text-[0.75rem] text-ink hover:bg-ink hover:text-navy">
+                      Mark as refunded
+                    </button>
+                    <span className="w-full text-xs text-ink/60">
+                      This does not move money: refund in Cashfree first. The site then checks Cashfree and marks the booking Refunded{b.group ? " (every runner in it)" : ""}, freeing the bib.
+                    </span>
+                  </form>
                 )}
                 {/* For test or duplicate bookings. A real payment stays in Cashfree and is refunded there. */}
                 <form method="post" action="/api/admin/bookings/delete" className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-ink/15 pt-4 sm:col-span-2">

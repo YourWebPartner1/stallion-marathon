@@ -7,7 +7,7 @@ import { receiptPdf } from "@/lib/receipt";
 import { groupPrice, type GroupRunner } from "@/lib/group";
 import { bibRangeFor, trackerPackage } from "@/lib/bibs";
 import { needs, pickableWorkshops } from "@/lib/package-logic";
-import { assignBib, loadGroup, markCouponUsed, saveBooking, type BookingRecord } from "@/lib/store";
+import { assignBib, loadGroup, markCouponUsed, saveBooking, type BookingRecord, orderRefunded } from "@/lib/store";
 
 const METHODS: Record<string, string> = {
   upi: "UPI",
@@ -233,6 +233,8 @@ export function toRecord(b: PaidBooking, at = b.paidIso): BookingRecord {
 /** Saves a paid booking for the admin list (one row per runner for a group). Never stops a confirmation: a failure is reported, not thrown. */
 export async function recordPaid(b: PaidBooking, paidAtIso?: string) {
   try {
+    // A refunded order is finished: no new bib, no saving it back as paid.
+    if (await orderRefunded(b.orderId)) return;
     // Count the coupon once per paid order (saving again is harmless).
     if (b.coupon) await markCouponUsed(b.coupon.code, b.orderId);
     if (!b.runners?.length) {
