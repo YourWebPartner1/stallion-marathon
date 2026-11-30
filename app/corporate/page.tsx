@@ -6,7 +6,7 @@ import { FactLedger } from "@/components/official-run";
 import { FormBand } from "@/components/form-band";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { RegisterForm } from "@/components/register-form";
-import { challengeHref, challengeSteps, challenges, givingShare, site } from "@/lib/content";
+import { challengeHref, challengeSteps, challenges, site } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/corporate" },
@@ -37,7 +37,7 @@ const waysToPartner = [
   },
   {
     label: "CSR and NGO tie-in",
-    value: `${givingShare} of Stallion's profits go to animal care and NGO partners. Run your CSR alongside them, with work your team can see and join.`,
+    value: "A portion of Stallion's profits goes to animal care and NGO partners. Run your CSR alongside them, with work your team can see and join.",
   },
 ];
 
@@ -62,7 +62,7 @@ export default function CorporatePage() {
                 { label: "Team entries", value: "Virtual Run and Race Day" },
                 { label: "Sponsorship", value: "Enquire below" },
                 { label: "HR Champion prize", value: "₹50,000" },
-                { label: "Giving back", value: `${givingShare} of profits` },
+                { label: "Giving back", value: "A portion of profits" },
               ]}
             />
           }

@@ -36,7 +36,7 @@ const PAGES = [
   { dir: "virtual-run", kicker: "Virtual Run · Republic Day Edition", title: "Run from anywhere in India.", line: "19–26 January 2027 · 5 to 50 km · from ₹599" },
   { dir: "official-run", kicker: "Race Day", title: "Run behind a stallion.", line: "Sunday 14 March 2027 · Gachibowli Stadium, Hyderabad" },
   { dir: "workshops", kicker: "Workshops", title: "Learn before you run.", line: "Heal after you finish · in Hyderabad" },
-  { dir: "giving-back", kicker: "Giving back", title: "Your entry carries them.", line: "10% of profits go to animal care and NGO partners" },
+  { dir: "giving-back", kicker: "Giving back", title: "Your entry carries them.", line: "A portion of our profits goes to animal care and NGO partners" },
   { dir: "faq", kicker: "Questions", title: "Everything about Stallion.", line: "Bookings, the virtual run, race day and refunds" },
   { dir: "contact", kicker: "Contact", title: "Talk to the team.", line: "+91 98666 31658 · support@stallionmarathon.com" },
 ];

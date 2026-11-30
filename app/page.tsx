@@ -9,7 +9,7 @@ import { HeroCountdown } from "@/components/live-countdown";
 import { ButtonLink } from "@/components/ui";
 import { AudienceButtons } from "@/components/audience";
 import { BookingCount } from "@/components/booking-count";
-import { bookHref, givingShare, heroArt } from "@/lib/content";
+import { bookHref, heroArt } from "@/lib/content";
 import { ChessKnight } from "@/components/chess-knight";
 
 /**
@@ -32,7 +32,7 @@ export default function Home() {
 const keyFacts = [
   { k: "Race day", v: "14 March 2027, Gachibowli Stadium, Hyderabad" },
   { k: "Virtual run", v: "19–26 January 2027, open across India" },
-  { k: "Purpose", v: `${givingShare} of profits go to animal care and NGO partners` },
+  { k: "Purpose", v: "A portion of profits goes to animal care and NGO partners" },
 ];
 
 function Hero() {
@@ -131,7 +131,7 @@ function GivingBackStrip() {
             <span className="block text-[#f2b705]">Your entry carries them.</span>
           </h2>
           <p className="m-0 max-w-xl text-lg leading-[1.45] text-[#f8f3fe]/80">
-            {givingShare} of Stallion&rsquo;s profits go to animal care, children&rsquo;s schooling and the NGOs who do this work
+            A portion of Stallion&rsquo;s profits goes to animal care, children&rsquo;s schooling and the NGOs who do this work
             every day. Every booking, every kilometre.
           </p>
           <Link href="/giving-back" className="group inline-flex w-fit items-baseline gap-2 text-xl leading-[1.2] tracking-[-0.01em]">

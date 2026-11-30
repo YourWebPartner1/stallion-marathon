@@ -6,12 +6,12 @@ import { NgoPartners } from "@/components/ngo-partners";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { Roll } from "@/components/roll";
 import { VetScene } from "@/components/vet-scene";
-import { bookHref, causes, givingShare } from "@/lib/content";
+import { bookHref, causes } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/giving-back" },
   title: "Giving Back",
-  description: "10% of Stallion Marathon profits go to animal care and NGO partners working on the four pillars of D.E.R.A. Every run counts twice.",
+  description: "A portion of Stallion Marathon profits goes to animal care and NGO partners working on the four pillars of D.E.R.A. Every run counts twice.",
 };
 
 const PAINT = ["#f2b705", "#c99400", "#ab71e3", "#3b1f8e"];
@@ -46,7 +46,7 @@ export default function GivingBackPage() {
           <div className="flex flex-col gap-5 lg:col-span-5 lg:col-start-8">
             <p className="m-0 text-sm text-ink/70">Run for something</p>
             <p className="display m-0 text-[clamp(26px,2.31vw,44px)] leading-[1.2] tracking-[-0.01em]">
-              {givingShare} of Stallion&rsquo;s profits go to animal care, children&rsquo;s schooling and the NGOs who do this
+              A portion of Stallion&rsquo;s profits goes to animal care, children&rsquo;s schooling and the NGOs who do this
               work every day. Every booking, every kilometre.
             </p>
           </div>

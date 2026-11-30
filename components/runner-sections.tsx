@@ -1,6 +1,6 @@
 import { FeaturedChapters } from "@/components/featured-chapters";
 import { StatTable } from "@/components/stat-table";
-import { bookHref, givingShare, workshopCount } from "@/lib/content";
+import { bookHref, workshopCount } from "@/lib/content";
 
 /** Both chapters side by side (moved from the home page to Runners, change brief 30 November 2026). */
 export function Chapters() {
@@ -61,7 +61,7 @@ export function Numbers() {
         { title: "Virtual from", value: "₹599", sub: "Medal shipped home" },
         { title: "Workshops", value: String(workshopCount.total), sub: "Free", caption: `${workshopCount.before} before · ${workshopCount.after} after` },
         { title: "HR prize", value: "₹50K", sub: "Sector Challenges" },
-        { title: "Given back", value: givingShare, sub: "Of profits to animal care and NGOs" },
+        { title: "Given back", value: "NGOs", sub: "A portion of our profits" },
         { title: "Virtual start", value: "19.01", sub: "2027", caption: "Run from anywhere" },
         { title: "Chapters", value: "2", sub: "One season" },
       ]}
