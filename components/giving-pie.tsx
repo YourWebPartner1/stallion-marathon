@@ -1,6 +1,5 @@
 "use client";
 
-import { givingShare } from "@/lib/content";
 import { motion, useReducedMotion } from "framer-motion";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -43,7 +42,7 @@ export function GivingPie({ className = "" }: { className?: string }) {
     <motion.svg
       viewBox="0 0 620 470"
       role="img"
-      aria-label={`Pie diagram of our profits: a ${givingShare} slice goes to animal care and NGO partners.`}
+      aria-label="Pie diagram of our profits: a slice goes to animal care and NGO partners."
       className={`block h-auto w-full overflow-visible ${className}`}
       initial="hidden"
       whileInView="show"
@@ -135,9 +134,9 @@ export function GivingPie({ className = "" }: { className?: string }) {
         fontSize={38}
         variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: show(2.2, 0.6) } }}
       >
-        <tspan x={480}>{givingShare} to</tspan>
+        <tspan x={480}>NGO</tspan>
         <tspan x={480} dy={38}>
-          NGOs
+          donations
         </tspan>
       </motion.text>
     </motion.svg>

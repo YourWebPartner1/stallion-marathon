@@ -171,9 +171,11 @@ export const audiences = [
 /** The hero's "runners booked" line appears once this many runners have paid (change brief: "when numbers grow"). */
 export const bookingCountShowsFrom = 200;
 
-/** Share of profits given to animal care and NGO partners (shown again on Maya's change brief, 30 November 2026). */
-export const givingShare = "10%";
-export const givingLine = `${givingShare} of profits go to animal care and NGO partners`;
+/**
+ * What we give back. Maya (30 November 2026): say a portion of profits goes to
+ * NGOs, but never show how much.
+ */
+export const givingLine = "A portion of our profits goes to animal care and NGO partners";
 
 /** Where a "Book" button should go. */
 /** Where a "Book" button goes: straight to the booking form. */
@@ -709,7 +711,7 @@ export const faqs: FaqGroup[] = [
     group: "Money",
     items: [
       { q: "Can I get a refund?", a: "Tickets are non-refundable." },
-      { q: "Where does the money go?", a: `${givingShare} of our profits go to animal care and NGO partners working on causes aligned with our four pillars.` },
+      { q: "Where does the money go?", a: "A portion of our profits goes to animal care and NGO partners working on causes aligned with our four pillars." },
     ],
   },
 ];
