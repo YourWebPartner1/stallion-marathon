@@ -40,7 +40,8 @@ export const schoolTopics = [
   {
     title: "Reptile and snake show",
     body: "A live demonstration with trained handlers: tell snakes apart, stay safe and leave them be.",
-    by: "Animal Warriors Conservation Society and Kacche Raaste Nature Awareness Center",
+    // Maya (30 November 2026): the snake and reptile sessions are by Kacche Raaste.
+    by: "Kacche Raaste Nature Awareness Center",
   },
 ];
 

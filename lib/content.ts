@@ -578,11 +578,54 @@ export type Workshop = {
   phase: "before" | "after";
 };
 
+/**
+ * Nature Engagement & Citizen Science Programme by WildTales Foundation,
+ * 14 to 20 March 2027 (proposal PDF; Maya said add it, 30 November 2026).
+ * Venue, timings, fees and groups are still being finalised with the partner.
+ */
+export const natureWeek = {
+  title: "Nature Engagement & Citizen Science Programme",
+  by: "WildTales Foundation",
+  dates: "14 to 20 March 2027",
+  intro:
+    "A week of nature-based learning and citizen science after race day, for participants and school students: observe, explore and use your phone to identify and record the wildlife around you.",
+  activities: [
+    {
+      label: "Moth Watching",
+      value: "Light-based observation of nocturnal insects: moth diversity, identification, ecology and their role in nature.",
+      note: "Discovering the Night · evening session · participants and students",
+    },
+    {
+      label: "Butterflies & Us",
+      value: "Butterfly behaviour, life cycles, host plants, pollination and habitats, through close observation and simple challenges.",
+      note: "Guided walk · school students",
+    },
+    {
+      label: "iNaturalist: Connect",
+      value: "Use your smartphone to identify species, record observations and join a community of nature observers.",
+      note: "Digital Tools for Connecting with Nature · workshop · participants and school students",
+    },
+    {
+      label: "iNaturalist in Practice",
+      value: "Take useful photos, upload observations, review AI suggestions, add locations and contribute records responsibly.",
+      note: "Digital Tools for Documenting Nature · outdoor session · participants and students",
+    },
+    {
+      label: "Birds with Merlin",
+      value: "Identify birds by sight and sound with Merlin Bird ID by Cornell Lab, then try it on a short guided birding walk.",
+      note: "Bird Identification with Merlin · workshop · school and college students",
+    },
+  ],
+  outcomes:
+    "More curiosity about biodiversity, practical skills to observe and identify species, and the confidence to use citizen-science apps to record what you find.",
+  pending: "Venue, timings, fees and groups are being finalised and will be announced here soon.",
+};
+
 export const workshops: Workshop[] = [
   { id: "w01", phase: "before", title: "How to Run", body: "Pace, breathing and form for your first or fastest run." },
   { id: "w02", phase: "before", title: "How to Golf", body: "A calm, skilful game you can take up at any age." },
   { id: "w03", phase: "before", title: "Diet for a Working Day", body: "Eat for energy when you sit at a desk all day." },
-  { id: "w13", phase: "before", title: "Snake Awareness Programme", body: "The different kinds of snakes and the habitats they live in.", by: "Animal Warriors Conservation Society" },
+  { id: "w13", phase: "before", title: "Snake Awareness Programme", body: "The different kinds of snakes and the habitats they live in.", by: "Kacche Raaste Nature Awareness Center" },
   { id: "w14", phase: "before", title: "Reptile Interaction", body: "How reptiles react and where they live, from the largest plant-eating lizard to desert lizards.", by: "Kacche Raaste Nature Awareness Center" },
   { id: "w04", phase: "after", title: "Physical Wellbeing", body: "Recover well and keep your body moving." },
   { id: "w05", phase: "after", title: "Self-Defence", body: "Practical moves and awareness to stay safe." },

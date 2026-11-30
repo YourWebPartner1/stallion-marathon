@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FactLedger } from "@/components/official-run";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { WorkshopGrid } from "@/components/workshop-grid";
-import { numberWord, TBA, workshopCount, workshops } from "@/lib/content";
+import { numberWord, TBA, workshopCount, workshops, natureWeek } from "@/lib/content";
 
 // "To fill before launch" from the content document, in its order.
 const details = [
@@ -62,6 +62,19 @@ export default function WorkshopsPage() {
           All workshops
         </h2>
         <WorkshopGrid workshops={workshops} />
+      </section>
+
+      <section id="nature-week" aria-label={natureWeek.title} className="scroll-mt-32 px-[max(20px,2.78vw)] py-16">
+        <FactLedger
+          title={`Nature Week, ${natureWeek.dates}`}
+          aside={{ count: String(natureWeek.activities.length), caption: `${natureWeek.title}, with ${natureWeek.by}. ${natureWeek.pending}`, link: { label: "Ask about Nature Week", href: "/contact" } }}
+          rows={natureWeek.activities}
+        />
+        <div className="mt-10 grid gap-y-4 border-t border-ink pt-8 lg:grid-cols-12 lg:gap-x-6">
+          <p className="m-0 text-sm text-ink/60 lg:col-span-3">With {natureWeek.by}</p>
+          <p className="m-0 text-lg leading-[1.45] lg:col-span-6">{natureWeek.intro}</p>
+          <p className="m-0 self-end text-base leading-[1.4] text-ink/60 lg:col-span-3">{natureWeek.outcomes}</p>
+        </div>
       </section>
 
       <section aria-label="The details" className="px-[max(20px,2.78vw)] pb-[max(96px,8.33vw)] pt-16">
