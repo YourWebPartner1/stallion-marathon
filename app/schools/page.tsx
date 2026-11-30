@@ -307,12 +307,12 @@ export default function SchoolsPage() {
       <section aria-labelledby="nature-week-title" className="px-[max(20px,2.78vw)] pb-[max(48px,4vw)]">
         <div className="grid items-end gap-x-6 gap-y-6 border-y border-ink py-12 lg:grid-cols-12">
           <div className="flex flex-col gap-3 lg:col-span-8">
-            <p className="m-0 text-sm text-ink/60">With {natureWeek.by} · {natureWeek.dates}</p>
+            <p className="m-0 text-sm text-ink/60">With {natureWeek.by} · {natureWeek.dates} · {natureWeek.venue}</p>
             <h2 id="nature-week-title" className={h2}>
               Nature Week for students.
             </h2>
             <p className="m-0 max-w-2xl text-lg leading-[1.4] text-ink/75">
-              Butterfly walks, moth watching, and bird and species identification with the Merlin and iNaturalist apps. {natureWeek.pending}
+              Butterfly walks, moth watching, and bird and species identification with the Merlin and iNaturalist apps. {natureWeek.price}; free with a Stallion race package. {natureWeek.pending}
             </p>
           </div>
           <div className="lg:col-span-3 lg:col-start-10 lg:justify-self-end">

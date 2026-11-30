@@ -581,12 +581,16 @@ export type Workshop = {
 /**
  * Nature Engagement & Citizen Science Programme by WildTales Foundation,
  * 14 to 20 March 2027 (proposal PDF; Maya said add it, 30 November 2026).
- * Venue, timings, fees and groups are still being finalised with the partner.
+ * Maya, 1 December 2026: held at Lemerian; ₹200 a person, free with a race
+ * package. Timings and sign-up still to come.
  */
 export const natureWeek = {
   title: "Nature Engagement & Citizen Science Programme",
   by: "WildTales Foundation",
   dates: "14 to 20 March 2027",
+  venue: "Lemerian, Banjara Hills, Hyderabad",
+  price: "₹200 + GST a person",
+  freeFor: "Free if you've booked a Stallion race package",
   intro:
     "A week of nature-based learning and citizen science after race day, for participants and school students: observe, explore and use your phone to identify and record the wildlife around you.",
   activities: [
@@ -618,7 +622,7 @@ export const natureWeek = {
   ],
   outcomes:
     "More curiosity about biodiversity, practical skills to observe and identify species, and the confidence to use citizen-science apps to record what you find.",
-  pending: "Venue, timings, fees and groups are being finalised and will be announced here soon.",
+  pending: "Session timings and sign-up details will be announced here soon.",
 };
 
 export const workshops: Workshop[] = [
