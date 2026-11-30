@@ -109,7 +109,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SmoothScroll />
         <IntroLoader />
         <noscript>
-          <style>{".intro{display:none}"}</style>
+          <style>{".intro{display:none}.hero-enter{opacity:1!important;translate:none!important}"}</style>
         </noscript>
         <MotionProvider>
           <a

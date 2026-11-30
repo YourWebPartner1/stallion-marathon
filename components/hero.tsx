@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState, type ReactNode } from "react";
 import { FitText } from "@/components/fit-text";
 import { useIntroReady } from "@/lib/intro";
 import dynamic from "next/dynamic";
@@ -14,7 +13,6 @@ const HeroPieces = dynamic(() => import("@/components/hero-pieces").then((m) => 
 type Art = { src: string; alt: string; width: number; height: number } | null;
 
 const STRETCH = 1.37; // letters drawn 1.37× taller than the font's own proportions
-const ease = [0.16, 1, 0.3, 1] as const;
 
 /**
  * Homepage hero (Maya's change brief, 30 November 2026): a visitor must see what
@@ -54,41 +52,49 @@ export function HeroStage({
   signature: string;
   art: Art;
 }) {
-  const ready = useIntroReady();
+  const introReady = useIntroReady();
+  // Safety net: the hero always shows within 4 seconds, whatever happens to the opening animation.
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setLate(true), 4000);
+    return () => window.clearTimeout(t);
+  }, []);
+  const ready = introReady || late;
+  // Plain CSS transitions, not the animation library: on some first visits its entrance never
+  // started and the hero text stayed invisible. A class change always shows the text.
   const enter = (delay: number) => ({
-    initial: { opacity: 0, y: 24 },
-    animate: ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
-    transition: { duration: 0.7, ease, delay },
+    className: `hero-enter transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${ready ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`,
+    style: { transitionDelay: `${delay}s` },
   });
 
   return (
     <div className="relative overflow-hidden pb-[clamp(32px,4vw,72px)] pt-[clamp(136px,10vw,168px)]">
       <div className="relative z-20 grid gap-x-6 gap-y-8 px-[max(20px,2.78vw)] lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-7">
-          <motion.div className="flex flex-col gap-4" {...enter(0.05)}>
+          <div className={`flex flex-col gap-4 ${enter(0.05).className}`} style={enter(0.05).style}>
             <p className="m-0 text-[clamp(0.75rem,0.95vw,0.95rem)] uppercase tracking-[0.1475em] text-[#1e1146]">{eyebrow}</p>
             <h1 className="display m-0 text-balance text-[clamp(40px,4.1vw,80px)] leading-[0.98] tracking-[-0.02em] text-ink">
               {title}
             </h1>
             {intro}
-          </motion.div>
+          </div>
           {/* Phones and tablets: the countdown sits between the facts and the buttons. */}
-          <motion.div className="lg:hidden" {...enter(0.1)}>
+          <div className={`lg:hidden ${enter(0.1).className}`} style={enter(0.1).style}>
             {countdown}
-          </motion.div>
-          <motion.div className="flex flex-col gap-5" {...enter(0.15)}>
+          </div>
+          <div className={`flex flex-col gap-5 ${enter(0.15).className}`} style={enter(0.15).style}>
             {actions}
             <div className="lg:hidden">{audience}</div>
-          </motion.div>
+          </div>
         </div>
 
         <div className="flex flex-col gap-6 lg:col-span-5">
-          <motion.div className="hidden flex-col gap-4 lg:flex" {...enter(0.1)}>
+          <div className={`hidden flex-col gap-4 lg:flex ${enter(0.1).className}`} style={enter(0.1).style}>
             {countdown}
             {audience}
-          </motion.div>
+          </div>
           {art && (
-            <motion.figure className="pointer-events-none m-0" {...enter(0.25)}>
+            <figure className={`pointer-events-none m-0 ${enter(0.25).className}`} style={enter(0.25).style}>
               <Image
                 src={art.src}
                 alt={art.alt}
@@ -101,7 +107,7 @@ export function HeroStage({
               <figcaption className="display mt-4 text-center text-[clamp(22px,1.9vw,36px)] italic leading-none text-gold">
                 {signature}
               </figcaption>
-            </motion.figure>
+            </figure>
           )}
         </div>
       </div>
@@ -115,17 +121,14 @@ export function HeroStage({
         >
           <FitText immediate perLetter letterDelay={0.04} align="center" stretch={STRETCH} lines={[wordmark]} />
         </p>
-        <motion.p
-          className="relative z-10 m-0 -mt-[2vw] text-center leading-none"
-          style={{ fontFamily: "var(--font-script), cursive" }}
-          initial={{ opacity: 0, y: 16 }}
-          animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-          transition={{ duration: 0.9, ease, delay: 0.6 }}
+        <p
+          className={`relative z-10 m-0 -mt-[2vw] text-center leading-none ${enter(0.6).className}`}
+          style={{ fontFamily: "var(--font-script), cursive", ...enter(0.6).style }}
         >
           <span className="inline-block bg-[linear-gradient(180deg,#ffffff_0%,#dfe2ea_35%,#a9aebd_70%,#e8eaf0_100%)] bg-clip-text px-[0.15em] pb-[0.12em] text-[clamp(56px,9vw,170px)] text-transparent [filter:drop-shadow(0_2px_6px_rgba(30,17,70,0.35))]">
             {subWordmark}
           </span>
-        </motion.p>
+        </p>
       </div>
 
       {/* 3D race pieces around the artwork: one layer behind it, one in front. */}
