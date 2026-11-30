@@ -282,6 +282,15 @@ export const ngoPartners: { name: string; logo: string; width: number; height: n
     url: null,
     about: "A nature awareness park at Annaram, near Hyderabad, where children and families learn about birds, reptiles, forests and sustainable living through guided walks and hands-on sessions.",
   },
+  // Logo from Maya, 30 November 2026. Website and a line about their work still to come from her.
+  {
+    name: "WildTales Foundation",
+    logo: "/ngo/wildtales.webp",
+    width: 900,
+    height: 623,
+    url: null,
+    about: "Our newest NGO partner for wildlife. More about their work coming soon.",
+  },
 ];
 
 export type Tier = {

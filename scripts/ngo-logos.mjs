@@ -65,3 +65,10 @@ mkdirSync("public/ngo", { recursive: true });
   }
   await save(img, "kacche-raaste.webp", 1024, { quality: 90 });
 }
+
+// WildTales Foundation (logo from Maya, 30 November 2026): a white card with a brown frame.
+// assets/ngo/wildtales.png is the supplied file shrunk to 3,000 px wide; the white margin outside the frame is trimmed.
+{
+  const small = await sharp("assets/ngo/wildtales.png").resize({ width: 1600 }).png().toBuffer();
+  await sharp(small).trim({ background: "#ffffff", threshold: 30 }).resize({ width: 900 }).webp({ quality: 90 }).toFile("public/ngo/wildtales.webp").then((i) => console.log("wildtales.webp", i.width, i.height, i.size));
+}
