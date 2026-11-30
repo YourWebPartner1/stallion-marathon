@@ -3,42 +3,24 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { legalLinks, site } from "@/lib/content";
+import { bookHref, givingLine, legalLinks, ngoPartners, site, social, venue } from "@/lib/content";
+import { ButtonLink } from "@/components/button-link";
 import { FooterScene } from "@/components/footer-scene";
 import { Crest } from "@/components/logo";
 import { Roll } from "@/components/roll";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-// Redesign brief: four columns of links.
-const columns = [
-  {
-    title: "Race",
-    links: [
-      { href: "/virtual-run", label: "Virtual Run" },
-      { href: "/official-run", label: "Race Day" },
-      { href: "/virtual-run#packages", label: "Distances" },
-      { href: "/workshops", label: "Workshops" },
-      { href: "/schools", label: "Schools & Colleges" },
-    ],
-  },
-  {
-    title: "Giving",
-    links: [
-      { href: "/giving-back#causes", label: "Our causes" },
-      { href: "/giving-back#partners", label: "Partners" },
-    ],
-  },
-  {
-    title: "Help",
-    links: [
-      { href: "/faq", label: "FAQ" },
-      { href: "/volunteers", label: "Volunteers" },
-      { href: "/contact", label: "Contact" },
-      { href: "/volunteers#challenges", label: "Corporate" },
-    ],
-  },
-  { title: "Legal", links: legalLinks },
+// Change brief (30 November 2026): the quick links, in Maya's order.
+const quickLinks = [
+  { href: "/", label: "Home" },
+  { href: bookHref, label: "Book Your Run" },
+  { href: "/virtual-run", label: "Virtual Run" },
+  { href: "/runners", label: "Runners" },
+  { href: "/corporate", label: "Companies" },
+  { href: "/schools", label: "Schools" },
+  { href: "/stable-squad", label: "Volunteers (Stable Squad)" },
+  { href: "/faq", label: "FAQs" },
 ];
 
 /**
@@ -99,61 +81,102 @@ export function SiteFooter() {
         </p>
       </div>
 
-      <nav aria-label="Footer" className="relative z-[1] grid grid-cols-4 gap-6 max-[900px]:grid-cols-2">
-        {columns.map((col) => (
-          <div key={col.title} className="flex flex-col gap-3">
-            <p className="label m-0 text-[#f2b705]">{col.title}</p>
-            <ul className="m-0 flex list-none flex-col gap-1 p-0">
-              {col.links.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="group inline-flex min-h-11 items-center text-[clamp(20px,1.4vw,26px)] font-light tracking-[-0.01em]">
-                    <Roll text={l.label} under="text-[#f2b705]" />
-                  </Link>
+      <div className="relative z-[1] grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <nav aria-label="Quick links" className="flex flex-col gap-3">
+          <p className="label m-0 text-[#f2b705]">Quick links</p>
+          <ul className="m-0 flex list-none flex-col p-0">
+            {quickLinks.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="group inline-flex min-h-10 items-center text-[clamp(18px,1.25vw,22px)] font-light tracking-[-0.01em]">
+                  <Roll text={l.label} under="text-[#f2b705]" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex flex-col gap-3">
+          <p className="label m-0 text-[#f2b705]">Contact</p>
+          <a href={`tel:+91${site.phone}`} className="group display inline-flex min-h-11 items-center text-[clamp(26px,1.9vw,36px)] leading-[1.05] tracking-[-0.02em]">
+            <Roll text={site.phoneDisplay} under="text-[#f2b705]" />
+          </a>
+          {site.email && (
+            <a href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center break-all text-lg text-[#f8f3fe]/85 underline underline-offset-4 hover:text-[#f2b705]">
+              {site.email}
+            </a>
+          )}
+          <p className="m-0 text-base leading-[1.4] text-[#f8f3fe]/70">
+            {venue.fullName}, Hyderabad
+            <br />
+            {site.officeHours}
+          </p>
+          {social.length > 0 && (
+            <ul aria-label="Social media" className="m-0 mt-2 flex list-none flex-wrap gap-3 p-0">
+              {social.map((x) => (
+                <li key={x.href}>
+                  <a
+                    href={x.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${x.label} (opens in a new tab)`}
+                    className="flex size-11 items-center justify-center border border-[#f8f3fe]/40 text-sm font-semibold hover:border-[#f2b705] hover:text-[#f2b705]"
+                  >
+                    {x.short}
+                  </a>
                 </li>
               ))}
             </ul>
-          </div>
-        ))}
-      </nav>
-
-      <div className="relative z-[1] flex items-end justify-between gap-x-16 gap-y-6 max-[760px]:flex-col max-[760px]:items-start">
-        <div className="flex flex-col gap-2">
-          <p className="m-0 text-sm text-[#f8f3fe]/60">Call the team</p>
-          <a
-            href={`tel:+91${site.phone}`}
-            className="group display max-[760px]:inline-flex max-[760px]:min-h-11 max-[760px]:items-center text-[clamp(30px,2.31vw,44px)] leading-[1.05] tracking-[-0.02em]"
-          >
-            <Roll text={site.phoneDisplay} under="text-[#f2b705]" />
-          </a>
-          {/* Email, as the document lists for the footer; shown once a dedicated address exists. */}
-          {site.email ? (
-            <a href={`mailto:${site.email}`} className="text-lg text-[#f8f3fe]/80 underline underline-offset-4 hover:text-[#f2b705]">
-              {site.email}
-            </a>
-          ) : (
-            <p className="m-0 text-base text-[#f8f3fe]/60">
-              Email: <span className="italic">To be announced</span>
-            </p>
           )}
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <p className="label m-0 text-[#f2b705]">Giving back</p>
+          <p className="display m-0 text-[clamp(22px,1.55vw,30px)] leading-[1.15] tracking-[-0.01em]">{givingLine}.</p>
+          <p className="m-0 text-base text-[#f8f3fe]/70">NGO partners</p>
+          <ul className="m-0 flex list-none flex-col gap-1 p-0 text-base text-[#f8f3fe]/85">
+            {ngoPartners.map((n) => (
+              <li key={n.name}>
+                {n.url ? (
+                  <a href={n.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-[#f2b705]">
+                    {n.name}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ) : (
+                  n.name
+                )}
+              </li>
+            ))}
+          </ul>
+          <Link href="/giving-back" className="group mt-1 inline-flex min-h-11 w-fit items-center text-lg underline decoration-[#f2b705] underline-offset-4">
+            <Roll text="Giving Back" under="text-[#f2b705]" />
+          </Link>
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <p className="label m-0 text-[#f2b705]">Legal</p>
+          <ul className="m-0 flex list-none flex-col p-0">
+            {legalLinks.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="group inline-flex min-h-10 items-center text-[clamp(18px,1.25vw,22px)] font-light tracking-[-0.01em]">
+                  <Roll text={l.label} under="text-[#f2b705]" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="m-0 mt-2 text-base leading-[1.4] text-[#f8f3fe]/70">
+            Presented by <span className="text-[#f8f3fe]">{site.legalName}</span>
+          </p>
+          <ButtonLink href={bookHref} className="mt-4 w-fit max-sm:w-full">
+            Book Your Run
+          </ButtonLink>
         </div>
       </div>
 
       {/* Room for the artwork rising from the bottom edge. */}
-      <div aria-hidden className="h-[max(40px,calc(37cqw-250px))] max-[760px]:h-[66cqw]" />
+      <div aria-hidden className="h-[max(40px,calc(37cqw-20px))] max-[760px]:h-[66cqw]" />
 
       <div className="relative z-[1] flex flex-wrap items-end justify-between gap-3 text-sm font-light text-[#f8f3fe]/60">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-0 min-[761px]:max-w-[11.5rem] min-[761px]:flex-col min-[761px]:items-start min-[761px]:gap-y-1.5">
-          <p className="m-0 max-[760px]:w-full">© 2026 {site.legalName} · A Mayaverse project</p>
-          {legalLinks.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="inline-flex min-h-11 items-center underline decoration-1 underline-offset-[3px] transition-colors hover:text-[#f2b705] min-[761px]:min-h-0"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </div>
+        <p className="m-0">© 2026 {site.legalName} All rights reserved.</p>
         <p className="m-0">
           A project by{" "}
           <a

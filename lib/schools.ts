@@ -76,3 +76,23 @@ export const stillOpen = [
   "Licensed handlers, safety distance and permissions for the live reptile and snake show",
   "Any discount or invite for students to the 14 March 2027 run",
 ];
+
+/**
+ * Change brief (30 November 2026), Schools page: student and junior categories,
+ * group registration and safety. Categories and prices come from the race
+ * packages in lib/content.ts; the safety points are the standard ones for
+ * school visits and the kids' run (wording approved by the team, 30 November 2026).
+ */
+export const schoolGroupEntry = [
+  "Tell us in the registration form how many students want to run, and we'll arrange the group entry with your coordinator.",
+  "One booking for the whole group, with each student's name on their BIB.",
+  "Students can also join the Virtual Run, 19 to 26 January 2027, from home or the school ground.",
+];
+
+export const schoolSafety = [
+  "Workshops are led by our team and trained partner-NGO staff, with your teachers present throughout.",
+  "Students never handle wild animals; any animal at a session stays with its trained handler.",
+  "On race day the Stud fun runs (under 12) start separately from the adult race, with a parent or guardian at the start and finish.",
+  "Marshals along the route, first-aid points and a medical team on race day.",
+  "Students follow the marshals and stay clear of the lead horse, who runs ahead with his rider and handlers.",
+];

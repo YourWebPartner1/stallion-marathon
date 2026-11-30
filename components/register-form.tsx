@@ -2,11 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import { challenges, site, volunteerRoles } from "@/lib/content";
+import { sendForm, type FormResult } from "@/lib/send-form";
 
 type Field = {
   name: string;
   label: string;
-  type?: "text" | "tel" | "email" | "number" | "select" | "textarea";
+  type?: "text" | "tel" | "email" | "number" | "select" | "textarea" | "checkbox";
   options?: string[];
   optional?: boolean;
   autoComplete?: string;
@@ -20,8 +21,8 @@ const contact: Field[] = [
 
 const forms = {
   volunteer: {
-    heading: "Volunteer registration",
-    submit: "Register as a volunteer",
+    heading: "Stable Squad sign-up",
+    submit: "Join the Stable Squad",
     fields: [
       { name: "name", label: "Full name", autoComplete: "name", wide: true },
       ...contact,
@@ -42,35 +43,68 @@ const forms = {
       ...contact,
     ],
   },
+  // Companies page "Partner with us" (change brief, 30 November 2026).
+  partner: {
+    heading: "Company partnership enquiry",
+    submit: "Partner with us",
+    fields: [
+      { name: "company", label: "Company name", autoComplete: "organization", wide: true },
+      {
+        name: "interest",
+        label: "Interested in",
+        type: "select",
+        options: ["Corporate team entries", "Sponsorship", "Employee wellness day", "CSR and NGO partnership", "Sector Challenge", "More than one"],
+      },
+      { name: "people", label: "Team size (approx.)", type: "number", optional: true },
+      { name: "name", label: "Your name", autoComplete: "name" },
+      { name: "designation", label: "Designation", optional: true },
+      ...contact,
+      { name: "note", label: "Anything we should know", type: "textarea", optional: true, wide: true },
+      // Maya (30 November 2026): sponsors fill in the form and agree.
+      {
+        name: "agree",
+        label: "I agree to be contacted by the Stallion Marathon team about this enquiry, and to the website's terms and privacy policy",
+        type: "checkbox",
+        wide: true,
+      },
+    ],
+  },
 } satisfies Record<string, { heading: string; submit: string; fields: Field[] }>;
 
 const inputClass =
   "mt-2 block w-full rounded-none border border-ink/30 bg-transparent px-4 py-3 text-base leading-[1.3] text-ink focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-gold";
 
 /**
- * Registration without a server: the answers become a WhatsApp message to the
- * team, which the visitor sends from their own phone. Nothing is stored here.
+ * Each form goes to its team inbox by email (change brief, 30 November 2026):
+ * company enquiries to sponsors@, the rest to support@. If email can't be
+ * sent, the visitor's WhatsApp opens with the same details instead.
  */
 export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
   const form: { heading: string; submit: string; fields: Field[] } = forms[kind];
-  const [link, setLink] = useState("");
+  const [result, setResult] = useState<FormResult | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const lines = form.fields.flatMap((f) => {
+    if (busy) return;
+    const el = e.currentTarget;
+    const data = new FormData(el);
+    const lines = form.fields.flatMap((f): [string, string][] => {
       const v = String(data.get(f.name) ?? "").trim();
-      return v ? [`${f.label.replace(/\?$/, "")}: ${v}`] : [];
+      if (f.type === "checkbox") return v ? [[f.name === "agree" ? "Agreed to be contacted and to the terms" : f.label, "Yes"]] : [];
+      return v ? [[f.label.replace(/\?$/, ""), v]] : [];
     });
-    const message = [`Stallion Marathon: ${form.heading.toLowerCase()}`, "", ...lines].join("\n");
-    const url = `https://wa.me/91${site.whatsapp}?text=${encodeURIComponent(message)}`;
-    setLink(url);
-    const tab = window.open(url, "_blank");
-    if (tab) tab.opener = null;
+    setBusy(true);
+    const r = await sendForm(kind, form.heading, lines, String(data.get("website") ?? ""));
+    setBusy(false);
+    setResult(r);
+    if (r.via === "email") el.reset();
   }
 
   return (
-    <form onSubmit={onSubmit} aria-label={form.heading} className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
+    <form onSubmit={onSubmit} aria-label={form.heading} className="relative grid gap-x-6 gap-y-6 sm:grid-cols-2">
+      {/* Left empty by people; robots fill it in. */}
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-px w-px opacity-0" />
       {form.fields.map((f) => {
         const id = `${kind}-${f.name}`;
         const common = {
@@ -81,6 +115,12 @@ export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
           className: inputClass,
         };
         return (
+          f.type === "checkbox" ? (
+            <label key={f.name} htmlFor={id} className="flex items-start gap-3 text-base leading-[1.4] sm:col-span-2">
+              <input id={id} name={f.name} type="checkbox" required={!f.optional} className="mt-1 size-5 shrink-0 accent-[#3b1f8e]" />
+              <span>{f.label}.</span>
+            </label>
+          ) : (
           <div key={f.name} className={f.wide ? "sm:col-span-2" : ""}>
             <label htmlFor={id} className="text-sm text-ink/70">
               {f.label}
@@ -109,21 +149,25 @@ export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
               />
             )}
           </div>
+          )
         );
       })}
 
       <div className="flex flex-col gap-4 sm:col-span-2">
         <button
           type="submit"
-          className="label w-full cursor-pointer border-0 bg-[#3b1f8e] px-6 py-5 text-[#f8f3fe] transition-colors duration-300 hover:bg-[#f2b705] hover:text-[#1e1146] sm:w-fit sm:px-10"
+          disabled={busy}
+          className="label w-full cursor-pointer border-0 bg-[#3b1f8e] px-6 py-5 text-[#f8f3fe] transition-colors duration-300 hover:bg-[#f2b705] hover:text-[#1e1146] disabled:cursor-wait disabled:opacity-70 sm:w-fit sm:px-10"
         >
-          {form.submit}
+          {busy ? "Sending…" : form.submit}
         </button>
         <p className="m-0 max-w-xl text-sm leading-[1.4] text-ink/70" aria-live="polite">
-          {link ? (
+          {result?.via === "email" ? (
+            <span className="text-base text-ink">Thank you, it&rsquo;s sent. Our team will reply within 2 working days from {result.inbox}.</span>
+          ) : result?.via === "whatsapp" ? (
             <>
               Your message is ready in WhatsApp. Press send there to finish.{" "}
-              <a href={link} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+              <a href={result.link} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
                 Open WhatsApp again
               </a>
               , or call{" "}
@@ -133,7 +177,7 @@ export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
               .
             </>
           ) : (
-            "This opens WhatsApp with your details filled in. Press send there to finish."
+            "Your details go straight to our team, and we reply within 2 working days."
           )}
         </p>
       </div>

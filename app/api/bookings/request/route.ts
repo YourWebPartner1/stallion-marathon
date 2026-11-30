@@ -1,3 +1,4 @@
+import { isMinor, parentConsentNote } from "@/lib/age";
 import { site } from "@/lib/content";
 import { reportError } from "@/lib/monitor";
 import { checkCoupon } from "@/lib/coupon-check";
@@ -31,6 +32,9 @@ export async function POST(request: Request) {
   if (!price || !/^SM-[A-Z0-9]{2,12}$/.test(ref) || t("name").length < 2) return Response.json({ error: "Invalid request." }, { status: 400 });
 
   const join = (...p: string[]) => p.filter(Boolean).join(", ");
+  // Runners under 18 on race day must confirm a parent or guardian's permission.
+  const minor = isMinor(t("dob", 20));
+  if (minor && t("parentConsent", 5) !== "on") return Response.json({ error: "Please tick the parent or guardian permission box." }, { status: 400 });
   // Extra runners (group booking), checked the same way as for online payment.
   const extras: ExtraRunner[] = (Array.isArray(body.extras) ? (body.extras as Record<string, unknown>[]) : []).slice(0, MAX_RUNNERS - 1).map((x) => {
     const v = (k: string, n: number) => String(x?.[k] ?? "").trim().slice(0, n);
@@ -73,7 +77,7 @@ export async function POST(request: Request) {
       tshirt: t("tshirt", 20) || undefined,
       address: t("address", 400) || undefined,
       emergency: join(t("emergency", 120), t("emergencyPhone", 20)) || undefined,
-      extra: join(vip ? "VIP application: call back to confirm" : "", t("organisation", 120) && `Organisation: ${t("organisation", 120)}`, t("notes", 300) && `Notes: ${t("notes", 300)}`) || undefined,
+      extra: join(minor ? parentConsentNote : "", vip ? "VIP application: call back to confirm" : "", t("organisation", 120) && `Organisation: ${t("organisation", 120)}`, t("notes", 300) && `Notes: ${t("notes", 300)}`) || undefined,
     });
     for (const [i, x] of extras.entries()) {
       const xp = priceOf(x.pkg)!;

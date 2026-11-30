@@ -31,6 +31,8 @@ export const site = {
   whatsapp: "7075701406",
   whatsappDisplay: "+91 70757 01406",
   email: "support@stallionmarathon.com" as string | null,
+  // Company partnerships and sponsorship (Maya's Zoho mailbox, set up 30 November 2026).
+  sponsorEmail: "sponsors@stallionmarathon.com",
   // Item #14 (28 November 2026): when the team answers calls and messages.
   officeHours: "Monday to Saturday, 10 am to 6 pm",
   // The live address, used for search engines and share links (connected 28 November 2026).
@@ -38,14 +40,23 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://stallionmarathon.com").replace(/\/$/, ""),
 };
 
+/**
+ * Social media profiles for the footer icons (change brief, 30 November 2026).
+ * Empty until Maya sends the real links; the icons appear once one is added,
+ * e.g. { label: "Instagram", short: "IG", href: "https://instagram.com/..." }.
+ */
+export const social: { label: string; short: string; href: string }[] = [];
+
 /** Every public page, for the sitemap. */
 export const pages = [
   "/",
   "/virtual-run",
   "/official-run",
   "/workshops",
+  "/runners",
+  "/corporate",
   "/schools",
-  "/volunteers",
+  "/stable-squad",
   "/giving-back",
   "/book",
   "/faq",
@@ -96,11 +107,73 @@ export const volunteerRoles = [
   { label: "Workshops and schools", value: "Support workshop sessions and school visits with the Stallion team and partner NGOs.", note: "January to March 2027, weekends" },
   { label: "Packing and dispatch", value: "Pack Virtual Run medals and goodie bags for delivery across India.", note: "Late January to February 2027" },
 ];
+/**
+ * Sponsorship tiers for the Companies page (change brief, 30 November 2026).
+ * Indicative inclusions; prices and the final package are shared on enquiry.
+ * NOT SHOWN: Maya (30 November 2026) doesn't want sponsor tiers on the site yet;
+ * sponsors use the Partner with us form. Kept here for when she does.
+ */
+export const sponsorTiers = [
+  {
+    name: "Title Partner",
+    note: "One partner only",
+    items: ["Event named with your brand", "Logo on BIBs, T-shirts, medals and the start and finish arch", "Stage moment on race day", "Team entries and a corporate wellness day", "Featured across the website and our channels"],
+  },
+  {
+    name: "Presenting Partner",
+    note: "Up to two partners",
+    items: ["“Presented by” mention with the event name", "Logo on T-shirts and race-day branding", "Stall at the race-day venue", "Team entries for your people", "Featured on the website and our channels"],
+  },
+  {
+    name: "Associate Partner",
+    note: "Limited places",
+    items: ["Logo on race-day branding and the website", "Stall or sampling at the venue", "Team entries for your people", "Mentions on our channels"],
+  },
+  {
+    name: "CSR and Community Partner",
+    note: "For CSR teams and in-kind support",
+    items: ["Your CSR alongside our animal-care and NGO work", "Co-branded workshops or school sessions", "Impact report after the event", "Mentions on the website and our channels"],
+  },
+];
+
+/** Volunteer perks, word for word from Maya's change brief (30 November 2026). */
+export const stableSquadBenefits = [
+  "Official Stable Squad T-shirt and cap",
+  "Certificate of volunteering (useful for college and CV)",
+  "Meals and refreshments on event day",
+  "Networking with corporate partners, NGO teams and race organisers",
+  "Meet-and-greet and photos with the lead stallion and equestrian",
+  "Exclusive Stable Squad medal or badge",
+  "Free entry to the virtual run",
+  "Priority or discounted entry to the next edition",
+  "Volunteer appreciation evening with partners",
+  "Shout-out on Stable Squad social media posts",
+  "Behind-the-scenes training and event-management experience",
+];
+
 export const volunteerShifts =
   "Race-day shifts run from early morning (about 3:30 am) to late morning (about 11 am); the exact reporting time is sent once the flag-off time is set. Shifts before race day are 3 to 4 hours, mostly on weekends.";
 
-/** Until a separate form is supplied, challenges register on the Volunteers page. */
-export const challengeHref = forms.challengeUrl ?? "/volunteers#register-organisation";
+/** Until a separate form is supplied, challenges register on the Companies page. */
+export const challengeHref = forms.challengeUrl ?? "/corporate#register-organisation";
+
+/**
+ * The four audiences (Maya's change brief, 30 November 2026). Each has its own
+ * page with only its own content; the hero shows the four as big buttons.
+ */
+export const audiences = [
+  { href: "/runners", label: "I’m a Runner", short: "Runners" },
+  { href: "/corporate", label: "I’m a Company", short: "Companies" },
+  { href: "/schools", label: "I’m a School", short: "Schools" },
+  { href: "/stable-squad", label: "Join the Stable Squad", short: "Stable Squad" },
+] as const;
+
+/** The hero's "runners booked" line appears once this many runners have paid (change brief: "when numbers grow"). */
+export const bookingCountShowsFrom = 200;
+
+/** Share of profits given to animal care and NGO partners (shown again on Maya's change brief, 30 November 2026). */
+export const givingShare = "10%";
+export const givingLine = `${givingShare} of profits go to animal care and NGO partners`;
 
 /** Where a "Book" button should go. */
 /** Where a "Book" button goes: straight to the booking form. */
@@ -147,11 +220,13 @@ export const timers = {
 } satisfies Record<string, TimerSpec>;
 
 export const nav = [
+  { href: "/runners", label: "Runners" },
   { href: "/virtual-run", label: "Virtual Run" },
   { href: "/official-run", label: "Official Run" },
   { href: "/workshops", label: "Workshops" },
+  { href: "/corporate", label: "Companies" },
   { href: "/schools", label: "Schools & Colleges" },
-  { href: "/volunteers", label: "Volunteers" },
+  { href: "/stable-squad", label: "Stable Squad" },
   { href: "/giving-back", label: "Giving Back" },
   { href: "/faq", label: "FAQ" },
 ] as const;
@@ -589,6 +664,14 @@ export const faqs: FaqGroup[] = [
       { q: "Where and when is the official race?", a: "Sunday 14 March 2027 at GMC Balayogi Gachibowli Stadium, Hyderabad. Start time to be announced." },
       { q: "How many runners are expected?", a: "Up to 30,000." },
       { q: "Who can take part?", a: "Anyone from Hyderabad, Secunderabad, Cyberabad or anywhere in India can join the run." },
+      {
+        q: "Are there age limits?",
+        a: "The Stud fun runs (1, 2 and 3 km) are for children under 12, with a parent or guardian at the start and finish. Every runner accepts the terms when booking, and runners under 18 also tick a box confirming their parent or guardian has given permission. Any further age rules for a distance are shared before race day.",
+      },
+      {
+        q: "Is it safe to run near the horse?",
+        a: "Yes. The stallion is ridden by a trained equestrian and runs ahead of the field with his handlers, at a safe distance from runners. Please don't approach, touch or feed him, and follow the marshals. Full safety details come with your race-day information.",
+      },
       { q: "Do prices include GST?", a: "No. GST is added at 18%, or as applicable, on every package." },
       {
         q: "What distances and packages are available?",
@@ -610,14 +693,14 @@ export const faqs: FaqGroup[] = [
         a: `Book on this website and type your organisation's name in "Organisation or team". If you booked on BookMyShow, send your booking ID and organisation name on WhatsApp to ${site.whatsappDisplay}. Bookings count until ${challengeCutoff}, and winners are announced on stage on race day, 14 March 2027.`,
       },
       { q: "Can my school or college take part?", a: "Yes. Stallion for Schools & Colleges brings an animal care and wildlife workshop to your campus. Register on the Schools & Colleges page." },
-      { q: "Can I volunteer?", a: "Yes. Fill in the form on the Volunteers page." },
+      { q: "Can I volunteer?", a: "Yes. Join the Stable Squad, our volunteer crew, with the form on the Stable Squad page." },
     ],
   },
   {
     group: "Money",
     items: [
       { q: "Can I get a refund?", a: "Tickets are non-refundable." },
-      { q: "Where does the money go?", a: "A share of our profits goes to NGOs working on causes aligned with our four pillars." },
+      { q: "Where does the money go?", a: `${givingShare} of our profits go to animal care and NGO partners working on causes aligned with our four pillars.` },
     ],
   },
 ];

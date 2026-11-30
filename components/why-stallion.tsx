@@ -67,9 +67,6 @@ export function WhyStallion() {
               <h3 className="display m-0 mt-auto pt-10 text-[clamp(28px,2.31vw,44px)] leading-[1.05] tracking-[-0.02em]">{p.title}</h3>
               <span aria-hidden className="mt-4 block h-px w-10 bg-current opacity-60" />
               <p className="m-0 mt-4 text-base leading-[1.4] opacity-75">{p.body}</p>
-              <span aria-hidden className="mt-6 text-lg transition-transform duration-500 group-hover:translate-x-1.5">
-                →
-              </span>
             </Link>
           </li>
         ))}

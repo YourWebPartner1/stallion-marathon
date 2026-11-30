@@ -90,9 +90,6 @@ export default function FaqPage() {
           <div className="self-end lg:col-span-3 lg:justify-self-end">
             <Link href="/contact" className="group inline-flex items-baseline gap-2 text-xl leading-[1.2] tracking-[-0.01em]">
               <Roll text="Contact us" under="text-gold" />
-              <span aria-hidden className="inline-block transition-transform duration-500 group-hover:translate-x-1.5">
-                →
-              </span>
             </Link>
           </div>
         </div>

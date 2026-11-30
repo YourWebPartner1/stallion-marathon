@@ -109,12 +109,6 @@ export function FeaturedChapters({
               <span className="text-base leading-[1.2] text-ink/60">{caption}</span>
               <span className="mt-4 flex items-center justify-between gap-4 border-b border-ink/30 pb-2 text-xl leading-[1.2] tracking-[-0.01em]">
                 <Roll text={action.label} under="text-gold" />
-                <span
-                  aria-hidden
-                  className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1"
-                >
-                  →
-                </span>
               </span>
             </Link>
           </motion.div>
@@ -225,9 +219,6 @@ export function ChapterCardView({ card }: { card: ChapterCard }) {
       </dl>
       <span className="relative mt-8 flex items-center justify-between gap-4 bg-[#c6f432] px-6 py-4 text-lg font-bold tracking-[-0.01em] text-[#3b1f8e]">
         {card.cta}
-        <span aria-hidden className="transition-transform duration-500 group-hover:translate-x-1.5">
-          →
-        </span>
       </span>
     </Link>
   );

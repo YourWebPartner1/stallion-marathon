@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { isMinor, parentConsentNote } from "@/lib/age";
 import { site } from "@/lib/content";
 import type { CouponRule } from "@/lib/coupons";
 import {
@@ -264,6 +265,9 @@ const readOrder = () =>
 export function BookingForm() {
   const fromUrl = useSyncExternalStore(subscribe, readPkg, () => "");
   const [chosen, setChosen] = useState<string>("");
+  // Date of birth as typed, to show the parent-permission box for runners under 18.
+  const [dob, setDob] = useState("");
+  const minor = isMinor(dob);
   const pkgId =
     chosen || (packages.some((p) => p.id === fromUrl) ? fromUrl : "");
   const pkg = packages.find((p) => p.id === pkgId);
@@ -374,6 +378,7 @@ export function BookingForm() {
         >(`form [name="${k}"]`);
         if (el && !el.value && draft.fields?.[k]) el.value = draft.fields[k];
       }
+      if (typeof draft.fields?.dob === "string") queueMicrotask(() => setDob(draft.fields.dob));
       if (draft.mainX && typeof draft.mainX === "object")
         queueMicrotask(() =>
           setMainX((m) => (Object.keys(m).length ? m : draft.mainX)),
@@ -473,6 +478,7 @@ export function BookingForm() {
         : []),
       "",
       "Accepted the participant waiver, terms and refund policy.",
+      ...(isMinor(get("dob")) ? [`${parentConsentNote}.`] : []),
     ];
   }
 
@@ -532,6 +538,7 @@ export function BookingForm() {
           ...mainX,
           extras,
           coupon: discount ? coupon?.rule.code : "",
+          parentConsent: get("parentConsent"),
           website: get("website"),
         }),
       });
@@ -651,6 +658,8 @@ export function BookingForm() {
     const name =
       el.name === "consent"
         ? "tick the waiver box"
+        : el.name === "parentConsent"
+          ? "tick the parent or guardian permission box"
         : el.name === "chapter" || el.name === "package"
           ? "choose a package"
           : (el.labels?.[0]?.textContent ?? el.name)
@@ -697,6 +706,7 @@ export function BookingForm() {
         ...mainX,
         extras,
         coupon: discount ? coupon?.rule.code : "",
+        parentConsent: get("parentConsent"),
         website: get("website"),
       }),
       keepalive: true,
@@ -963,6 +973,7 @@ export function BookingForm() {
                     name="dob"
                     type="date"
                     required
+                    onChange={(e) => setDob(e.target.value)}
                     className={input}
                   />
                 </Field>
@@ -1528,6 +1539,20 @@ export function BookingForm() {
                         . Tickets are non-refundable.
                       </span>
                     </label>
+                    {minor && (
+                      <label className="flex items-start gap-3 text-sm leading-[1.4]">
+                        <input
+                          type="checkbox"
+                          name="parentConsent"
+                          required
+                          className={tick}
+                        />
+                        <span>
+                          The runner is under 18, and my parent or guardian has
+                          given permission for me to take part.
+                        </span>
+                      </label>
+                    )}
                     {ONLINE && !application && (
                       <button
                         type="submit"

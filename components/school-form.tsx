@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { site } from "@/lib/content";
+import { sendForm, type FormResult } from "@/lib/send-form";
 import { schoolFee, schoolTopics } from "@/lib/schools";
 
 const input =
@@ -63,30 +64,33 @@ const LABELS: Record<string, string> = {
   slot: "Time slot",
   space: "Space",
   fee: `Understands the ${schoolFee} fee`,
+  runners: "Students who want to run (group entry)",
   notes: "Notes",
   featured: "May be featured as a partner",
 };
 
 /**
  * The Schools & Colleges registration form: three short blocks, then consent.
- * With no mailbox or database yet, sending it opens WhatsApp with every answer
- * filled in, addressed to the team; nothing is stored on this website.
+ * Sending it emails every answer to support@ (/api/forms); if email can't be
+ * sent, WhatsApp opens with the answers filled in instead.
  */
 export function SchoolForm() {
-  const [done, setDone] = useState<{ name: string; link: string } | null>(null);
+  const [done, setDone] = useState<{ name: string; result: FormResult } | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  // Emailed to support@ (change brief: forms go to the right inbox); WhatsApp if email can't be sent.
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
     const data = new FormData(e.currentTarget);
-    const lines = Object.keys(LABELS).flatMap((k) => {
+    const lines = Object.keys(LABELS).flatMap((k): [string, string][] => {
       const v = String(data.get(k) ?? "").trim();
-      return v ? [`${LABELS[k]}: ${v === "on" ? "Yes" : v}`] : [];
+      return v ? [[LABELS[k], v === "on" ? "Yes" : v]] : [];
     });
-    const message = ["Stallion for Schools & Colleges: registration", "", ...lines].join("\n");
-    const link = `https://wa.me/91${site.whatsapp}?text=${encodeURIComponent(message)}`;
-    setDone({ name: String(data.get("coordinator") ?? "").trim(), link });
-    const tab = window.open(link, "_blank");
-    if (tab) tab.opener = null;
+    setBusy(true);
+    const result = await sendForm("school", "Stallion for Schools & Colleges registration", lines, String(data.get("website") ?? ""));
+    setBusy(false);
+    setDone({ name: String(data.get("coordinator") ?? "").trim(), result });
   }
 
   if (done) {
@@ -94,13 +98,17 @@ export function SchoolForm() {
       <div role="status" className="flex flex-col gap-5 border-t border-ink/25 pt-8">
         <p className="display m-0 text-[clamp(28px,2.31vw,44px)] leading-[1.1]">Thank you, {done.name || "coordinator"}.</p>
         <p className="m-0 max-w-xl text-lg leading-[1.45] text-ink/80">
-          Your registration is ready in WhatsApp: press send there to finish. Our team will then contact you within 2 working
-          days on the number you provided. Meanwhile, you can share this program with another institution.
+          {done.result.via === "email"
+            ? `Your registration is sent to ${done.result.inbox}. Our team will contact you within 2 working days on the number you provided.`
+            : "Your registration is ready in WhatsApp: press send there to finish. Our team will then contact you within 2 working days on the number you provided."}{" "}
+          Meanwhile, you can share this program with another institution.
         </p>
         <p className="m-0 flex flex-wrap gap-x-6 gap-y-2 text-base">
-          <a href={done.link} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-            Open WhatsApp again
-          </a>
+          {done.result.via === "whatsapp" && (
+            <a href={done.result.link} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+              Open WhatsApp again
+            </a>
+          )}
           <a href={`tel:+91${site.phone}`} className="underline underline-offset-4">
             Or call {site.phoneDisplay}
           </a>
@@ -113,7 +121,9 @@ export function SchoolForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} aria-label="Register your institution" className="flex flex-col gap-12">
+    <form onSubmit={onSubmit} aria-label="Register your institution" className="relative flex flex-col gap-12">
+      {/* Left empty by people; robots fill it in. */}
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-px w-px opacity-0" />
       <Block title="A · Institution details">
         <Field id="institution" label="Institution name" wide>
           <input id="institution" name="institution" required maxLength={150} autoComplete="organization" className={input} />
@@ -168,6 +178,9 @@ export function SchoolForm() {
         <label className="flex items-start gap-3 text-base sm:col-span-2">
           <input type="checkbox" name="fee" required className={tick} />I understand the session fee is {schoolFee}.
         </label>
+        <Field id="runners" label="Students who want to run (group entry, approx.)" optional>
+          <input id="runners" name="runners" type="number" min={1} inputMode="numeric" className={input} />
+        </Field>
         <Field id="notes" label="Anything else we should know" optional wide>
           <textarea id="notes" name="notes" rows={3} maxLength={600} className={input} />
         </Field>
@@ -188,12 +201,13 @@ export function SchoolForm() {
         <div className="mt-4 flex flex-col gap-3">
           <button
             type="submit"
-            className="label w-full cursor-pointer border-0 bg-[#3b1f8e] px-6 py-5 text-[#f8f3fe] transition-colors duration-300 hover:bg-[#f2b705] hover:text-[#1e1146] sm:w-fit sm:px-10"
+            disabled={busy}
+            className="label w-full cursor-pointer border-0 bg-[#3b1f8e] px-6 py-5 text-[#f8f3fe] transition-colors duration-300 hover:bg-[#f2b705] hover:text-[#1e1146] disabled:cursor-wait disabled:opacity-70 sm:w-fit sm:px-10"
           >
-            Submit registration
+            {busy ? "Sending…" : "Submit registration"}
           </button>
           <p className="m-0 max-w-xl text-sm leading-[1.4] text-ink/70">
-            This opens WhatsApp with your answers filled in. Press send there to finish.
+            Your registration goes straight to our team at {site.email}.
           </p>
         </div>
       </fieldset>

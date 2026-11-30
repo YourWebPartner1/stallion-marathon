@@ -137,9 +137,6 @@ function Ledger() {
           </dl>
           <Link href={bookHref} className="group inline-flex items-baseline gap-2 text-xl leading-[1.2] tracking-[-0.01em]">
             <Roll text="Book your distance" under="text-gold" />
-            <span aria-hidden className="inline-block transition-transform duration-500 group-hover:translate-x-1.5">
-              →
-            </span>
           </Link>
         </div>
       </header>
@@ -225,9 +222,6 @@ function Ledger() {
                         <li className="pt-6">
                           <Link href={bookHref} className="group inline-flex items-baseline gap-2 text-lg">
                             <Roll text={`Book ${t.name}`} under="text-gold" />
-                            <span aria-hidden className="transition-transform duration-500 group-hover:translate-x-1.5">
-                              →
-                            </span>
                           </Link>
                         </li>
                       </ul>

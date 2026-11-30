@@ -1,3 +1,4 @@
+import { isMinor, parentConsentNote } from "@/lib/age";
 import { randomBytes } from "node:crypto";
 import { reportError } from "@/lib/monitor";
 import { cashfree, cashfreeKeys, type CashfreeOrder } from "@/lib/cashfree";
@@ -50,6 +51,10 @@ export async function POST(request: Request) {
   if (!groupsAvailable()) return Response.json({ error: "Online payment is not available just yet. Please try again shortly, or message us on WhatsApp." }, { status: 503 });
 
   const text = (k: string, max = 250) => String(body[k] ?? "").trim().slice(0, max);
+  // Runners under 18 on race day must confirm a parent or guardian's permission.
+  const minor = isMinor(text("dob", 20));
+  if (minor && text("parentConsent", 5) !== "on")
+    return Response.json({ error: "Please tick the parent or guardian permission box." }, { status: 400 });
   const name = text("name", 100);
   const email = text("email", 100);
   const phone = text("phone", 20).replace(/\D/g, "").slice(-10);
@@ -111,7 +116,7 @@ export async function POST(request: Request) {
     tshirt: text("tshirt", 20),
     address: text("address", 255),
     emergency: join(text("emergency", 120), text("emergencyPhone", 20)),
-    extra: join(text("organisation", 120) && `Organisation: ${text("organisation", 120)}`, text("notes", 200) && `Notes: ${text("notes", 200)}`),
+    extra: join(minor ? parentConsentNote : "", text("organisation", 120) && `Organisation: ${text("organisation", 120)}`, text("notes", 200) && `Notes: ${text("notes", 200)}`),
   };
   {
     // The runners live in the bookings database; the order notes keep the essentials.

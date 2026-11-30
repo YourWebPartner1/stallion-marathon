@@ -6,12 +6,12 @@ import { NgoPartners } from "@/components/ngo-partners";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { Roll } from "@/components/roll";
 import { VetScene } from "@/components/vet-scene";
-import { bookHref, causes } from "@/lib/content";
+import { bookHref, causes, givingShare } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/giving-back" },
   title: "Giving Back",
-  description: "A share of Stallion Marathon profits goes to NGOs working on the four pillars of D.E.R.A. Every run counts twice.",
+  description: "10% of Stallion Marathon profits go to animal care and NGO partners working on the four pillars of D.E.R.A. Every run counts twice.",
 };
 
 const PAINT = ["#f2b705", "#c99400", "#ab71e3", "#3b1f8e"];
@@ -46,8 +46,8 @@ export default function GivingBackPage() {
           <div className="flex flex-col gap-5 lg:col-span-5 lg:col-start-8">
             <p className="m-0 text-sm text-ink/70">Run for something</p>
             <p className="display m-0 text-[clamp(26px,2.31vw,44px)] leading-[1.2] tracking-[-0.01em]">
-              Stallion&rsquo;s profits go to animal care, children&rsquo;s schooling and the NGOs who do this work every
-              day. Every booking, every kilometre.
+              {givingShare} of Stallion&rsquo;s profits go to animal care, children&rsquo;s schooling and the NGOs who do this
+              work every day. Every booking, every kilometre.
             </p>
           </div>
         </div>
@@ -66,9 +66,6 @@ export default function GivingBackPage() {
             className="group inline-flex w-fit items-baseline gap-2 self-end text-xl leading-[1.2] tracking-[-0.01em] lg:col-span-5 lg:justify-self-end"
           >
             <Roll text="Animal care" under="text-gold" />
-            <span aria-hidden className="inline-block transition-transform duration-500 group-hover:translate-y-1">
-              ↓
-            </span>
           </a>
         </div>
         <VetScene className="mx-auto max-w-[1320px]" />
@@ -122,9 +119,6 @@ export default function GivingBackPage() {
           <div className="self-end lg:col-span-3 lg:justify-self-end">
             <Link href={bookHref} className="group inline-flex items-baseline gap-2 text-xl leading-[1.2] tracking-[-0.01em]">
               <Roll text="Book your run" under="text-gold" />
-              <span aria-hidden className="inline-block transition-transform duration-500 group-hover:translate-x-1.5">
-                →
-              </span>
             </Link>
           </div>
         </div>

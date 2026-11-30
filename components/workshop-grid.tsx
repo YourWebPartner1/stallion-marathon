@@ -160,9 +160,6 @@ export function WorkshopGrid({ workshops }: { workshops: Workshop[] }) {
                       <span>
                         Reserve my seat<span className="sr-only">: {w.title}</span>
                       </span>
-                      <span aria-hidden className="transition-transform duration-500 group-hover:translate-x-1.5">
-                        →
-                      </span>
                     </>
                   )}
                 </button>
