@@ -21,6 +21,7 @@ const runnerMenu: Menu = {
     { href: "/virtual-run", label: "Virtual Run" },
     { href: "/official-run", label: "Race Day" },
     { href: "/workshops", label: "Workshops" },
+    { href: "/workshops#nature-week", label: "Nature Week" },
     { href: bookHref, label: "Book Your Run" },
   ],
   secondary: [

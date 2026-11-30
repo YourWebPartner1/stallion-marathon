@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/button-link";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { SchoolShare, SchoolStickyButton } from "@/components/school-extras";
 import { SchoolForm } from "@/components/school-form";
-import { bookHref, ngoPartners, officialDistancePrices, site, studPackages } from "@/lib/content";
+import { bookHref, natureWeek, ngoPartners, officialDistancePrices, site, studPackages } from "@/lib/content";
 import { schoolGroupEntry, schoolSafety, schoolBenefits, schoolFaqs, schoolFee, schoolSteps, schoolTopics, schoolTrust, schoolWhoCanApply } from "@/lib/schools";
 
 export const metadata: Metadata = {
@@ -299,6 +299,24 @@ export default function SchoolsPage() {
                 </li>
               ))}
             </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* WildTales Nature Week (Maya, 30 November 2026): open to school and college students. */}
+      <section aria-labelledby="nature-week-title" className="px-[max(20px,2.78vw)] pb-[max(48px,4vw)]">
+        <div className="grid items-end gap-x-6 gap-y-6 border-y border-ink py-12 lg:grid-cols-12">
+          <div className="flex flex-col gap-3 lg:col-span-8">
+            <p className="m-0 text-sm text-ink/60">With {natureWeek.by} · {natureWeek.dates}</p>
+            <h2 id="nature-week-title" className={h2}>
+              Nature Week for students.
+            </h2>
+            <p className="m-0 max-w-2xl text-lg leading-[1.4] text-ink/75">
+              Butterfly walks, moth watching, and bird and species identification with the Merlin and iNaturalist apps. {natureWeek.pending}
+            </p>
+          </div>
+          <div className="lg:col-span-3 lg:col-start-10 lg:justify-self-end">
+            <ButtonLink href="/workshops#nature-week">See Nature Week</ButtonLink>
           </div>
         </div>
       </section>
