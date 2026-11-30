@@ -35,8 +35,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // The Sector Challenges now live on the Volunteers page.
-      { source: "/challenges", destination: "/volunteers#challenges", permanent: true },
+      // Change brief (30 November 2026): volunteers became the Stable Squad, and the
+      // Sector Challenges moved to the Companies page.
+      { source: "/challenges", destination: "/corporate#challenges", permanent: true },
+      { source: "/volunteers", destination: "/stable-squad", permanent: true },
       // One address for everyone: www and the original Vercel address move to stallionmarathon.com.
       // Matched on these exact hosts only, so Vercel's preview links keep working.
       ...["www.stallionmarathon.com", "stallion-marathon.vercel.app"].map((host) => ({

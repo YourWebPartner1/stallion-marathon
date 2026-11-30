@@ -113,14 +113,7 @@ export function Interlude({ text }: { text: string }) {
           style={{ opacity: cueOpacity }}
         >
           <span className="flex items-baseline gap-1 whitespace-nowrap text-[clamp(12px,0.9vw,14px)] leading-none">
-            Keep scrolling{" "}
-            <motion.span
-              className="inline-block text-gold"
-              animate={{ y: [0, 4, 0] }}
-              transition={{ duration: 1.6, ease: [0.76, 0, 0.24, 1], repeat: Infinity }}
-            >
-              ↓
-            </motion.span>
+            Keep scrolling
           </span>
           <span className="block h-px w-[clamp(72px,7vw,120px)] bg-ink/20">
             <motion.span className="block h-full origin-left bg-gold" style={{ scaleX: cueTrack }} />

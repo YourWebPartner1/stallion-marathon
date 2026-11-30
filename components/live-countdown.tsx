@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { TimerSpec } from "@/lib/content";
+import { timers, type TimerSpec } from "@/lib/content";
 
 // One shared clock that ticks once a second; null on the server, so the
 // prerendered page shows the plain dates until scripts run.
@@ -27,7 +27,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * content document specifies: days, hours, minutes and seconds, a message at
  * zero, a polite screen-reader summary, and the plain date before scripts run.
  */
-export function LiveCountdown({ spec, size }: { spec: TimerSpec; size: "large" | "small" }) {
+export function LiveCountdown({ spec, size }: { spec: TimerSpec; size: "hero" | "large" | "small" }) {
   const now = useSyncExternalStore(subscribeClock, nowSecond, () => null);
   const target = Math.floor(Date.parse(spec.target) / 1000);
   const left = now == null ? null : Math.max(0, target - now);
@@ -41,11 +41,16 @@ export function LiveCountdown({ spec, size }: { spec: TimerSpec; size: "large" |
           ["Min", Math.floor((left % 3600) / 60)],
           ["Sec", left % 60],
         ];
-  const num = size === "large" ? "text-[clamp(40px,4.2vw,80px)]" : "text-[clamp(26px,2.31vw,44px)]";
+  const num =
+    size === "hero"
+      ? "text-[clamp(44px,4.6vw,88px)]"
+      : size === "large"
+        ? "text-[clamp(40px,4.2vw,80px)]"
+        : "text-[clamp(26px,2.31vw,44px)]";
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <p className={`m-0 ${size === "large" ? "text-xl" : "text-base"} text-[#f2b705]`}>{done ? spec.zeroMessage : spec.label}</p>
+      <p className={`m-0 ${size === "small" ? "text-base" : "text-xl"} text-[#f2b705]`}>{done ? spec.zeroMessage : spec.label}</p>
       {parts == null ? (
         // Before scripts run, and if they never do.
         <p className={`display m-0 leading-none tracking-[-0.02em] ${num}`}>{spec.dateText}</p>
@@ -89,5 +94,21 @@ export function EarlyBirdTimer({ ends }: { ends: string }) {
           : `${Math.floor(left / 86400)}d ${pad(Math.floor((left % 86400) / 3600))}h ${pad(Math.floor((left % 3600) / 60))}m ${pad(left % 60)}s`}
       </span>
     </p>
+  );
+}
+
+const ORDER: TimerSpec[] = [timers.virtual, timers.winners, timers.race];
+
+/**
+ * The hero's big countdown (change brief, 30 November 2026: "noticeably bigger,
+ * above the fold"): the next upcoming date, on a navy panel.
+ */
+export function HeroCountdown() {
+  const now = useSyncExternalStore(subscribeClock, nowSecond, () => null);
+  const spec = (now != null && ORDER.find((t) => Date.parse(t.target) / 1000 > now)) || ORDER[0];
+  return (
+    <div className="border border-[#f2b705]/50 bg-[#1e1146]/80 px-4 py-5 text-[#f8f3fe] backdrop-blur-sm sm:px-6">
+      <LiveCountdown spec={spec} size="hero" />
+    </div>
   );
 }

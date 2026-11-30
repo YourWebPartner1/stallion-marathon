@@ -240,9 +240,6 @@ export function PackageGrid() {
           <span className="text-sm leading-[1.3] opacity-70">
             Every package includes a finisher&rsquo;s medal and a goodie bag shipped to your home. {twoDayCopy}
           </span>
-          <span aria-hidden className="text-xl transition-transform duration-500 group-hover:translate-x-1.5">
-            →
-          </span>
         </span>
       </Link>
     </motion.div>
@@ -269,9 +266,6 @@ export function StepsLedger() {
           </dl>
           <Link href="/faq" className="group inline-flex items-baseline gap-2 text-xl leading-[1.2] tracking-[-0.01em]">
             <Roll text="Read the FAQ" under="text-gold" />
-            <span aria-hidden className="inline-block transition-transform duration-500 group-hover:translate-x-1.5">
-              →
-            </span>
           </Link>
         </div>
       </header>
@@ -313,9 +307,6 @@ export function StepsLedger() {
                         <p className="m-0 text-lg leading-[1.4]">{stepDetail[i]}</p>
                         <Link href={bookHref} className="group inline-flex w-fit items-baseline gap-2 bg-[#c6f432] px-5 py-3 text-lg font-bold text-[#1e1146]">
                           <Roll text="Book virtual run" under="text-[#3b1f8e]" />
-                          <span aria-hidden className="transition-transform duration-500 group-hover:translate-x-1.5">
-                            →
-                          </span>
                         </Link>
                       </div>
                     </div>

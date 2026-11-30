@@ -13,29 +13,44 @@ const HeroPieces = dynamic(() => import("@/components/hero-pieces").then((m) => 
 
 type Art = { src: string; alt: string; width: number; height: number } | null;
 
-const STRETCH = 1.37; // letters drawn 1.37× taller than the font's own proportions (title ≈ 24% of the width tall, as on the reference)
+const STRETCH = 1.37; // letters drawn 1.37× taller than the font's own proportions
 const ease = [0.16, 1, 0.3, 1] as const;
 
 /**
- * Homepage hero, as in the redesign brief: a small gold line, the giant
- * stretched STALLION kept whole, then the headline, buttons and trust line on
- * the left and the stallion artwork on the right (stacked on phones, text
- * first, so the button is above the fold).
+ * Homepage hero (Maya's change brief, 30 November 2026): a visitor must see what
+ * the event is, why, when and what it does for them within 3 to 5 seconds,
+ * without scrolling. So the first screen carries the one H1, the supporting
+ * line, the key facts, the benefit, a big countdown, the booking button and the
+ * four audience buttons. The artwork sits on the right (below on phones) and the
+ * giant STALLION wordmark closes the hero as decoration.
  */
 export function HeroStage({
   eyebrow,
   title,
-  srTitle,
-  headline,
-  children,
+  wordmark,
+  subWordmark,
+  intro,
+  countdown,
+  actions,
+  audience,
   signature,
   art,
 }: {
   eyebrow: string;
+  /** The page's only H1. */
   title: string;
-  srTitle: string;
-  headline: string;
-  children: ReactNode;
+  /** Decorative giant word under the hero. */
+  wordmark: string;
+  /** Silver script line under the wordmark. */
+  subWordmark: string;
+  /** Paragraph, key facts and benefit line, under the H1. */
+  intro: ReactNode;
+  /** Big countdown: beside the text on wide screens, under it on phones. */
+  countdown: ReactNode;
+  /** Booking button. */
+  actions: ReactNode;
+  /** The four audience buttons: under the countdown on wide screens, under the booking button on phones. */
+  audience: ReactNode;
   signature: string;
   art: Art;
 }) {
@@ -47,49 +62,70 @@ export function HeroStage({
   });
 
   return (
-    <div className="relative overflow-hidden pb-[clamp(48px,5vw,88px)] pt-[clamp(96px,10vw,240px)]">
-      <p className="overflow-y-clip px-5 text-center text-[clamp(0.75rem,1.188vw,1.07rem)] uppercase tracking-[0.1475em] text-[#1e1146] sm:px-10">
-        <motion.span
-          className="block"
-          initial={{ y: "100%" }}
-          animate={{ y: ready ? "0%" : "100%" }}
-          transition={{ duration: 0.7, ease }}
-        >
-          {eyebrow}
-        </motion.span>
-      </p>
+    <div className="relative overflow-hidden pb-[clamp(32px,4vw,72px)] pt-[clamp(136px,10vw,168px)]">
+      <div className="relative z-20 grid gap-x-6 gap-y-8 px-[max(20px,2.78vw)] lg:grid-cols-12">
+        <div className="flex flex-col gap-6 lg:col-span-7">
+          <motion.div className="flex flex-col gap-4" {...enter(0.05)}>
+            <p className="m-0 text-[clamp(0.75rem,0.95vw,0.95rem)] uppercase tracking-[0.1475em] text-[#1e1146]">{eyebrow}</p>
+            <h1 className="display m-0 text-balance text-[clamp(40px,4.1vw,80px)] leading-[0.98] tracking-[-0.02em] text-ink">
+              {title}
+            </h1>
+            {intro}
+          </motion.div>
+          {/* Phones and tablets: the countdown sits between the facts and the buttons. */}
+          <motion.div className="lg:hidden" {...enter(0.1)}>
+            {countdown}
+          </motion.div>
+          <motion.div className="flex flex-col gap-5" {...enter(0.15)}>
+            {actions}
+            <div className="lg:hidden">{audience}</div>
+          </motion.div>
+        </div>
 
-      <div className="relative -mt-[1.4vw] px-5 sm:px-10">
-        <h1 className="caps relative z-10 text-[22vw] text-ink">
-          <span aria-hidden>
-            <FitText immediate perLetter letterDelay={0.04} align="center" stretch={STRETCH} lines={[title]} />
-          </span>
-          <span className="sr-only">{srTitle}</span>
-        </h1>
+        <div className="flex flex-col gap-6 lg:col-span-5">
+          <motion.div className="hidden flex-col gap-4 lg:flex" {...enter(0.1)}>
+            {countdown}
+            {audience}
+          </motion.div>
+          {art && (
+            <motion.figure className="pointer-events-none m-0" {...enter(0.25)}>
+              <Image
+                src={art.src}
+                alt={art.alt}
+                width={art.width}
+                height={art.height}
+                priority
+                sizes="(min-width: 1024px) 38vw, 92vw"
+                className="mx-auto h-auto w-full max-w-[620px]"
+              />
+              <figcaption className="display mt-4 text-center text-[clamp(22px,1.9vw,36px)] italic leading-none text-gold">
+                {signature}
+              </figcaption>
+            </motion.figure>
+          )}
+        </div>
       </div>
 
-      <div className="relative z-20 mt-[clamp(28px,3vw,56px)] grid items-center gap-x-6 gap-y-12 px-[max(20px,2.78vw)] lg:grid-cols-12">
-        <motion.div className="flex flex-col gap-6 lg:col-span-5" {...enter(0.15)}>
-          <p className="display m-0 text-[clamp(36px,3.5vw,68px)] leading-[1.02] tracking-[-0.02em] text-ink">{headline}</p>
-          {children}
-        </motion.div>
-
-        {art && (
-          <motion.figure className="pointer-events-none m-0 lg:col-span-7" {...enter(0.25)}>
-            <Image
-              src={art.src}
-              alt={art.alt}
-              width={art.width}
-              height={art.height}
-              priority
-              sizes="(min-width: 1024px) 52vw, 92vw"
-              className="mx-auto h-auto w-full max-w-[880px]"
-            />
-            <figcaption className="display mt-4 text-center text-[clamp(22px,1.9vw,36px)] italic leading-none text-gold">
-              {signature}
-            </figcaption>
-          </motion.figure>
-        )}
+      {/* The brand wordmark, kept as decoration under the hero (the H1 above carries the meaning).
+          Maya (30 November 2026): a silver outline on STALLION, and "Marathon" in silver script beneath it. */}
+      <div aria-hidden className="relative mt-[clamp(32px,4vw,72px)] px-5 sm:px-10">
+        <p
+          className="caps relative z-10 m-0 text-[22vw] text-ink"
+          style={{ WebkitTextStroke: "clamp(2px, 0.32vw, 6px) #b4b9c7", paintOrder: "stroke fill" }}
+        >
+          <FitText immediate perLetter letterDelay={0.04} align="center" stretch={STRETCH} lines={[wordmark]} />
+        </p>
+        <motion.p
+          className="relative z-10 m-0 -mt-[2vw] text-center leading-none"
+          style={{ fontFamily: "var(--font-script), cursive" }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+          transition={{ duration: 0.9, ease, delay: 0.6 }}
+        >
+          <span className="inline-block bg-[linear-gradient(180deg,#ffffff_0%,#dfe2ea_35%,#a9aebd_70%,#e8eaf0_100%)] bg-clip-text px-[0.15em] pb-[0.12em] text-[clamp(56px,9vw,170px)] text-transparent [filter:drop-shadow(0_2px_6px_rgba(30,17,70,0.35))]">
+            {subWordmark}
+          </span>
+        </motion.p>
       </div>
 
       {/* 3D race pieces around the artwork: one layer behind it, one in front. */}

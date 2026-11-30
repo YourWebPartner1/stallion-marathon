@@ -117,10 +117,8 @@ export function HeroPieces() {
     let stacked = false;
     let figTop = 0;
     let figW = 0;
-    // Wide layout: the gap under STALLION, the text column and the artwork, in px from the stage top.
-    let titleBottom = 0;
-    let textTop = 0;
-    let textBottom = 0;
+    // Wide layout: the artwork's box, in px from the stage's top-left corner.
+    let figLeft = 0;
     let figH = 0;
 
     const scenes = { back: new THREE.Scene(), front: new THREE.Scene() };
@@ -149,20 +147,16 @@ export function HeroPieces() {
       height = stage.clientHeight;
       stacked = window.matchMedia("(max-width: 1023px)").matches;
       // Offsets ignore the entrance animations' transforms, so these are the resting places.
-      const topOf = (node: Element | null) => {
+      const offset = (node: Element | null, key: "offsetTop" | "offsetLeft") => {
         let t = 0;
-        for (let el = node as HTMLElement | null; el && el !== stage; el = el.offsetParent as HTMLElement | null) t += el.offsetTop;
+        for (let el = node as HTMLElement | null; el && el !== stage; el = el.offsetParent as HTMLElement | null) t += el[key];
         return t;
       };
       const fig = stage.querySelector("figure");
-      const title = stage.querySelector("h1");
-      const text = fig?.previousElementSibling as HTMLElement | null | undefined;
-      figTop = topOf(fig);
+      figTop = offset(fig, "offsetTop");
+      figLeft = offset(fig, "offsetLeft");
       figW = fig?.offsetWidth ?? 0;
       figH = fig?.offsetHeight ?? 0;
-      titleBottom = title ? topOf(title) + title.offsetHeight : 0;
-      textTop = text ? topOf(text) : 0;
-      textBottom = text ? textTop + text.offsetHeight : 0;
       outlineWidth.value = Math.max(1.6, Math.min(4.2, width * 0.0024));
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * quality;
       for (const r of Object.values(gl)) {
@@ -217,24 +211,22 @@ export function HeroPieces() {
         return { x: (s.x / 100) * width - width / 2, y: height / 2 - (figTop + (s.y - 185.7) * unit), size: s.size * unit };
       }
       const s = p.spot;
-      // Laptops and monitors: the text column's height does not grow with the screen width, so
-      // pieces placed in vw alone land on the headline below about 1366px. Anchor them instead
-      // (offsets as drawn on a 1536px screen): medal and card in the gap under STALLION, token
-      // and coin under the text, horseshoe and bib at the same points of the artwork.
-      if (figH && textBottom > textTop) {
+      // Laptops and monitors (change brief, 30 November 2026): the text now fills the left
+      // column, so every piece sits on the edges of the artwork on the right, as a share
+      // of its box, and never reaches the headline or the buttons.
+      if (figW && figH) {
         const vw = width / 100;
-        const x = (s.x / 100) * width - width / 2;
-        const gap = textTop - titleBottom;
-        const above: Partial<Record<PieceKind, number>> = { medal: -1.6, card: -3.6 };
-        const below: Partial<Record<PieceKind, number>> = { token: 3.6, coin: 8.6 };
-        const onArt: Partial<Record<PieceKind, number>> = { horseshoe: 0.05, bib: 0.776 };
         const k = s.kind;
-        if (above[k] !== undefined && gap > 0) {
-          const size = Math.min(s.size * vw, gap * 0.8);
-          return { x, y: height / 2 - ((titleBottom + textTop) / 2 + above[k]! * vw), size };
-        }
-        if (below[k] !== undefined) return { x, y: height / 2 - (textBottom + below[k]! * vw), size: s.size * vw };
-        if (onArt[k] !== undefined) return { x, y: height / 2 - (figTop + onArt[k]! * figH), size: s.size * vw };
+        const onArt: Partial<Record<PieceKind, [number, number]>> = {
+          medal: [0.02, 0.1],
+          card: [0.86, 0.04],
+          horseshoe: [1.0, 0.42],
+          token: [0.03, 0.74],
+          coin: [0.13, 0.86],
+          bib: [0.96, 0.84],
+        };
+        const at = onArt[k];
+        if (at) return { x: figLeft + at[0] * figW - width / 2, y: height / 2 - (figTop + at[1] * figH), size: s.size * vw * 0.72 };
       }
       return {
         x: (s.x / 100) * width - width / 2,

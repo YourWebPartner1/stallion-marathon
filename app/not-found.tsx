@@ -32,9 +32,6 @@ export default function NotFound() {
                   <li key={w.href} className="border-b border-ink/20">
                     <Link href={w.href} className="group flex items-baseline justify-between gap-4 py-2 text-base leading-[1.25]">
                       <Roll text={w.label} under="text-gold" />
-                      <span aria-hidden className="transition-transform duration-500 group-hover:translate-x-1.5">
-                        →
-                      </span>
                     </Link>
                   </li>
                 ))}

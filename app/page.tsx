@@ -1,116 +1,88 @@
 import { HeroStage } from "@/components/hero";
-import { Interlude } from "@/components/interlude";
-import { StatTable } from "@/components/stat-table";
 import { StartLineVideo } from "@/components/start-line-video";
 import { GivingPie } from "@/components/giving-pie";
 import { NgoPartners } from "@/components/ngo-partners";
 import { Roll } from "@/components/roll";
 import Link from "next/link";
-import { WhyStallion } from "@/components/why-stallion";
-import { TeaserBand } from "@/components/teaser-band";
 import { ClosingCta } from "@/components/closing-cta";
-import { RaceCard } from "@/components/race-card";
-import { FeaturedChapters } from "@/components/featured-chapters";
-import { LiveCountdown } from "@/components/live-countdown";
+import { HeroCountdown } from "@/components/live-countdown";
 import { ButtonLink } from "@/components/ui";
-import { bookHref, heroArt, timers, workshopCount } from "@/lib/content";
+import { AudienceButtons } from "@/components/audience";
+import { BookingCount } from "@/components/booking-count";
+import { bookHref, givingShare, heroArt } from "@/lib/content";
 import { ChessKnight } from "@/components/chess-knight";
 
+/**
+ * Home (Maya's change brief, 30 November 2026): only the shared basics. What the
+ * event is, why, when, the countdown and the four audience buttons, then the
+ * start-line film and Giving Back. Everything for one audience lives on that
+ * audience's own page.
+ */
 export default function Home() {
   return (
     <>
       <Hero />
-      <CountdownStrip />
-      <Interlude text="A Hyderabad running festival in two parts: a virtual run for Republic Day 2027, then the official race at Gachibowli Stadium on 14 March 2027. The virtual run is the on-ramp. The stadium race is the main event. Winners of the first earn their place at the second." />
-      <Chapters />
-      <WhyStallion />
       <StartLine />
-      <TeaserBand
-        id="workshops-teaser"
-        figure={String(workshopCount.total)}
-        figureCaption={`free workshops, ${workshopCount.before} before and ${workshopCount.after} after`}
-        lines={["Learn before you run.", "Heal after you finish."]}
-        note="Free workshops for virtual run participants."
-        cta={{ label: "See all workshops", href: "/workshops" }}
-      />
-      <TeaserBand
-        id="schools-teaser"
-        figure="₹9,999"
-        figureCaption="per session"
-        lines={["Bring Stallion", "to your campus."]}
-        note="Animal care and wildlife workshops at your school or college, led by partner NGOs. Certificates for everyone, prizes for quiz winners."
-        cta={{ label: "Schools & Colleges", href: "/schools" }}
-      />
-      <TeaserBand
-        id="challenges-teaser"
-        figure="₹50K"
-        figureCaption="HR Champion prize"
-        lines={["Your team runs on deadlines.", "Give them a finish line."]}
-        note="Corporate, Hospital, Pharmacy and Bank Challenges. The HR lead who brings the most bookings wins ₹50,000. Your team gets a wellness day they’ll actually show up for, and bragging rights they’ll argue about on Slack."
-        cta={{ label: "Enter your organisation", href: "/volunteers#register-organisation" }}
-      />
       <GivingBackStrip />
-      <Numbers />
-      <RaceCard />
       <ClosingCta />
     </>
   );
 }
+
+const keyFacts = [
+  { k: "Race day", v: "14 March 2027, Gachibowli Stadium, Hyderabad" },
+  { k: "Virtual run", v: "19–26 January 2027, open across India" },
+  { k: "Purpose", v: `${givingShare} of profits go to animal care and NGO partners` },
+];
 
 function Hero() {
   return (
     <section aria-label="Hero" className="relative overflow-hidden bg-[linear-gradient(180deg,#ab71e3_0%,#9a62dc_22%,#6439bd_46%,#3b1f8e_100%)]">
       <HeroStage
         eyebrow="Hyderabad · Chapter I · 2027"
-        title="Stallion"
-        srTitle="Stallion Marathon, Chapter I"
-        headline="Every race has a leader. Ours has a mane."
+        title="The first marathon led by a stallion."
+        wordmark="Stallion"
+        subWordmark="Marathon"
         signature="How’s your horsepower?"
         art={heroArt}
-      >
-        <p className="m-0 max-w-xl text-lg leading-[1.45] text-ink">
-          The first marathon led by a stallion. Run the virtual edition from anywhere this January, then race behind him
-          at Gachibowli Stadium on 14 March 2027.
-        </p>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-          <ButtonLink href={bookHref}>Book your run, from ₹599</ButtonLink>
-          <Link href="#start-line-title" className="group inline-flex items-baseline gap-2 text-lg leading-[1.2] text-ink">
-            <Roll text="Watch the start" under="text-gold" />
-            <span aria-hidden className="inline-block transition-transform duration-500 group-hover:translate-y-1">
-              ↓
-            </span>
-          </Link>
-        </div>
-        <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink">
-          {["Profits support animal care and children’s schooling", "Medal shipped home", "Also on BookMyShow"].map((t, i) => (
-            <span key={t} className="flex items-center gap-3">
-              {i > 0 && <span aria-hidden className="size-1 rotate-45 bg-gold" />}
-              {t}
-            </span>
-          ))}
-        </p>
-      </HeroStage>
+        countdown={<HeroCountdown />}
+        intro={
+          <>
+            <p className="m-0 max-w-2xl text-[clamp(18px,1.3vw,22px)] leading-[1.45] text-ink">
+              Every race has a leader. Ours has a mane. Run the virtual edition from anywhere in India this January, then race
+              behind him at Gachibowli Stadium on 14 March 2027.
+            </p>
+            <dl className="m-0 grid gap-px border border-[#f8f3fe]/25 bg-[#f8f3fe]/25 sm:grid-cols-3">
+              {keyFacts.map((f) => (
+                <div key={f.k} className="flex flex-col gap-1 bg-[#3b1f8e]/70 px-4 py-3">
+                  <dt className="label text-[0.72rem] text-[#f2b705]">{f.k}</dt>
+                  <dd className="m-0 text-base leading-[1.3] text-[#f8f3fe]">{f.v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="m-0 text-[clamp(17px,1.2vw,20px)] font-semibold leading-[1.4] text-ink">
+              Your fitness goal for a busy year: a date to train for, a medal at the finish, and a good cause in every kilometre.
+            </p>
+          </>
+        }
+        actions={
+          <>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <ButtonLink href={bookHref} size="large" className="max-sm:w-full">
+                Book Your Run
+              </ButtonLink>
+              <p className="m-0 text-base text-ink">From ₹599 + GST</p>
+            </div>
+            <BookingCount />
+          </>
+        }
+        audience={<AudienceButtons />}
+      />
     </section>
   );
 }
 
-/** The document's countdown strip: virtual run start and race day, side by side, under the hero. */
-function CountdownStrip() {
-  return (
-    <section aria-label="Countdown" className="relative px-[max(20px,2.78vw)] pb-[clamp(56px,6vw,96px)]">
-      <div className="grid border-y border-[#f2b705]/40 md:grid-cols-2">
-        <div className="py-10 md:border-r md:border-[#f2b705]/40">
-          <LiveCountdown spec={timers.virtual} size="large" />
-        </div>
-        <div className="border-t border-[#f2b705]/40 py-10 md:border-t-0">
-          <LiveCountdown spec={timers.race} size="large" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** The document's start-line block: the stallion start, with the diagram as its image until race photography exists. */
+/** The start-line film, with the line on how a stallion takes the lead cyclist's place. */
 function StartLine() {
   return (
     <section
@@ -137,9 +109,6 @@ function StartLine() {
           </p>
           <Link href="/official-run" className="group inline-flex w-fit items-baseline gap-2 text-xl leading-[1.2] tracking-[-0.01em]">
             <Roll text="See the race" under="text-gold" />
-            <span aria-hidden className="inline-block transition-transform duration-500 group-hover:translate-x-1.5">
-              →
-            </span>
           </Link>
         </div>
       </div>
@@ -147,7 +116,7 @@ function StartLine() {
   );
 }
 
-/** The giving-back strip: a navy band between the light sections, with the animated pie of profits. */
+/** The giving-back strip: a navy band with the animated pie of profits and the NGO partners. */
 function GivingBackStrip() {
   return (
     <section aria-labelledby="giving-strip" className="relative overflow-hidden bg-[#3b1f8e] px-[max(20px,2.78vw)] py-[max(64px,5.87vw)] text-[#f8f3fe]">
@@ -162,83 +131,15 @@ function GivingBackStrip() {
             <span className="block text-[#f2b705]">Your entry carries them.</span>
           </h2>
           <p className="m-0 max-w-xl text-lg leading-[1.45] text-[#f8f3fe]/80">
-            Stallion&rsquo;s profits go to animal care, children&rsquo;s schooling and the NGOs who do this work every day.
-            Every booking, every kilometre.
+            {givingShare} of Stallion&rsquo;s profits go to animal care, children&rsquo;s schooling and the NGOs who do this work
+            every day. Every booking, every kilometre.
           </p>
           <Link href="/giving-back" className="group inline-flex w-fit items-baseline gap-2 text-xl leading-[1.2] tracking-[-0.01em]">
             <Roll text="Giving Back" under="text-[#f2b705]" />
-            <span aria-hidden className="inline-block transition-transform duration-500 group-hover:translate-x-1.5">
-              →
-            </span>
           </Link>
         </div>
       </div>
       <NgoPartners className="mt-[max(56px,5vw)]" />
     </section>
-  );
-}
-
-function Chapters() {
-  return (
-    <FeaturedChapters
-      title="Two chapters. One season."
-      statement={["Run from wherever you are.", "Then come and run behind him."]}
-      count="7"
-      caption="distances, 5 km to 50 km"
-      action={{ label: "Book your run", href: bookHref }}
-      chapters={[
-        {
-          label: "Part one",
-          mark: "I",
-          title: "Virtual Run, Republic Day Edition",
-          lead: "Run from wherever you are.",
-          rows: [
-            { k: "When", v: "19 to 26 January 2027; winners named on Republic Day, 26 January" },
-            { k: "Where", v: "Anywhere in India" },
-            { k: "Distances", v: "5 to 50 km" },
-            { k: "From", v: "₹599, with a medal and goodie bag shipped home and free workshops" },
-            { k: "Winners", v: "The fastest virtual runners win a premium Race Day place" },
-          ],
-          cta: "Book Chapter I",
-          href: bookHref,
-        },
-        {
-          label: "Part two",
-          mark: "II",
-          title: "Race Day",
-          lead: "Then come and run behind him.",
-          rows: [
-            { k: "When", v: "Sunday 14 March 2027" },
-            { k: "Where", v: "Gachibowli Stadium, Hyderabad. Led by a stallion. Up to 30,000 runners" },
-            { k: "Distances", v: "1–3 km Stud (Kids under 12), 5, 8, 10, 12, 15 and 21 km" },
-            { k: "From", v: "₹455 (Stud) · ₹799 (5–21 km) · Signature & VIP up to ₹50,000" },
-            { k: "Tiers", v: "Basic, Standard, Premium, Clydesdale, Mustang & Black Stallion VIP" },
-          ],
-          cta: "See race day packages",
-          href: "/official-run#packages",
-        },
-      ]}
-      footnote="Book here or on BookMyShow, same price."
-    />
-  );
-}
-
-function Numbers() {
-  return (
-    <StatTable
-      word="Run"
-      hint="Pick up a card and move it around"
-      centre={{ title: "Race day", value: "14.03", sub: "2027", caption: "Gachibowli Stadium, Hyderabad" }}
-      stats={[
-        { title: "Runners", value: "30,000", sub: "Up to 30,000 runners on race day" },
-        { title: "Distances", value: "7", sub: "5 km to 50 km" },
-        { title: "Virtual from", value: "₹599", sub: "Medal shipped home" },
-        { title: "Workshops", value: String(workshopCount.total), sub: "Free", caption: `${workshopCount.before} before · ${workshopCount.after} after` },
-        { title: "HR prize", value: "₹50K", sub: "Sector Challenges" },
-        { title: "Given back", value: "NGOs", sub: "A share of our profits" },
-        { title: "Virtual start", value: "19.01", sub: "2027", caption: "Run from anywhere" },
-        { title: "Chapters", value: "2", sub: "One season" },
-      ]}
-    />
   );
 }

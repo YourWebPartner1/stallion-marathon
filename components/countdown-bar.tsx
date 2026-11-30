@@ -50,7 +50,7 @@ export function CountdownBar() {
               <span className="sr-only">
                 {Math.floor(left / 86400)} days and {Math.floor((left % 86400) / 3600)} hours
               </span>
-              <span className="hidden text-[#f8f3fe]/80 sm:inline">· Book from ₹599 →</span>
+              <span className="hidden text-[#f8f3fe]/80 sm:inline">· Book from ₹599</span>
             </>
           )}
         </>

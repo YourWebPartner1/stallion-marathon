@@ -101,9 +101,6 @@ export default function OfficialRunPage() {
           <div className="self-end lg:col-span-3 lg:justify-self-end">
             <Link href="/virtual-run" className="group inline-flex items-baseline gap-2 text-xl leading-[1.2] tracking-[-0.01em]">
               <Roll text="Earn yours in the virtual run" under="text-gold" />
-              <span aria-hidden className="inline-block transition-transform duration-500 group-hover:translate-x-1.5">
-                →
-              </span>
             </Link>
           </div>
         </div>
@@ -122,9 +119,9 @@ export default function OfficialRunPage() {
               mark: String(challenges.length),
               title: "Challenges",
               meta: ["Organisations compete for the most bookings"],
-              href: "/volunteers#challenges",
+              href: "/corporate#challenges",
             },
-            { label: "A share of profits", mark: "NGO", title: "Giving Back", meta: ["Supporting NGOs doing good work"], href: "/giving-back" },
+            { label: "10% of profits", mark: "NGO", title: "Giving Back", meta: ["Supporting NGOs doing good work"], href: "/giving-back" },
           ].map((c) => (
             <article key={c.title} className="flex">
               <FeaturedCardView card={c} />

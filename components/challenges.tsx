@@ -107,9 +107,6 @@ export function ChallengeGrid() {
           )}
           <span className="mt-6 flex items-center justify-between border-t border-current/30 pt-4 text-lg tracking-[-0.01em]">
             Register your organisation
-            <span aria-hidden className="transition-transform duration-500 group-hover:translate-x-1.5">
-              →
-            </span>
           </span>
         </Link>
       ))}

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Accordion } from "@/components/accordion";
+import { NotYou } from "@/components/audience";
 import { ButtonLink } from "@/components/button-link";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { SchoolShare, SchoolStickyButton } from "@/components/school-extras";
 import { SchoolForm } from "@/components/school-form";
-import { ngoPartners, site } from "@/lib/content";
-import { schoolBenefits, schoolFaqs, schoolFee, schoolSteps, schoolTopics, schoolTrust, schoolWhoCanApply } from "@/lib/schools";
+import { bookHref, ngoPartners, officialDistancePrices, site, studPackages } from "@/lib/content";
+import { schoolGroupEntry, schoolSafety, schoolBenefits, schoolFaqs, schoolFee, schoolSteps, schoolTopics, schoolTrust, schoolWhoCanApply } from "@/lib/schools";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/schools" },
@@ -81,7 +82,9 @@ export default function SchoolsPage() {
               and conservation. {schoolFee} per session. Certificates for everyone. Prizes for quiz winners.
             </p>
             <div id="schools-hero-cta" className="flex flex-wrap items-center gap-x-8 gap-y-4">
-              <ButtonLink href="#register">Register your institution</ButtonLink>
+              <ButtonLink href="#register" size="large">
+                Register your school
+              </ButtonLink>
               <a
                 href="/schools/stallion-schools-program-brief.pdf"
                 download
@@ -91,6 +94,7 @@ export default function SchoolsPage() {
               </a>
             </div>
             <p className="display m-0 text-[clamp(20px,1.47vw,28px)] italic text-gold">How&rsquo;s your horsepower?</p>
+            <NotYou current="/schools" />
           </div>
           <ul className="m-0 flex list-none flex-col gap-3 self-end p-0 text-base text-ink/75 lg:col-span-4 lg:col-start-9">
             {schoolTrust.map((t) => (
@@ -235,6 +239,63 @@ export default function SchoolsPage() {
                 <li key={w} className="flex items-start gap-3">
                   <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rotate-45 bg-gold" />
                   {w}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Change brief: student and junior categories, group registration and safety. */}
+      <section id="students-run" aria-labelledby="junior-title" className="scroll-mt-28 px-[max(20px,2.78vw)] py-[max(72px,6vw)]">
+        <h2 id="junior-title" className={`${h2} mb-10 border-b border-ink pb-10`}>
+          Students run too.
+        </h2>
+        <div className="grid gap-px bg-ink/15 lg:grid-cols-3">
+          <div className="flex flex-col gap-4 bg-navy p-[clamp(24px,3vw,48px)]">
+            <h3 className="label m-0 text-gold">Junior and student categories</h3>
+            <dl className="m-0 flex flex-col gap-px bg-ink/15 text-base">
+              {studPackages.map((p) => (
+                <div key={p.distance} className="flex justify-between gap-4 bg-navy py-2.5">
+                  <dt>Stud fun run {p.distance} (under 12)</dt>
+                  <dd className="m-0 whitespace-nowrap tabular-nums">₹{p.price.toLocaleString("en-IN")}</dd>
+                </div>
+              ))}
+              <div className="flex justify-between gap-4 bg-navy py-2.5">
+                <dt>Students 12 and over: {officialDistancePrices[0].distance} to {officialDistancePrices.at(-1)!.distance}</dt>
+                <dd className="m-0 whitespace-nowrap tabular-nums">from ₹{officialDistancePrices[0].basic.toLocaleString("en-IN")}</dd>
+              </div>
+              <div className="flex justify-between gap-4 bg-navy py-2.5">
+                <dt>Virtual Run, any distance</dt>
+                <dd className="m-0 whitespace-nowrap tabular-nums">from ₹599</dd>
+              </div>
+            </dl>
+            <p className="m-0 text-sm text-ink/60">Prices exclude GST. Age rules for each distance are confirmed before race day.</p>
+            <a href={bookHref} className="w-fit text-base underline decoration-gold underline-offset-4 hover:text-gold">
+              Book a single student
+            </a>
+          </div>
+          <div className="flex flex-col gap-4 bg-navy p-[clamp(24px,3vw,48px)]">
+            <h3 className="label m-0 text-gold">Group registration</h3>
+            <ul className="m-0 flex list-none flex-col gap-3 p-0 text-lg leading-[1.4] text-ink/80">
+              {schoolGroupEntry.map((t) => (
+                <li key={t} className="flex items-start gap-3">
+                  <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rotate-45 bg-gold" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <a href="#register" className="w-fit text-base underline decoration-gold underline-offset-4 hover:text-gold">
+              Register your school
+            </a>
+          </div>
+          <div className="flex flex-col gap-4 bg-navy p-[clamp(24px,3vw,48px)]">
+            <h3 className="label m-0 text-gold">Safety</h3>
+            <ul className="m-0 flex list-none flex-col gap-3 p-0 text-lg leading-[1.4] text-ink/80">
+              {schoolSafety.map((t) => (
+                <li key={t} className="flex items-start gap-3">
+                  <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rotate-45 bg-gold" />
+                  {t}
                 </li>
               ))}
             </ul>

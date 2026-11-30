@@ -72,7 +72,7 @@ export function SchoolStickyButton() {
         show ? "opacity-100" : "pointer-events-none opacity-0 max-sm:translate-y-full sm:-translate-y-2"
       }`}
     >
-      Register your institution
+      Register your school
     </a>
   );
 }

@@ -65,7 +65,7 @@ async function Coupons({ searchParams }: { searchParams: Promise<Search> }) {
           <h1 className="display m-0 text-[clamp(36px,3.4vw,64px)] leading-none">Coupons</h1>
         </div>
         <Link href="/admin" className="label inline-flex border border-ink/40 px-5 py-3 text-[0.8rem] text-ink no-underline hover:bg-ink hover:text-navy">
-          ← Bookings
+          Back to bookings
         </Link>
       </div>
 

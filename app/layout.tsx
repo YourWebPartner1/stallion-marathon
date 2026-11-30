@@ -1,10 +1,11 @@
 import { ErrorListener } from "@/components/error-listener";
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Hanken_Grotesk, IBM_Plex_Mono, Noto_Serif_Display } from "next/font/google";
+import { Bodoni_Moda, Hanken_Grotesk, IBM_Plex_Mono, Noto_Serif_Display, Pinyon_Script } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { CountdownBar } from "@/components/countdown-bar";
 import { SiteFooter } from "@/components/site-footer";
+import { MobileBookBar } from "@/components/mobile-book-bar";
 import { IntroLoader } from "@/components/intro-loader";
 import { MotionProvider } from "@/components/motion";
 import { PageTransition } from "@/components/page-transition";
@@ -37,6 +38,15 @@ const label = IBM_Plex_Mono({
   variable: "--font-label",
   subsets: ["latin"],
   weight: ["400", "500", "700"],
+});
+
+// Copperplate script for the silver "Marathon" under the STALLION wordmark (Maya, 30 November 2026).
+// Not preloaded: it sits below the first screen.
+const script = Pinyon_Script({
+  variable: "--font-script",
+  subsets: ["latin"],
+  weight: "400",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -77,7 +87,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${display.variable} ${caps.variable} ${body.variable} ${label.variable} h-full antialiased`}
+      className={`${display.variable} ${caps.variable} ${body.variable} ${label.variable} ${script.variable} h-full antialiased`}
     >
       <head>
         {/* Gambarino (Indian Type Foundry, free licence) for sentence-case headings and menu links. */}
@@ -114,6 +124,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <SiteFooter />
+          <MobileBookBar />
           <PageTransition />
         </MotionProvider>
       </body>

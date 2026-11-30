@@ -57,7 +57,10 @@ export default function WorkshopsPage() {
         </div>
       </section>
 
-      <section aria-label="All workshops" className="px-[max(20px,2.78vw)] py-16">
+      <section aria-labelledby="all-workshops-title" className="px-[max(20px,2.78vw)] py-16">
+        <h2 id="all-workshops-title" className="display m-0 mb-10 border-b border-ink pb-10 text-[clamp(40px,3.99vw,76px)] leading-none tracking-[-0.02em]">
+          All workshops
+        </h2>
         <WorkshopGrid workshops={workshops} />
       </section>
 

@@ -17,7 +17,7 @@ import { challengeCutoff, challengePrizes, challenges, headcountBands, priceNote
 
 const ROOT = resolve(import.meta.dirname, "..");
 const URL_BOOK = "stallionmarathon.com/book";
-const URL_REG = "stallionmarathon.com/volunteers#register-organisation";
+const URL_REG = "stallionmarathon.com/corporate#register-organisation";
 const asset = (p) => pathToFileURL(join(ROOT, "public", p)).href;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;

@@ -70,7 +70,7 @@ export default function ContactPage() {
               mark: String(challenges.length),
               title: "Register your team",
               meta: ["HR leads: register your organisation"],
-              href: "/volunteers#challenges",
+              href: "/corporate#challenges",
             },
             {
               label: "Distances",
