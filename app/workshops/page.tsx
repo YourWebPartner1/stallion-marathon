@@ -67,11 +67,28 @@ export default function WorkshopsPage() {
       <section id="nature-week" aria-label={natureWeek.title} className="scroll-mt-32 px-[max(20px,2.78vw)] py-16">
         <FactLedger
           title={`Nature Week, ${natureWeek.dates}`}
-          aside={{ count: String(natureWeek.activities.length), caption: `${natureWeek.title}, with ${natureWeek.by}. ${natureWeek.pending}`, link: { label: "Ask about Nature Week", href: "/contact" } }}
+          aside={{ count: String(natureWeek.activities.length), caption: `${natureWeek.title}, with ${natureWeek.by}. At ${natureWeek.venue}. ${natureWeek.price}; free with a Stallion race package. ${natureWeek.pending}`, link: { label: "Ask about Nature Week", href: "/contact" } }}
           rows={natureWeek.activities}
         />
         <div className="mt-10 grid gap-y-4 border-t border-ink pt-8 lg:grid-cols-12 lg:gap-x-6">
-          <p className="m-0 text-sm text-ink/60 lg:col-span-3">With {natureWeek.by}</p>
+          <dl className="m-0 flex flex-col gap-3 text-sm lg:col-span-3">
+            <div>
+              <dt className="text-ink/60">With</dt>
+              <dd className="m-0 text-base">{natureWeek.by}</dd>
+            </div>
+            <div>
+              <dt className="text-ink/60">Where</dt>
+              <dd className="m-0 text-base">{natureWeek.venue}</dd>
+            </div>
+            <div>
+              <dt className="text-ink/60">Cost</dt>
+              <dd className="m-0 text-base">
+                {natureWeek.price}
+                <br />
+                <strong className="font-semibold">{natureWeek.freeFor}</strong>
+              </dd>
+            </div>
+          </dl>
           <p className="m-0 text-lg leading-[1.45] lg:col-span-6">{natureWeek.intro}</p>
           <p className="m-0 self-end text-base leading-[1.4] text-ink/60 lg:col-span-3">{natureWeek.outcomes}</p>
         </div>
