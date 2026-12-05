@@ -62,17 +62,14 @@ export function HeroStage({
   return (
     <div className="relative overflow-hidden pb-[clamp(32px,4vw,72px)] pt-[clamp(136px,10vw,168px)]">
       <div aria-hidden className="relative px-5 sm:px-10">
-        <p
-          className="caps relative z-10 m-0 text-[22vw] text-ink"
-          style={{ WebkitTextStroke: "clamp(2px, 0.32vw, 6px) #b4b9c7", paintOrder: "stroke fill" }}
-        >
+        <p className="caps metal-word relative z-10 m-0 text-[22vw] text-ink">
           <FitText immediate perLetter letterDelay={0.04} align="center" stretch={STRETCH} lines={[wordmark]} />
         </p>
         <p
           className={`relative z-10 m-0 -mt-[2vw] text-center leading-none ${enter(0.6).className}`}
           style={{ fontFamily: "var(--font-script), cursive", ...enter(0.6).style }}
         >
-          <span className="inline-block bg-[linear-gradient(180deg,#ffffff_0%,#dfe2ea_35%,#a9aebd_70%,#e8eaf0_100%)] bg-clip-text px-[0.15em] pb-[0.12em] text-[clamp(56px,9vw,170px)] text-transparent [filter:drop-shadow(0_2px_6px_rgba(30,17,70,0.35))]">
+          <span className="inline-block metal-script bg-[linear-gradient(180deg,#ffffff_0%,#eef0f5_25%,#9ea3b3_52%,#e4e6ee_75%,#ffffff_100%)] bg-clip-text px-[0.15em] pb-[0.12em] text-[clamp(56px,9vw,170px)] text-transparent">
             {subWordmark}
           </span>
         </p>
@@ -97,7 +94,8 @@ export function HeroStage({
           </div>
         </div>
 
-        <div className="flex flex-col gap-6 lg:col-span-5">
+        {/* Without artwork this column holds only the wide-screen countdown, so phones skip it. */}
+        <div className={`${art ? "flex" : "hidden lg:flex"} flex-col gap-6 lg:col-span-5`}>
           <div className={`hidden flex-col gap-4 lg:flex ${enter(0.1).className}`} style={enter(0.1).style}>
             {countdown}
           </div>
@@ -121,7 +119,8 @@ export function HeroStage({
       </div>
 
       {/* 3D race pieces around the artwork: one layer behind it, one in front. */}
-      <HeroPieces />
+      {/* The pieces sit around the artwork, so they show only with it. */}
+      {art && <HeroPieces />}
     </div>
   );
 }

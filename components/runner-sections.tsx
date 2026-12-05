@@ -1,6 +1,6 @@
 import { FeaturedChapters } from "@/components/featured-chapters";
 import { StatTable } from "@/components/stat-table";
-import { bookHref, workshopCount } from "@/lib/content";
+import { bookHref, workshopCount, hasBookMyShow } from "@/lib/content";
 
 /** Both chapters side by side (moved from the home page to Runners, change brief 30 November 2026). */
 export function Chapters() {
@@ -43,7 +43,7 @@ export function Chapters() {
           href: "/official-run#packages",
         },
       ]}
-      footnote="Book here or on BookMyShow, same price."
+      footnote={hasBookMyShow ? "Book here or on BookMyShow, same price." : undefined}
     />
   );
 }

@@ -66,12 +66,12 @@ const menus: Record<string, Menu> = {
       { href: "/contact", label: "Contact" },
     ],
   },
-  "/stable-squad": {
-    current: "/stable-squad",
+  "/volunteer": {
+    current: "/volunteer",
     primary: [
-      { href: "/stable-squad#benefits", label: "Benefits" },
-      { href: "/stable-squad#roles", label: "Roles" },
-      { href: "/stable-squad#join", label: "Join the Stable Squad" },
+      { href: "/volunteer#benefits", label: "Benefits" },
+      { href: "/volunteer#roles", label: "Roles" },
+      { href: "/volunteer#join", label: "Become a Volunteer" },
     ],
     secondary: [
       { href: "/", label: "Home" },
@@ -173,7 +173,7 @@ export function SiteHeader() {
             </a>
             <Link
               href={bookHref}
-              className="label group flex min-h-11 items-center whitespace-nowrap bg-[#c6f432] px-3.5 py-2.5 text-xs font-extrabold tracking-[0.14em] text-[#1e1146] transition-colors duration-500 hover:bg-ink hover:text-navy focus-visible:bg-ink focus-visible:text-navy sm:px-5 sm:text-[0.8rem]"
+              className="cta group flex min-h-11 items-center whitespace-nowrap bg-[#c6f432] px-3.5 py-2.5 text-[0.85rem] text-[#1e1146] transition-colors duration-500 hover:bg-ink hover:text-navy focus-visible:bg-ink focus-visible:text-navy sm:px-5 sm:text-[1rem]"
             >
               <Roll text="Book Your Run" under="text-navy" />
             </Link>

@@ -21,8 +21,8 @@ const contact: Field[] = [
 
 const forms = {
   volunteer: {
-    heading: "Stable Squad sign-up",
-    submit: "Join the Stable Squad",
+    heading: "Volunteer sign-up",
+    submit: "Become a Volunteer",
     fields: [
       { name: "name", label: "Full name", autoComplete: "name", wide: true },
       ...contact,

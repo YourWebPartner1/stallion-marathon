@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { FeaturedCardView } from "@/components/featured-chapters";
 import { EarlyBirdTimer, LiveCountdown, nowSecond, subscribeClock } from "@/components/live-countdown";
 import { Roll } from "@/components/roll";
-import { bookHref, earlyBird, everyRunnerGets, tiers, timers, twoDayCopy, virtualSteps, winnersGet } from "@/lib/content";
+import { bookHref, earlyBird, everyRunnerGets, tiers, timers, twoDayCopy, virtualSteps, winnersGet, bookWhere } from "@/lib/content";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const FRAME = "clamp(20px, 2.6vw, 36px)";
@@ -196,11 +196,12 @@ export function PackageGrid() {
             card={{
               label: `No. ${String(i + 1).padStart(2, "0")}`,
               mark: String(t.km),
-              title: t.name,
-              meta: isTwoDay(t.km)
-                ? ["2 × 25 km", price(t.name, t.price), "Two days"]
-                : [t.distance, price(t.name, t.price), t.bestFor],
-              href: bookHref,
+              // Plain distance first, the run's name second (Maya, 5 December 2026).
+              title: isTwoDay(t.km) ? "50 km · 2 days" : t.distance,
+              meta: isTwoDay(t.km) ? [t.name, "25 km a day"] : [t.name, t.bestFor],
+              price: price(t.name, t.price),
+              // Opens the booking form with this distance already chosen.
+              href: `/book?pkg=v-${t.km}#booking`,
             }}
           />
         </article>
@@ -323,7 +324,7 @@ export function StepsLedger() {
 
 // Detail lines under each step, drawn only from the confirmed facts.
 const stepDetail = [
-  "Choose from seven distances, 5 km to the two-day 50 km. Bookings open on this website and on BookMyShow.",
+  `Choose from seven distances, 5 km to the two-day 50 km. Bookings open ${bookWhere}.`,
   "Run between 19 and 26 January 2027, wherever you like, at your own pace.",
   "How to submit your run, including accepted tracking apps, will be published before the start.",
   "Winners are announced on Republic Day, 26 January 2027.",

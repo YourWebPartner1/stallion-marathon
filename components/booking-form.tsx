@@ -20,7 +20,7 @@ import {
   MAX_RUNNERS,
   type ExtraRunner,
 } from "@/lib/group";
-import { packages, priceOf } from "@/lib/packages";
+import { packages, priceOf, type Pkg } from "@/lib/packages";
 import { ADD_ON_PRICE, needs, type RunnerExtras } from "@/lib/package-logic";
 import { TrackerFields } from "@/components/tracker-fields";
 
@@ -35,6 +35,18 @@ function makeRef() {
 }
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+/** What a package is, in plain words, for the package picker. */
+const plainName = (p: Pkg) =>
+  p.chapter === "virtual"
+    ? p.id === "v-50"
+      ? "50 km over 2 days"
+      : p.detail
+    : p.kid
+      ? `Kids run ${p.name.replace("Stud ", "")}`
+      : p.name;
+const plainDetail = (p: Pkg) =>
+  p.chapter === "virtual" ? `${p.name} · virtual run` : p.kid ? "Stud · for children under 12" : p.detail;
 const input =
   "mt-2 block w-full rounded-none border border-ink/30 bg-transparent px-4 py-3 text-base leading-[1.3] text-ink focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-gold user-invalid:border-2 user-invalid:border-[#b42318] user-invalid:focus:border-[#b42318]";
 const tick =
@@ -812,11 +824,11 @@ export function BookingForm() {
           />
         </div>
         <div className="flex min-w-0 flex-col gap-12 lg:col-span-8">
-          <Step n={1} title="Choose your chapter">
+          <Step n={1} title="Which run do you want to book?">
             <div
               role="radiogroup"
               aria-label="Chapter"
-              className="grid gap-px bg-[#3b1f8e] p-px sm:grid-cols-2"
+              className="grid gap-3 sm:grid-cols-2"
             >
               {(
                 [
@@ -834,9 +846,10 @@ export function BookingForm() {
               ).map(([id, title, line]) => {
                 const on = activeChapter === id;
                 return (
+                  // Maya (5 December 2026): bigger, with a clear "click here", so nobody is unsure what to do.
                   <label
                     key={id}
-                    className={`flex cursor-pointer flex-col gap-2 p-6 transition-colors ${on ? "bg-[#3b1f8e] text-[#f8f3fe]" : "bg-navy text-ink hover:bg-navy-800"}`}
+                    className={`group flex cursor-pointer flex-col gap-3 border-2 p-6 transition-colors sm:p-8 ${on ? "border-[#3b1f8e] bg-[#3b1f8e] text-[#f8f3fe]" : "border-[#3b1f8e]/40 bg-navy text-ink hover:border-[#3b1f8e] hover:bg-navy-800"}`}
                   >
                     <input
                       type="radio"
@@ -852,13 +865,25 @@ export function BookingForm() {
                       }}
                       className="sr-only"
                     />
-                    <span className="display text-[clamp(26px,2.1vw,40px)] leading-none">
+                    <span className="display text-[clamp(40px,3.6vw,64px)] leading-none tracking-[-0.02em]">
                       {title}
                     </span>
                     <span
-                      className={`text-sm ${on ? "text-[#f8f3fe]/80" : "text-ink/70"}`}
+                      className={`text-base leading-snug sm:text-lg ${on ? "text-[#f8f3fe]/85" : "text-ink/75"}`}
                     >
                       {line}
+                    </span>
+                    <span
+                      className={`cta mt-2 flex min-h-12 w-full items-center justify-center px-5 py-3 text-[1.05rem] transition-colors sm:w-fit ${on ? "bg-[#f8f3fe] text-[#3b1f8e]" : "bg-[#c6f432] text-[#1e1146] group-hover:bg-[#3b1f8e] group-hover:text-[#f8f3fe]"}`}
+                    >
+                      {on ? (
+                        "✓ Selected"
+                      ) : (
+                        <>
+                          <span className="sm:hidden">Tap here to choose</span>
+                          <span className="hidden sm:inline">Click here to choose</span>
+                        </>
+                      )}
                     </span>
                   </label>
                 );
@@ -875,6 +900,12 @@ export function BookingForm() {
                   : "Choose your package"
               }
             >
+              <p className="m-0 mb-6 text-lg text-ink/80">
+                <span className="sm:hidden">Tap</span>
+                <span className="hidden sm:inline">Click</span> the{" "}
+                {activeChapter === "virtual" ? "distance" : "package"} you want. The price is shown on each one (GST is
+                added at checkout).
+              </p>
               <div className="flex flex-col gap-8">
                 {groups.map((g) => (
                   <div key={g.group}>
@@ -905,18 +936,23 @@ export function BookingForm() {
                               }}
                               className="sr-only"
                             />
+                            {/* Plain words first (Maya, 5 December 2026): the distance or "Kids run",
+                                then the package's own name, so a new runner knows what they're choosing. */}
                             <span className="flex flex-col gap-1">
-                              <span className="text-base font-semibold leading-tight">
-                                {p.name}
+                              <span className="text-lg font-bold leading-tight">
+                                {plainName(p)}
                               </span>
                               <span
                                 className={`text-sm leading-snug ${on ? "text-[#1e1146]/80" : "text-ink/65"}`}
                               >
-                                {p.detail}
+                                {plainDetail(p)}
                               </span>
                             </span>
-                            <span className="shrink-0 text-base font-semibold tabular-nums">
-                              {rupees(p.price)}
+                            <span className="flex shrink-0 flex-col items-end">
+                              <span className="text-[1.6rem] font-extrabold leading-none tabular-nums">
+                                {rupees(p.price)}
+                              </span>
+                              <span className="mt-1 text-xs opacity-70">+ GST</span>
                             </span>
                           </label>
                         );
@@ -1375,13 +1411,13 @@ export function BookingForm() {
               <>
                 <div>
                   <p className="display m-0 text-[clamp(26px,2.1vw,40px)] leading-[1.05]">
-                    {extras.length ? `${runnerCount} runners` : pkg.name}
+                    {extras.length ? `${runnerCount} runners` : plainName(pkg)}
                   </p>
                   <p className="m-0 mt-1 text-sm text-[#f8f3fe]/75">
                     {pkg.chapter === "virtual"
                       ? "Virtual Run · 19 to 26 January 2027"
                       : "Race Day · 14 March 2027"}
-                    {extras.length ? "" : ` · ${pkg.detail}`}
+                    {extras.length ? "" : ` · ${pkg.chapter === "virtual" ? pkg.name : plainDetail(pkg)}`}
                   </p>
                 </div>
                 <dl className="m-0 flex flex-col gap-2 border-t border-[#f8f3fe]/20 pt-4 text-base">
@@ -1560,7 +1596,7 @@ export function BookingForm() {
                         type="submit"
                         value="pay"
                         disabled={busy}
-                        className="label w-full cursor-pointer border-0 bg-[#c6f432] px-6 py-5 text-[0.85rem] font-bold text-[#1e1146] transition-colors duration-300 hover:bg-[#f8f3fe] disabled:cursor-wait disabled:opacity-70"
+                        className="cta w-full cursor-pointer border-0 bg-[#c6f432] px-6 py-5 text-[1.15rem] text-[#1e1146] transition-colors duration-300 hover:bg-[#f8f3fe] disabled:cursor-wait disabled:opacity-70"
                       >
                         {confirming
                           ? "Confirming your payment…"
@@ -1576,7 +1612,7 @@ export function BookingForm() {
                       type="submit"
                       value="whatsapp"
                       disabled={busy}
-                      className={`label w-full cursor-pointer px-6 py-5 text-[0.85rem] font-bold transition-colors duration-300 disabled:opacity-60 ${
+                      className={`cta w-full cursor-pointer px-6 py-5 text-[1.05rem] transition-colors duration-300 disabled:opacity-60 ${
                         ONLINE && !application
                           ? "border border-[#f8f3fe]/50 bg-transparent text-[#f8f3fe] hover:bg-[#f8f3fe] hover:text-[#1e1146]"
                           : "border-0 bg-[#c6f432] text-[#1e1146] hover:bg-[#f8f3fe]"
@@ -1614,7 +1650,7 @@ export function BookingForm() {
                   </p>
                 )}
                 <p className="m-0 text-base leading-[1.45] text-[#f8f3fe]/80">
-                  Choose a chapter and a{" "}
+                  Choose your run and a{" "}
                   {activeChapter === "virtual" ? "distance" : "package"} to see
                   the price with GST.
                 </p>

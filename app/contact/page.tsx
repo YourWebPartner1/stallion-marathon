@@ -3,7 +3,7 @@ import { ContactPanel } from "@/components/contact-panel";
 import { FeaturedCardView } from "@/components/featured-chapters";
 import { PageHeading } from "@/components/page-heading";
 import { Roll } from "@/components/roll";
-import { bookHref, challenges, faqs, site, tiers } from "@/lib/content";
+import { bookHref, challenges, faqs, site, tiers, bookingChannelsText, bookWhere } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
@@ -34,7 +34,7 @@ export default function ContactPage() {
                 {[
                   { label: "Organiser", value: site.organiser },
                   { label: "Email", value: site.email ? <a href={`mailto:${site.email}`} className="underline underline-offset-4 hover:text-gold">{site.email}</a> : "To be announced" },
-                  { label: "Bookings", value: "Website, BookMyShow" },
+                  { label: "Bookings", value: bookingChannelsText },
                   { label: "Office address", value: site.officeAddress },
                   { label: "Office hours", value: site.officeHours },
                 ].map((r) => (
@@ -77,7 +77,7 @@ export default function ContactPage() {
               label: "Distances",
               mark: String(tiers.length),
               title: "Book your run",
-              meta: ["Virtual run and race day, on this website and BookMyShow"],
+              meta: [`Virtual Run and Race Day, ${bookWhere}`],
               href: bookHref,
             },
           ].map((c) => (

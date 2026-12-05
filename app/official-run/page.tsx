@@ -6,8 +6,9 @@ import { OfficialPackages, RacePanel } from "@/components/official-run";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { Roll } from "@/components/roll";
 import { StartLineArt } from "@/components/start-line-art";
-import { challenges, TBA, venue, workshopCount } from "@/lib/content";
+import { challenges, TBA, venue, workshopCount, bookingChannelsText, studPackages, officialDistancePrices, signaturePackages } from "@/lib/content";
 import { ChessKnight } from "@/components/chess-knight";
+import { PriceStrip } from "@/components/price-strip";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/official-run" },
@@ -20,6 +21,8 @@ export const metadata: Metadata = {
  * facts, a gold-framed panel with race day and the essentials, the stallion
  * start, the race card ledger, the premium ticket and the race-day extras.
  */
+const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
 export default function OfficialRunPage() {
   return (
     <div className="theme-light bg-navy text-ink">
@@ -37,10 +40,21 @@ export default function OfficialRunPage() {
                 { label: "Venue", value: venue.name },
                 { label: "Runners", value: "Up to 30,000" },
                 { label: "Flag-off", value: TBA },
-                { label: "Bookings", value: "Website, BookMyShow" },
+                { label: "Bookings", value: bookingChannelsText },
               ]}
             />
           }
+        />
+        <PriceStrip
+          title="Race Day prices at a glance"
+          note="Prices exclude GST. Tap a price to book it; Black Stallion VIP is by application."
+          items={[
+            ...studPackages.map((p) => ({ label: `Kids run ${p.distance}`, sub: "Stud · under 12", price: inr(p.price), href: `/book?pkg=stud-${p.km}#booking` })),
+            { label: "5–21 km Basic", sub: "Fun run, untimed", price: `from ${inr(officialDistancePrices[0].basic)}`, href: "/book?pkg=basic-5#booking" },
+            { label: "5–21 km Standard", sub: "Timed, finisher medal", price: `from ${inr(officialDistancePrices[0].standard)}`, href: "/book?pkg=standard-5#booking" },
+            { label: "5–21 km Premium", sub: "Timed, BIB home, more", price: `from ${inr(officialDistancePrices[0].premium)}`, href: "/book?pkg=premium-5#booking" },
+            ...signaturePackages.map((p) => ({ label: p.name, sub: p.id === "black-stallion-vip" ? "By application" : "All-inclusive", price: inr(p.price), href: `/book?pkg=${p.id}#booking`, cta: p.id === "black-stallion-vip" ? "Apply" : undefined })),
+          ]}
         />
         {/* Intro copy, word for word from the content document. */}
         <div className="grid gap-y-6 border-y border-ink py-14 lg:grid-cols-12 lg:gap-x-6">

@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { FeaturedCardView } from "@/components/featured-chapters";
 import { LiveCountdown } from "@/components/live-countdown";
 import { Roll } from "@/components/roll";
+import { ButtonLink } from "@/components/button-link";
 import {
   bookHref,
   officialDistancePrices,
@@ -195,8 +196,10 @@ export function OfficialPackages() {
                   label: `Stud · 0${i + 1}`,
                   mark: `${pkg.km}K`,
                   title: pkg.distance,
-                  meta: [rupees(pkg.price), "Fun run", "Kids under 12"],
-                  href: bookHref,
+                  meta: ["Fun run", "Kids under 12"],
+                  price: rupees(pkg.price),
+                  // Opens the booking form with this run already chosen.
+                  href: `/book?pkg=stud-${pkg.km}#booking`,
                 }}
               />
             </article>
@@ -232,9 +235,7 @@ export function OfficialPackages() {
             <p className="m-0 text-base leading-[1.35] text-ink/70 lg:text-right">
               Pick your distance, pick your tier. Click a tier column to highlight its prices and inclusions.
             </p>
-            <Link href={bookHref} className="group inline-flex items-baseline gap-2 text-xl leading-[1.2] tracking-[-0.01em]">
-              <Roll text="Book your distance" under="text-gold" />
-            </Link>
+            <ButtonLink href={bookHref}>Book now</ButtonLink>
           </div>
         </header>
 
@@ -304,11 +305,18 @@ export function OfficialPackages() {
                     return (
                       <td
                         key={t.key}
-                        className={`px-5 py-5 text-right text-[clamp(18px,1.4vw,24px)] tabular-nums transition-colors ${
-                          active ? "bg-[#f2b705]/15 font-medium text-[#3b1f8e]" : "text-ink/85"
+                        className={`px-5 py-5 text-right text-[clamp(22px,1.8vw,30px)] font-bold tabular-nums transition-colors ${
+                          active ? "bg-[#f2b705]/15 text-[#3b1f8e]" : "text-ink"
                         }`}
                       >
-                        {rupees(row[t.key])}
+                        {/* Tapping a price opens the booking form with that package chosen. */}
+                        <Link
+                          href={`/book?pkg=${t.key}-${row.km}#booking`}
+                          aria-label={`Book ${row.distance} ${t.key}, ${rupees(row[t.key])}`}
+                          className="underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-gold focus-visible:decoration-gold"
+                        >
+                          {rupees(row[t.key])}
+                        </Link>
                       </td>
                     );
                   })}
@@ -424,11 +432,11 @@ export function OfficialPackages() {
                       {pkg.name}
                     </h3>
                     <p
-                      className={`display m-0 text-[clamp(30px,2.4vw,44px)] leading-none tabular-nums ${
+                      className={`m-0 text-[clamp(34px,2.8vw,52px)] font-extrabold leading-none tracking-[-0.02em] tabular-nums ${
                         dark ? "text-[#f2b705]" : "text-gold"
                       }`}
                     >
-                      {rupees(pkg.price)}
+                      {rupees(pkg.price)} <span className="text-base font-normal opacity-80">+ GST</span>
                     </p>
                     <p className={`m-0 mt-2 text-sm leading-[1.45] ${dark ? "text-[#f8f3fe]/75" : "text-ink/70"}`}>
                       {pkg.subtitle}
@@ -470,11 +478,11 @@ export function OfficialPackages() {
 
                 <Link
                   href={`/book?pkg=${pkg.id}#booking`}
-                  className={`group flex items-center justify-between gap-4 px-5 py-4 text-base font-bold tracking-[-0.01em] transition-colors duration-300 bg-[#c6f432] text-[#1e1146] ${
+                  className={`cta group flex min-h-14 items-center justify-center gap-4 px-5 py-4 text-[1.1rem] transition-colors duration-300 bg-[#c6f432] text-[#1e1146] ${
                     dark ? "hover:bg-[#f8f3fe]" : "hover:bg-[#3b1f8e] hover:text-[#f8f3fe]"
                   }`}
                 >
-                  <span>Book {pkg.name}</span>
+                  <span>{pkg.id === "black-stallion-vip" ? "Apply now" : "Book now"}</span>
                 </Link>
               </article>
             );

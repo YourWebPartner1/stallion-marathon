@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const ways = [
   { href: "/", label: "Home" },
   { href: "/virtual-run", label: "Virtual Run" },
-  { href: "/official-run", label: "Official Run" },
+  { href: "/official-run", label: "Race Day" },
   { href: "/book", label: "Book Now" },
 ];
 

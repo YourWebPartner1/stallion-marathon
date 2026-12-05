@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 // Only the runner questions; company, school and volunteer answers live on their own pages.
-const runnerFaqs = faqs.filter((g) => ["General", "Virtual Run", "Official Run", "Money"].includes(g.group));
+const runnerFaqs = faqs.filter((g) => ["General", "Virtual Run", "Race Day", "Money"].includes(g.group));
 
 const raceDayIncluded = [
   { label: "Every race tier", value: "BIB ticket, T-shirt, breakfast and refreshments" },
