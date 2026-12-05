@@ -14,14 +14,6 @@ type Art = { src: string; alt: string; width: number; height: number } | null;
 
 const STRETCH = 1.37; // letters drawn 1.37× taller than the font's own proportions
 
-/**
- * Homepage hero (Maya's change brief, 30 November 2026): a visitor must see what
- * the event is, why, when and what it does for them within 3 to 5 seconds,
- * without scrolling. So the first screen carries the one H1, the supporting
- * line, the key facts, the benefit, a big countdown, the booking button and the
- * four audience buttons. The artwork sits on the right (below on phones) and the
- * giant STALLION wordmark closes the hero as decoration.
- */
 export function HeroStage({
   eyebrow,
   title,
@@ -37,7 +29,7 @@ export function HeroStage({
   eyebrow: string;
   /** The page's only H1. */
   title: string;
-  /** Decorative giant word under the hero. */
+  /** Decorative wordmark at the top of the hero. */
   wordmark: string;
   /** Silver script line under the wordmark. */
   subWordmark: string;
@@ -47,7 +39,7 @@ export function HeroStage({
   countdown: ReactNode;
   /** Booking button. */
   actions: ReactNode;
-  /** The four audience buttons: under the countdown on wide screens, under the booking button on phones. */
+  /** Audience links below the wordmark. */
   audience: ReactNode;
   signature: string;
   art: Art;
@@ -69,6 +61,24 @@ export function HeroStage({
 
   return (
     <div className="relative overflow-hidden pb-[clamp(32px,4vw,72px)] pt-[clamp(136px,10vw,168px)]">
+      <div aria-hidden className="relative px-5 sm:px-10">
+        <p
+          className="caps relative z-10 m-0 text-[22vw] text-ink"
+          style={{ WebkitTextStroke: "clamp(2px, 0.32vw, 6px) #b4b9c7", paintOrder: "stroke fill" }}
+        >
+          <FitText immediate perLetter letterDelay={0.04} align="center" stretch={STRETCH} lines={[wordmark]} />
+        </p>
+        <p
+          className={`relative z-10 m-0 -mt-[2vw] text-center leading-none ${enter(0.6).className}`}
+          style={{ fontFamily: "var(--font-script), cursive", ...enter(0.6).style }}
+        >
+          <span className="inline-block bg-[linear-gradient(180deg,#ffffff_0%,#dfe2ea_35%,#a9aebd_70%,#e8eaf0_100%)] bg-clip-text px-[0.15em] pb-[0.12em] text-[clamp(56px,9vw,170px)] text-transparent [filter:drop-shadow(0_2px_6px_rgba(30,17,70,0.35))]">
+            {subWordmark}
+          </span>
+        </p>
+      </div>
+
+      <div className="relative z-20 mx-auto mb-10 mt-4 max-w-3xl px-5">{audience}</div>
       <div className="relative z-20 grid gap-x-6 gap-y-8 px-[max(20px,2.78vw)] lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-7">
           <div className={`flex flex-col gap-4 ${enter(0.05).className}`} style={enter(0.05).style}>
@@ -84,14 +94,12 @@ export function HeroStage({
           </div>
           <div className={`flex flex-col gap-5 ${enter(0.15).className}`} style={enter(0.15).style}>
             {actions}
-            <div className="lg:hidden">{audience}</div>
           </div>
         </div>
 
         <div className="flex flex-col gap-6 lg:col-span-5">
           <div className={`hidden flex-col gap-4 lg:flex ${enter(0.1).className}`} style={enter(0.1).style}>
             {countdown}
-            {audience}
           </div>
           {art && (
             <figure className={`pointer-events-none m-0 ${enter(0.25).className}`} style={enter(0.25).style}>
@@ -110,25 +118,6 @@ export function HeroStage({
             </figure>
           )}
         </div>
-      </div>
-
-      {/* The brand wordmark, kept as decoration under the hero (the H1 above carries the meaning).
-          Maya (30 November 2026): a silver outline on STALLION, and "Marathon" in silver script beneath it. */}
-      <div aria-hidden className="relative mt-[clamp(32px,4vw,72px)] px-5 sm:px-10">
-        <p
-          className="caps relative z-10 m-0 text-[22vw] text-ink"
-          style={{ WebkitTextStroke: "clamp(2px, 0.32vw, 6px) #b4b9c7", paintOrder: "stroke fill" }}
-        >
-          <FitText immediate perLetter letterDelay={0.04} align="center" stretch={STRETCH} lines={[wordmark]} />
-        </p>
-        <p
-          className={`relative z-10 m-0 -mt-[2vw] text-center leading-none ${enter(0.6).className}`}
-          style={{ fontFamily: "var(--font-script), cursive", ...enter(0.6).style }}
-        >
-          <span className="inline-block bg-[linear-gradient(180deg,#ffffff_0%,#dfe2ea_35%,#a9aebd_70%,#e8eaf0_100%)] bg-clip-text px-[0.15em] pb-[0.12em] text-[clamp(56px,9vw,170px)] text-transparent [filter:drop-shadow(0_2px_6px_rgba(30,17,70,0.35))]">
-            {subWordmark}
-          </span>
-        </p>
       </div>
 
       {/* 3D race pieces around the artwork: one layer behind it, one in front. */}

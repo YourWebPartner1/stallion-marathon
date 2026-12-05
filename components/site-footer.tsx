@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { bookHref, givingLine, legalLinks, ngoPartners, site, social, venue } from "@/lib/content";
+import { bookHref, givingLine, legalLinks, ngoPartners, site, social } from "@/lib/content";
 import { ButtonLink } from "@/components/button-link";
 import { FooterScene } from "@/components/footer-scene";
 import { Crest } from "@/components/logo";
@@ -106,9 +106,9 @@ export function SiteFooter() {
             </a>
           )}
           <p className="m-0 text-base leading-[1.4] text-[#f8f3fe]/70">
-            {venue.fullName}, Hyderabad
+            Office address: {site.officeAddress}
             <br />
-            {site.officeHours}
+            Office hours: {site.officeHours}
           </p>
           {social.length > 0 && (
             <ul aria-label="Social media" className="m-0 mt-2 flex list-none flex-wrap gap-3 p-0">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { ADMIN_COOKIE, adminIsSetUp, isValidSession } from "@/lib/admin-auth";
 import { applyFilter, istDate, possibleDoubles, readFilter, statusLabel, summarise, type BookingFilter } from "@/lib/admin-bookings";
 import { packages } from "@/lib/packages";
@@ -32,6 +33,8 @@ export default function AdminPage({ searchParams }: { searchParams: Promise<Sear
 }
 
 async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
+  // Rendered fresh on every visit (it reads the clock to check the session), never prerendered.
+  await connection();
   const [jar, params] = await Promise.all([cookies(), searchParams]);
   if (!isValidSession(jar.get(ADMIN_COOKIE)?.value)) return <Login error={String(params.error ?? "")} />;
 

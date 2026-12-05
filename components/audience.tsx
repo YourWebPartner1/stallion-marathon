@@ -1,16 +1,11 @@
 import Link from "next/link";
 import { audiences } from "@/lib/content";
 
-/**
- * The four "who are you?" buttons from Maya's change brief (30 November 2026):
- * large and clear, two by two on wide screens, full-width and stacked on phones.
- * Each leads to that audience's own page.
- */
 export function AudienceButtons({ className = "" }: { className?: string }) {
   return (
     <nav aria-label="Choose who you are" className={className}>
       <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
-        {audiences.map((a) => (
+        {[audiences[0], audiences[2], audiences[1], audiences[3]].map((a) => (
           <li key={a.href}>
             <Link
               href={a.href}

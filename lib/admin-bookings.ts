@@ -90,7 +90,8 @@ const COLUMNS: [string, (b: BookingRecord) => string | number | undefined][] = [
   ["Refunded (₹)", (b) => b.refunded],
   ["Booking", (b) => b.ref],
   ["Bib no.", (b) => b.bib],
-  ["Order ID", (b) => (b.status === "paid" ? (b.order ?? b.orderId) : "")],
+  // Paid and refunded orders both keep their Cashfree order ID (needed to find a refund in Cashfree).
+  ["Order ID", (b) => (b.status === "pay-later" ? "" : (b.order ?? b.orderId))],
   ["Group", (b) => b.group],
   ["Chapter", (b) => (b.chapter === "virtual" ? "Virtual Run" : "Race Day")],
   ["Package", (b) => b.pkgName],

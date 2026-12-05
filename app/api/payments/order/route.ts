@@ -1,4 +1,4 @@
-import { isMinor, parentConsentNote } from "@/lib/age";
+import { isMinor, parentConsentNote, validDob } from "@/lib/age";
 import { randomBytes } from "node:crypto";
 import { reportError } from "@/lib/monitor";
 import { cashfree, cashfreeKeys, type CashfreeOrder } from "@/lib/cashfree";
@@ -52,6 +52,7 @@ export async function POST(request: Request) {
 
   const text = (k: string, max = 250) => String(body[k] ?? "").trim().slice(0, max);
   // Runners under 18 on race day must confirm a parent or guardian's permission.
+  if (!validDob(text("dob", 20))) return Response.json({ error: "Please enter a valid date of birth." }, { status: 400 });
   const minor = isMinor(text("dob", 20));
   if (minor && text("parentConsent", 5) !== "on")
     return Response.json({ error: "Please tick the parent or guardian permission box." }, { status: 400 });

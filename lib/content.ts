@@ -34,7 +34,8 @@ export const site = {
   // Company partnerships and sponsorship (Maya's Zoho mailbox, set up 30 November 2026).
   sponsorEmail: "sponsors@stallionmarathon.com",
   // Item #14 (28 November 2026): when the team answers calls and messages.
-  officeHours: "Monday to Saturday, 10 am to 6 pm",
+  officeHours: "8:00 AM to 11:30 PM",
+  officeAddress: "1st Floor, Emperado Building, Road No. 12, opposite Mahesh Bank, Amudi Nagar, Bhola Nagar, Banjara Hills, Hyderabad, Telangana",
   // The live address, used for search engines and share links (connected 28 November 2026).
   // NEXT_PUBLIC_SITE_URL can override it, for example on a test copy.
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://stallionmarathon.com").replace(/\/$/, ""),
@@ -587,32 +588,16 @@ export type Workshop = {
 export const natureWeek = {
   title: "Nature Engagement & Citizen Science Programme",
   by: "WildTales Foundation",
-  dates: "14 to 20 March 2027",
   venue: "Lemerian, Banjara Hills, Hyderabad",
   price: "₹200 + GST a person",
   freeFor: "Free if you've booked a Stallion race package",
   intro:
-    "A week of nature-based learning and citizen science after race day, for participants and school students: observe, explore and use your phone to identify and record the wildlife around you.",
+    "Explore butterflies and their habitats on a guided walk, and use Merlin Bird ID to identify birds by sight and sound.",
   activities: [
-    {
-      label: "Moth Watching",
-      value: "Light-based observation of nocturnal insects: moth diversity, identification, ecology and their role in nature.",
-      note: "Discovering the Night · evening session · participants and students",
-    },
     {
       label: "Butterflies & Us",
       value: "Butterfly behaviour, life cycles, host plants, pollination and habitats, through close observation and simple challenges.",
       note: "Guided walk · school students",
-    },
-    {
-      label: "iNaturalist: Connect",
-      value: "Use your smartphone to identify species, record observations and join a community of nature observers.",
-      note: "Digital Tools for Connecting with Nature · workshop · participants and school students",
-    },
-    {
-      label: "iNaturalist in Practice",
-      value: "Take useful photos, upload observations, review AI suggestions, add locations and contribute records responsibly.",
-      note: "Digital Tools for Documenting Nature · outdoor session · participants and students",
     },
     {
       label: "Birds with Merlin",
@@ -621,7 +606,7 @@ export const natureWeek = {
     },
   ],
   outcomes:
-    "More curiosity about biodiversity, practical skills to observe and identify species, and the confidence to use citizen-science apps to record what you find.",
+    "Learn how host plants support butterflies and practise recognising local birds.",
   pending: "Session timings and sign-up details will be announced here soon.",
 };
 

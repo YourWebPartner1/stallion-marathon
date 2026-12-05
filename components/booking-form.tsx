@@ -973,6 +973,8 @@ export function BookingForm() {
                     name="dob"
                     type="date"
                     required
+                    min="1920-01-01"
+                    max={new Date().toISOString().slice(0, 10)}
                     onChange={(e) => setDob(e.target.value)}
                     className={input}
                   />
