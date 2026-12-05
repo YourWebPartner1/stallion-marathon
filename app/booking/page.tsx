@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { connection } from "next/server";
 import { AutoRefresh, ClearBookingDraft, ForgetPayment, PayAgain, PrintButton, WaitTimer } from "@/components/booking-status-client";
 import { bookingStatus, recordPaid, type BookingStatus } from "@/lib/confirm-booking";
 import { site, venue, virtualSubmitHow } from "@/lib/content";
@@ -45,6 +46,8 @@ function Checking() {
 }
 
 async function Status({ orderId }: { orderId: string }) {
+  // Rendered fresh on every visit (it asks Cashfree and reads the clock), never prerendered.
+  await connection();
   let status: BookingStatus;
   try {
     status = await bookingStatus(orderId);

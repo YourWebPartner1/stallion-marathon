@@ -66,7 +66,7 @@ export default function WorkshopsPage() {
 
       <section id="nature-week" aria-label={natureWeek.title} className="scroll-mt-32 px-[max(20px,2.78vw)] py-16">
         <FactLedger
-          title={`Nature Week, ${natureWeek.dates}`}
+          title="Nature Week"
           aside={{ count: String(natureWeek.activities.length), caption: `${natureWeek.title}, with ${natureWeek.by}. At ${natureWeek.venue}. ${natureWeek.price}; free with a Stallion race package. ${natureWeek.pending}`, link: { label: "Ask about Nature Week", href: "/contact" } }}
           rows={natureWeek.activities}
         />

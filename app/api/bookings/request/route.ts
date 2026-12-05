@@ -1,4 +1,4 @@
-import { isMinor, parentConsentNote } from "@/lib/age";
+import { isMinor, parentConsentNote, validDob } from "@/lib/age";
 import { site } from "@/lib/content";
 import { reportError } from "@/lib/monitor";
 import { checkCoupon } from "@/lib/coupon-check";
@@ -33,6 +33,7 @@ export async function POST(request: Request) {
 
   const join = (...p: string[]) => p.filter(Boolean).join(", ");
   // Runners under 18 on race day must confirm a parent or guardian's permission.
+  if (!validDob(t("dob", 20))) return Response.json({ error: "Please enter a valid date of birth." }, { status: 400 });
   const minor = isMinor(t("dob", 20));
   if (minor && t("parentConsent", 5) !== "on") return Response.json({ error: "Please tick the parent or guardian permission box." }, { status: 400 });
   // Extra runners (group booking), checked the same way as for online payment.

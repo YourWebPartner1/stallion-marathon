@@ -35,6 +35,7 @@ export default function ContactPage() {
                   { label: "Organiser", value: site.organiser },
                   { label: "Email", value: site.email ? <a href={`mailto:${site.email}`} className="underline underline-offset-4 hover:text-gold">{site.email}</a> : "To be announced" },
                   { label: "Bookings", value: "Website, BookMyShow" },
+                  { label: "Office address", value: site.officeAddress },
                   { label: "Office hours", value: site.officeHours },
                 ].map((r) => (
                   <div key={r.label} className="flex justify-between gap-4 border-b border-ink/20 py-2 text-base leading-[1.25]">

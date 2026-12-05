@@ -13,3 +13,12 @@ export function isMinor(dob: string): boolean {
 }
 
 export const parentConsentNote = "Under 18: parent or guardian permission given";
+
+/** A real date of birth: a valid date, not in the future, and not before 1920. */
+export function validDob(dob: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob.trim());
+  if (!m) return false;
+  const d = new Date(`${m[1]}-${m[2]}-${m[3]}T00:00:00+05:30`);
+  if (Number.isNaN(d.getTime())) return false;
+  return Number(m[1]) >= 1920 && d.getTime() <= Date.now();
+}
