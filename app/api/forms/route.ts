@@ -12,7 +12,7 @@ import { allow, clientIp } from "@/lib/rate-limit";
 const INBOX = {
   partner: { to: () => site.sponsorEmail, title: "Company partnership enquiry" },
   organisation: { to: teamAddress, title: "Sector Challenge registration" },
-  volunteer: { to: teamAddress, title: "Stable Squad sign-up" },
+  volunteer: { to: teamAddress, title: "Volunteer sign-up" },
   school: { to: teamAddress, title: "Schools & Colleges registration" },
 } as const;
 

@@ -19,7 +19,7 @@ const quickLinks = [
   { href: "/runners", label: "Runners" },
   { href: "/corporate", label: "Companies" },
   { href: "/schools", label: "Schools" },
-  { href: "/stable-squad", label: "Volunteers (Stable Squad)" },
+  { href: "/volunteer", label: "Volunteers" },
   { href: "/faq", label: "FAQs" },
 ];
 

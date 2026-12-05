@@ -24,16 +24,16 @@ export function ButtonLink({
 }) {
   const scale =
     size === "large"
-      ? "px-10 py-6 text-[1.05rem] font-extrabold tracking-[0.12em] shadow-[0_10px_30px_-8px_rgba(30,17,70,0.6)] sm:px-14 sm:text-[1.15rem]"
-      : "px-8 py-[18px] text-[0.8rem] max-[420px]:px-5 max-[420px]:tracking-[0.14em] sm:px-10";
+      ? "px-10 py-6 text-[1.2rem] shadow-[0_10px_30px_-8px_rgba(30,17,70,0.6)] sm:px-14 sm:text-[1.35rem]"
+      : "px-8 py-[18px] text-[1rem] max-[420px]:px-5 sm:px-10";
   const look =
     variant === "primary"
-      ? "border border-[#c6f432] bg-[#c6f432] font-bold text-[#1e1146]"
+      ? "border border-[#c6f432] bg-[#c6f432] text-[#1e1146]"
       : "border border-gold text-gold";
   return (
     <Link
       href={href}
-      className={`label group flex justify-center whitespace-nowrap transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-navy focus-visible:border-ink focus-visible:bg-ink focus-visible:text-navy ${scale} ${look} ${className}`}
+      className={`cta group flex justify-center whitespace-nowrap transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-navy focus-visible:border-ink focus-visible:bg-ink focus-visible:text-navy ${scale} ${look} ${className}`}
     >
       <Roll text={children} under="text-navy" />
     </Link>

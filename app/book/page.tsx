@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BookPanel } from "@/components/book-panel";
 import { BookingForm } from "@/components/booking-form";
-import { FeaturedCardView } from "@/components/featured-chapters";
 import { FactLedger } from "@/components/official-run";
-import { CountLedger, PageHeading } from "@/components/page-heading";
-import { bookingSteps } from "@/lib/content";
+import { bookingSteps, hasBookMyShow } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/book" },
@@ -23,73 +21,30 @@ const stepLabels = ["Chapter", "Distance", "Details", "Pay", "Confirm"];
 export default function BookPage() {
   return (
     <div className="theme-light bg-navy text-ink">
-      <section className="px-[max(20px,2.78vw)] pb-16 pt-[max(120px,9.44vw)]">
-        <PageHeading
-          title="Book Now"
-          statement={["Take your place", "at the start."]}
-          aside={
-            <CountLedger
-              count="2"
-              caption="chapters. Book here or on BookMyShow, same price."
-              rows={[
-                { label: "Virtual Run", value: "From ₹599" },
-                { label: "Official Run", value: "From ₹455" },
-              ]}
-            />
-          }
-        />
-      </section>
-
-      <section aria-labelledby="chapter-title" className="px-[max(20px,2.78vw)] py-16">
-        <div className="mb-10 grid gap-y-4 border-b border-ink pb-10 lg:grid-cols-12 lg:gap-x-6">
-          <h2 id="chapter-title" className="display m-0 text-[clamp(40px,3.99vw,76px)] leading-none tracking-[-0.02em] lg:col-span-7">
-            Choose your chapter
-          </h2>
-          <p className="m-0 self-end text-base leading-[1.3] text-ink/60 lg:col-span-5 lg:col-start-8 lg:text-right">
-            Book the Virtual Run or race day on the official website or on BookMyShow. Both show the same event names,
-            distances and prices.
-          </p>
-        </div>
-        <div className="grid gap-px bg-[#3b1f8e] p-px md:grid-cols-2">
-          {[
-            {
-              label: "Part one",
-              mark: "I",
-              title: "Virtual Run",
-              meta: ["19 to 26 January 2027", "From ₹599", "See packages"],
-              href: "/virtual-run#packages",
-            },
-            {
-              label: "Part two",
-              mark: "II",
-              title: "Official Run",
-              meta: ["Sunday 14 March 2027", "From ₹455 · 1 to 21 km", "See packages"],
-              href: "/official-run#packages",
-            },
-          ].map((c) => (
-            <article key={c.title} className="flex">
-              <FeaturedCardView card={c} />
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="booking" aria-labelledby="booking-title" className="scroll-mt-24 px-[max(20px,2.78vw)] py-16">
-        <div className="mb-10 grid gap-y-4 border-b border-ink pb-10 lg:grid-cols-12 lg:gap-x-6">
-          <h2 id="booking-title" className="display m-0 text-[clamp(40px,3.99vw,76px)] leading-none tracking-[-0.02em] lg:col-span-7">
-            Book your place
-          </h2>
-          <p className="m-0 self-end text-base leading-[1.3] text-ink/60 lg:col-span-5 lg:col-start-8 lg:text-right">
+      {/* Maya (5 December 2026): "the booking forms are amazing but I couldn't even find them".
+          The form now comes first, under a short title, instead of two screens down. */}
+      <section id="booking" aria-labelledby="booking-title" className="scroll-mt-28 px-[max(20px,2.78vw)] pb-16 pt-[clamp(128px,10vw,160px)]">
+        <div className="mb-8 flex flex-col gap-3 border-b border-ink pb-8 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+          <div className="flex flex-col gap-2">
+            <p className="label m-0 text-gold">Stallion Marathon, Chapter I</p>
+            <h1 id="booking-title" className="display m-0 text-[clamp(40px,4vw,72px)] leading-none tracking-[-0.02em]">
+              Book your run
+            </h1>
+          </div>
+          <p className="m-0 max-w-xl text-base leading-[1.4] text-ink/70 lg:text-right">
+            Virtual Run from ₹599 · Race Day from ₹455.{" "}
             {process.env.NEXT_PUBLIC_CASHFREE_MODE
-              ? "Choose your chapter and package, add your details, then pay securely online."
-              : "Choose your chapter and package, add your details, and send. Our team confirms with a payment link."}
+              ? "Choose your run and package, add your details, then pay securely online."
+              : "Choose your run and package, add your details, and send. Our team confirms with a payment link."}{" "}
+            All prices exclude GST.
           </p>
         </div>
         <BookingForm />
       </section>
 
       <section aria-label="Where to book" className="px-[max(20px,2.78vw)] py-16">
-        <BookPanel />
+        {/* Only worth showing once there is a second place to book. */}
+        {hasBookMyShow && <BookPanel />}
       </section>
 
       <section aria-label="How booking works" className="px-[max(20px,2.78vw)] py-16">

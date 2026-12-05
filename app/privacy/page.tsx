@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
-import { site } from "@/lib/content";
+import { site, hasBookMyShow } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
@@ -43,10 +43,10 @@ export default function PrivacyPage() {
             "When you book, online or by WhatsApp request, we keep the booking details you entered (name, contact details, date of birth, T-shirt size, delivery address, emergency contact) and, for online payments, the payment confirmation, in a secure database. Only our team can see them, behind a password, and we use them only to manage your place, deliveries and race-day arrangements.",
           ],
         },
-        {
-          heading: "Booking partners",
-          body: ["If you book through BookMyShow, their own privacy policy also applies to the details you give them."],
-        },
+        // Only once BookMyShow is a real booking option.
+        ...(hasBookMyShow
+          ? [{ heading: "Booking partners", body: ["If you book through BookMyShow, their own privacy policy also applies to the details you give them."] }]
+          : []),
         {
           heading: "Contact",
           body: [`For questions about your information, call ${site.legalName} on ${site.phoneDisplay} or email ${site.email}.`],

@@ -57,7 +57,7 @@ export const pages = [
   "/runners",
   "/corporate",
   "/schools",
-  "/stable-squad",
+  "/volunteer",
   "/giving-back",
   "/book",
   "/faq",
@@ -87,6 +87,14 @@ export const booking = {
   websiteUrl: null as string | null,
   bookMyShowUrl: null as string | null,
 };
+
+/**
+ * Where people can book, in words. BookMyShow is mentioned only once its link is
+ * set above (Maya, 5 December 2026: mentions without a link confused people).
+ */
+export const hasBookMyShow = Boolean(booking.bookMyShowUrl);
+export const bookWhere = hasBookMyShow ? "on this website or on BookMyShow" : "on this website";
+export const bookingChannelsText = hasBookMyShow ? "Official website and BookMyShow" : "Official website";
 
 export const forms = {
   // Sector Challenges registration form, [form link] in the content document.
@@ -138,17 +146,17 @@ export const sponsorTiers = [
 ];
 
 /** Volunteer perks, word for word from Maya's change brief (30 November 2026). */
-export const stableSquadBenefits = [
-  "Official Stable Squad T-shirt and cap",
+export const volunteerBenefits = [
+  "Official volunteer T-shirt and cap",
   "Certificate of volunteering (useful for college and CV)",
   "Meals and refreshments on event day",
   "Networking with corporate partners, NGO teams and race organisers",
   "Meet-and-greet and photos with the lead stallion and equestrian",
-  "Exclusive Stable Squad medal or badge",
+  "Exclusive volunteer medal or badge",
   "Free entry to the virtual run",
   "Priority or discounted entry to the next edition",
   "Volunteer appreciation evening with partners",
-  "Shout-out on Stable Squad social media posts",
+  "Shout-out on our social media posts",
   "Behind-the-scenes training and event-management experience",
 ];
 
@@ -166,7 +174,7 @@ export const audiences = [
   { href: "/runners", label: "I’m a Runner", short: "Runners" },
   { href: "/corporate", label: "I’m a Company", short: "Companies" },
   { href: "/schools", label: "I’m a School", short: "Schools" },
-  { href: "/stable-squad", label: "Join the Stable Squad", short: "Stable Squad" },
+  { href: "/volunteer", label: "I’m a Volunteer", short: "Volunteers" },
 ] as const;
 
 /** The hero's "runners booked" line appears once this many runners have paid (change brief: "when numbers grow"). */
@@ -225,11 +233,11 @@ export const timers = {
 export const nav = [
   { href: "/runners", label: "Runners" },
   { href: "/virtual-run", label: "Virtual Run" },
-  { href: "/official-run", label: "Official Run" },
+  { href: "/official-run", label: "Race Day" },
   { href: "/workshops", label: "Workshops" },
   { href: "/corporate", label: "Companies" },
   { href: "/schools", label: "Schools & Colleges" },
-  { href: "/stable-squad", label: "Stable Squad" },
+  { href: "/volunteer", label: "Volunteers" },
   { href: "/giving-back", label: "Giving Back" },
   { href: "/faq", label: "FAQ" },
 ] as const;
@@ -387,7 +395,7 @@ export const virtualRules = [
 ];
 
 export const virtualSteps = [
-  { title: "Book", body: "Book your distance on this website or on BookMyShow." },
+  { title: "Book", body: `Book your distance ${bookWhere}.` },
   { title: "Run", body: "Run between 19 and 26 January 2027, anywhere you like." },
   { title: "Submit", body: "Send a screenshot of your run with your booking number on WhatsApp by 26 January 2027, 12 noon." },
   { title: "Results", body: "Watch for results on Republic Day, 26 January 2027." },
@@ -409,7 +417,7 @@ export const raceFacts = [
   { label: "Start time and flag-off", value: TBA },
   { label: "Expected participation", value: "Up to 30,000 runners" },
   { label: "Distances and prices", value: "1–3 km Kids (from ₹455) · 5–21 km (from ₹799) · VIP up to ₹50,000" },
-  { label: "Bookings", value: "Official website and BookMyShow" },
+  { label: "Bookings", value: bookingChannelsText },
   { label: "Organiser", value: site.organiser },
 ];
 
@@ -471,7 +479,7 @@ export const officialTierInclusions: TierInclusionRow[] = [
   { label: "Finisher medal", basic: false, standard: true, premium: true },
   { label: "Health check", basic: false, standard: "Vitals / BP and BMI", premium: "General health check-up: diabetes / blood sugar" },
   { label: "Goodie bag", basic: false, standard: true, premium: true },
-  { label: "Workshop", basic: false, standard: true, premium: "Any one" },
+  { label: "Workshop", basic: false, standard: true, premium: true },
   { label: "BIB delivery at home", basic: false, standard: false, premium: true },
   { label: "Weekly membership", basic: false, standard: false, premium: true },
   { label: "Special edition key chain", basic: false, standard: true, premium: true },
@@ -645,7 +653,7 @@ export const challengePrizes = [
 export const challengeCutoff = "28 February 2027";
 export const challengeSteps = [
   "The HR lead registers the organisation.",
-  `Employees book on the official website and type the organisation's name in "Organisation or team". BookMyShow bookers send their booking ID and organisation name on WhatsApp to ${site.whatsappDisplay}.`,
+  `Employees book on the official website and type the organisation's name in "Organisation or team".${hasBookMyShow ? ` BookMyShow bookers send their booking ID and organisation name on WhatsApp to ${site.whatsappDisplay}.` : ""}`,
   `Bookings are counted until ${challengeCutoff}. There is no public leaderboard: each registered HR lead can ask us for their organisation's count at any time.`,
   "Winners are announced on stage on race day, 14 March 2027.",
 ];
@@ -666,7 +674,7 @@ export const deraPillars = [
 ];
 
 export const bookingSteps = [
-  "Choose your chapter: Virtual Run or Official Run.",
+  "Choose your run: Virtual Run or Race Day.",
   "Choose your distance or package.",
   "Enter your details and accept the participant waiver.",
   "Pay securely.",
@@ -680,8 +688,8 @@ export const faqs: FaqGroup[] = [
   {
     group: "General",
     items: [
-      { q: "What is Stallion Marathon?", a: "A two-part running festival in Hyderabad: a virtual run for Republic Day 2027 and the official race on 14 March 2027 at Gachibowli Stadium." },
-      { q: "Where can I book?", a: "On this website and on BookMyShow." },
+      { q: "What is Stallion Marathon?", a: "A two-part running festival in Hyderabad: a Virtual Run for Republic Day 2027, then Race Day on 14 March 2027 at Gachibowli Stadium." },
+      { q: "Where can I book?", a: hasBookMyShow ? "On this website and on BookMyShow." : "On this website: tap Book Your Run at the top of any page." },
       { q: "Who do I contact?", a: `Call ${site.phoneDisplay} or email ${site.email}.` },
     ],
   },
@@ -693,7 +701,7 @@ export const faqs: FaqGroup[] = [
       { q: "What distances can I choose?", a: "5 km, 8 km, 10 km, 15 km, 21 km and 42 km, or the Two-Day Stallion: 25 km a day for two days, 50 km in total." },
       { q: "How much does it cost?", a: "5 km ₹599, 8 km ₹699, 10 km ₹799, 15 km ₹899, 21 km ₹1,199, 42 km ₹1,299, Two-Day Stallion ₹1,599." },
       { q: "What do I get?", a: "A finisher's medal and a goodie bag delivered to your home, and free workshops if you can attend in Hyderabad." },
-      { q: "What do winners get?", a: "A prize, recognition, a trophy delivered to your home, and a premium ticket to the official race on 14 March 2027 in any category you choose." },
+      { q: "What do winners get?", a: "A prize, recognition, a trophy delivered to your home, and a premium ticket to Race Day on 14 March 2027 in any category you choose." },
       { q: "How do I submit my run?", a: virtualSubmitHow },
       { q: "Which apps can I use? Can I run on a treadmill?", a: `${virtualApps}. The screenshot must show your name, the date, the distance and your time. Treadmill runs count, with a photo of the treadmill screen.` },
       { q: "Do I have to run the distance in one go?", a: "Yes. Each distance is one continuous run, recorded as a single activity; short stops are fine. For the Two-Day Stallion, run 25 km on each of any two days from 19 to 26 January, each day in one go." },
@@ -702,9 +710,9 @@ export const faqs: FaqGroup[] = [
     ],
   },
   {
-    group: "Official Run",
+    group: "Race Day",
     items: [
-      { q: "Where and when is the official race?", a: "Sunday 14 March 2027 at GMC Balayogi Gachibowli Stadium, Hyderabad. Start time to be announced." },
+      { q: "Where and when is Race Day?", a: "Sunday 14 March 2027 at GMC Balayogi Gachibowli Stadium, Hyderabad. Start time to be announced." },
       { q: "How many runners are expected?", a: "Up to 30,000." },
       { q: "Who can take part?", a: "Anyone from Hyderabad, Secunderabad, Cyberabad or anywhere in India can join the run." },
       {
@@ -733,10 +741,10 @@ export const faqs: FaqGroup[] = [
       { q: "Can my company take part?", a: "Yes, through the Sector Challenges for Corporate, Hospital, Pharmacy and Bank organisations. HR leads register their organisation." },
       {
         q: "How does my booking count for my organisation?",
-        a: `Book on this website and type your organisation's name in "Organisation or team". If you booked on BookMyShow, send your booking ID and organisation name on WhatsApp to ${site.whatsappDisplay}. Bookings count until ${challengeCutoff}, and winners are announced on stage on race day, 14 March 2027.`,
+        a: `Book on this website and type your organisation's name in "Organisation or team".${hasBookMyShow ? ` If you booked on BookMyShow, send your booking ID and organisation name on WhatsApp to ${site.whatsappDisplay}.` : ""} Bookings count until ${challengeCutoff}, and winners are announced on stage on race day, 14 March 2027.`,
       },
       { q: "Can my school or college take part?", a: "Yes. Stallion for Schools & Colleges brings an animal care and wildlife workshop to your campus. Register on the Schools & Colleges page." },
-      { q: "Can I volunteer?", a: "Yes. Join the Stable Squad, our volunteer crew, with the form on the Stable Squad page." },
+      { q: "Can I volunteer?", a: "Yes. Fill in the form on the Volunteers page." },
     ],
   },
   {

@@ -9,7 +9,7 @@ import { HeroCountdown } from "@/components/live-countdown";
 import { ButtonLink } from "@/components/ui";
 import { AudienceButtons } from "@/components/audience";
 import { BookingCount } from "@/components/booking-count";
-import { bookHref, heroArt } from "@/lib/content";
+import { bookHref } from "@/lib/content";
 import { ChessKnight } from "@/components/chess-knight";
 
 /**
@@ -44,7 +44,8 @@ function Hero() {
         wordmark="Stallion"
         subWordmark="Marathon"
         signature="How’s your horsepower?"
-        art={heroArt}
+        // Maya (5 December 2026): no horse artwork in the hero.
+        art={null}
         countdown={<HeroCountdown />}
         intro={
           <>

@@ -10,7 +10,7 @@ const details = [
   { label: "Venue", value: TBA, note: "In Hyderabad" },
   { label: "Speakers", value: TBA },
   { label: "Seat limits", value: TBA, note: "Per session; groups of 30 to 100" },
-  { label: "Official Run runners", value: TBA, note: "Whether race-day runners also attend free" },
+  { label: "Race Day runners", value: TBA, note: "Whether race-day runners also attend free" },
 ];
 
 export const metadata: Metadata = {

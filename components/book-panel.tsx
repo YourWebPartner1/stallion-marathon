@@ -32,14 +32,14 @@ export function BookPanel() {
     {
       tag: "Book here",
       title: "Official website",
-      body: "Virtual run, official race, Sector Challenge registration and workshop seats.",
+      body: "Virtual Run, Race Day, Sector Challenge registration and workshop seats.",
       url: booking.websiteUrl,
       label: "Book on the website",
     },
     {
       tag: "Same price",
       title: "BookMyShow",
-      body: "Virtual run and official race listings.",
+      body: "Virtual Run and Race Day listings.",
       url: booking.bookMyShowUrl,
       label: "Book on BookMyShow",
     },

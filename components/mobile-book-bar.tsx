@@ -23,7 +23,7 @@ export function MobileBookBar() {
       <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-[#f2b705]/40 bg-[#1e1146]/95 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur md:hidden">
         <Link
           href={bookHref}
-          className="label flex min-h-12 flex-1 items-center justify-center bg-[#c6f432] px-4 text-[0.85rem] font-extrabold tracking-[0.12em] text-[#1e1146] active:bg-[#f8f3fe]"
+          className="cta flex min-h-12 flex-1 items-center justify-center bg-[#c6f432] px-4 text-[1.05rem] text-[#1e1146] active:bg-[#f8f3fe]"
         >
           Book Your Run
         </Link>

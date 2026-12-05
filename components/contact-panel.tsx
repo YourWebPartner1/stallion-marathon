@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import { motion } from "framer-motion";
 import { Roll } from "@/components/roll";
-import { site } from "@/lib/content";
+import { site, bookingChannelsText } from "@/lib/content";
 import { ChessKnight } from "@/components/chess-knight";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -15,7 +15,7 @@ export function ContactPanel() {
     { label: "Organiser", value: site.organiser },
     { label: "Phone", value: site.phoneDisplay },
     ...(site.email ? [{ label: "Email", value: site.email }] : []),
-    { label: "Bookings", value: "Official website and BookMyShow" },
+    { label: "Bookings", value: bookingChannelsText },
   ];
   return (
     <motion.div

@@ -11,6 +11,8 @@ const ease = [0.16, 1, 0.3, 1] as const;
 export type FeaturedCard = {
   title: string;
   meta: React.ReactNode[];
+  /** Shown large, with a Book now button, so the price is never missed (Maya, 5 December 2026). */
+  price?: React.ReactNode;
   href: string;
   /** Large numeral shown in the picture area until artwork exists. */
   mark: string;
@@ -180,7 +182,18 @@ export function FeaturedCardView({ card }: { card: FeaturedCard }) {
             </span>
           ))}
         </p>
+        {card.price != null && (
+          <p className="m-0 mt-2 flex items-baseline gap-2">
+            <span className="text-[clamp(30px,10cqw,48px)] font-extrabold leading-none tracking-[-0.02em] tabular-nums">{card.price}</span>
+            <span className="text-sm opacity-70">+ GST</span>
+          </p>
+        )}
       </div>
+      {card.price != null && (
+        <span className="cta relative mt-5 flex min-h-12 items-center justify-center bg-[#c6f432] px-5 py-3 text-[1.05rem] text-[#1e1146] transition-colors duration-300 group-hover:bg-[#1e1146] group-hover:text-[#c6f432]">
+          Book now
+        </span>
+      )}
     </Link>
   );
 }

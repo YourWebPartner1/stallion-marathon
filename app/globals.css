@@ -110,6 +110,18 @@ body {
   text-transform: uppercase;
 }
 
+/*
+ * Booking buttons (Maya, 5 December 2026: "Book now" should be heavier and more
+ * prominent): the bold body font in capitals, not the thin spaced label font.
+ */
+@utility cta {
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
 /* Sentence-case editorial headings */
 @utility display {
   font-family: "Gambarino", var(--font-display), ui-serif, Georgia, serif;
@@ -535,4 +547,83 @@ body {
     --text-base: 1.125rem;
     --text-base--line-height: 1.6;
   }
+}
+
+/*
+ * Polished-silver STALLION wordmark (Maya, 5 December 2026: "make it pop,
+ * shadowing with metallic colour"). Each letter is filled with a chrome
+ * gradient (bright top, dark band across the middle, bright again below),
+ * with a fine light edge, a crisp dark bevel line underneath and a soft
+ * shadow so it lifts off the purple.
+ */
+.metal-word .inline-block .inline-block {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f4f5f9 16%,
+    #c9ccd7 38%,
+    #8c91a3 50%,
+    #6f7487 53%,
+    #c3c7d2 66%,
+    #ffffff 82%,
+    #b3b7c5 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.metal-word {
+  -webkit-text-stroke: clamp(1px, 0.1vw, 2px) rgba(255, 255, 255, 0.85);
+  filter: drop-shadow(0 0.035em 0 #4b4f63) drop-shadow(0 0.09em 0.14em rgba(20, 10, 50, 0.55));
+}
+.metal-script {
+  filter: drop-shadow(0 0.03em 0 #4b4f63) drop-shadow(0 0.08em 0.12em rgba(20, 10, 50, 0.5));
+}
+
+/*
+ * The wordmark's letters rise one by one with a CSS animation (it always runs,
+ * unlike a script-driven one, which on some visits never started and left the
+ * letters hidden). A running animation outranks the script's inline style, and
+ * "both" keeps each letter in place afterwards.
+ */
+@keyframes wordmark-rise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.metal-word .inline-block .inline-block {
+  animation: wordmark-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.metal-word .inline-block:nth-child(2) .inline-block { animation-delay: 0.04s; }
+.metal-word .inline-block:nth-child(3) .inline-block { animation-delay: 0.08s; }
+.metal-word .inline-block:nth-child(4) .inline-block { animation-delay: 0.12s; }
+.metal-word .inline-block:nth-child(5) .inline-block { animation-delay: 0.16s; }
+.metal-word .inline-block:nth-child(6) .inline-block { animation-delay: 0.2s; }
+.metal-word .inline-block:nth-child(7) .inline-block { animation-delay: 0.24s; }
+.metal-word .inline-block:nth-child(8) .inline-block { animation-delay: 0.28s; }
+@media (prefers-reduced-motion: reduce) {
+  .metal-word .inline-block .inline-block { animation: none; transform: none !important; }
+}
+
+/*
+ * No arrows anywhere (Maya, 5 December 2026): dropdowns lose the browser's
+ * down-arrow (they still read "Choose one"), and number boxes lose their
+ * up/down spinners. The date fields keep their calendar icon, which opens the picker.
+ */
+select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+select::-ms-expand {
+  display: none;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }

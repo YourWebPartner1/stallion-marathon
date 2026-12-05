@@ -4,6 +4,7 @@ import { CountLedger, PageHeading } from "@/components/page-heading";
 import { FactLedger } from "@/components/official-run";
 import { DistanceChart, PackageGrid, RunnerPanel, StepsLedger } from "@/components/virtual-run";
 import { priceNote, tiers, virtualRules } from "@/lib/content";
+import { PriceStrip } from "@/components/price-strip";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/virtual-run" },
@@ -16,6 +17,8 @@ export const metadata: Metadata = {
  * ledger and a one-bar-per-package chart, a gold-framed panel for the dates
  * and what every runner gets, the packages grid, then how it works.
  */
+const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
 export default function VirtualRunPage() {
   return (
     <div className="theme-light bg-navy text-ink">
@@ -32,6 +35,15 @@ export default function VirtualRunPage() {
               rows={tiers.map((t) => ({ label: t.name, value: `${t.km} km` }))}
             />
           }
+        />
+        <PriceStrip
+          title="Virtual Run prices at a glance"
+          items={tiers.map((t) => ({
+            label: t.km === 50 ? "50 km · 2 days" : t.distance,
+            sub: t.name,
+            price: inr(t.price),
+            href: `/book?pkg=v-${t.km}#booking`,
+          }))}
         />
         {/* Intro copy, word for word from the content document. */}
         <div className="grid gap-y-6 border-y border-ink py-14 lg:grid-cols-12 lg:gap-x-6">

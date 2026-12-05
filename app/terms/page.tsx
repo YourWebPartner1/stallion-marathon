@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
-import { site } from "@/lib/content";
+import { site, hasBookMyShow } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
@@ -15,7 +15,7 @@ export default function TermsPage() {
       eyebrow="Legal"
       word="Terms"
       title="Terms & conditions"
-      intro="These terms apply to every booking for Stallion Marathon, Chapter I: the Virtual Run and the Official Run."
+      intro="These terms apply to every booking for Stallion Marathon, Chapter I: the Virtual Run and Race Day."
       updated="November 2026"
       sections={[
         {
@@ -25,7 +25,7 @@ export default function TermsPage() {
         {
           heading: "Booking",
           body: [
-            "Bookings are made on the official website or on BookMyShow. Both channels show the same event names, distances and prices.",
+            hasBookMyShow ? "Bookings are made on the official website or on BookMyShow. Both channels show the same event names, distances and prices." : "Bookings are made on the official website.",
             "By booking you confirm that the details you give are accurate and you accept the participant waiver.",
           ],
         },
@@ -41,15 +41,15 @@ export default function TermsPage() {
           ],
         },
         {
-          heading: "Official Run",
+          heading: "Race Day",
           body: [
-            "The Official Run takes place on Sunday 14 March 2027. Start times will be announced. Runners must follow the instructions of marshals and medical staff on race day.",
+            "Race Day takes place on Sunday 14 March 2027. Start times will be announced. Runners must follow the instructions of marshals and medical staff on race day.",
           ],
         },
         {
           heading: "Prizes and premium tickets",
           body: [
-            "Virtual Run winners receive a prize, recognition, a trophy and a premium ticket to the Official Run, valid for any race category they choose.",
+            "Virtual Run winners receive a prize, recognition, a trophy and a premium ticket to Race Day, valid for any race category they choose.",
           ],
         },
         {

@@ -32,7 +32,7 @@ const PAGES = [
   { dir: "runners", kicker: "For runners", title: "Two runs. One season.", line: "Virtual Run 19–26 January · Race Day 14 March 2027" },
   { dir: "corporate", kicker: "For companies", title: "Give your team a finish line.", line: "Team entries · Sponsorship · CSR · Sector Challenges" },
   { dir: "schools", kicker: "For schools & colleges", title: "Bring Stallion to your campus.", line: "Animal care and wildlife workshops · Students run too" },
-  { dir: "stable-squad", kicker: "Volunteers", title: "Join the Stable Squad.", line: "The crew that keeps the race running" },
+  { dir: "volunteer", kicker: "Volunteers", title: "Volunteer with us.", line: "The crew that keeps the race running" },
   { dir: "virtual-run", kicker: "Virtual Run · Republic Day Edition", title: "Run from anywhere in India.", line: "19–26 January 2027 · 5 to 50 km · from ₹599" },
   { dir: "official-run", kicker: "Race Day", title: "Run behind a stallion.", line: "Sunday 14 March 2027 · Gachibowli Stadium, Hyderabad" },
   { dir: "workshops", kicker: "Workshops", title: "Learn before you run.", line: "Heal after you finish · in Hyderabad" },
