@@ -2,7 +2,7 @@
  * Prize money for first place, in rupees, from Maya's change document (20 December 2026).
  * Maya, 21 December 2026: 33, 42 and 50 km are Premium only, so they have no Standard prize (null).
  */
-export type PrizeRow = { km: number; men: { standard: number | null; premium: number }; women: { standard: number | null; premium: number } };
+export type PrizeRow = { km: number; title?: string; men: { standard: number | null; premium: number }; women: { standard: number | null; premium: number } };
 
 const row = (km: number, menStandard: number | null, menPremium: number, womenStandard: number | null, womenPremium: number): PrizeRow => ({
   km,
@@ -19,7 +19,7 @@ export const prizes: PrizeRow[] = [
   row(21, 35000, 40000, 40000, 45000),
   row(33, null, 45000, null, 50000),
   row(42, null, 50000, null, 55000),
-  row(50, null, 100000, null, 120000),
+  { ...row(50, null, 100000, null, 120000), title: "Ultra Marathon" },
 ];
 
 export const otherPlaces = "A special edition medal and a gift hamper";

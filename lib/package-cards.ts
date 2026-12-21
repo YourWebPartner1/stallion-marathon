@@ -69,7 +69,7 @@ const tierCard = (tier: "basic" | "standard" | "premium", name: string, line: st
   line,
   badge,
   places: name,
-  options: officialDistancePrices.flatMap((d) => (d[tier] === null ? [] : [{ id: `${tier}-${d.km}`, label: d.distance, price: d[tier] as number }])),
+  options: officialDistancePrices.flatMap((d) => (d[tier] === null ? [] : [{ id: `${tier}-${d.km}`, label: d.title ? `${d.distance} Ultra` : d.distance, price: d[tier] as number }])),
   items: sorted(officialTierInclusions.map((r) => ({ text: word(r.label, r[tier]), included: r[tier] !== false }))),
 });
 

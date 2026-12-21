@@ -50,7 +50,7 @@ function KeyDates() {
             </Link>
           </div>
         ))}
-        <div className="flex flex-col justify-center gap-3 lg:col-span-4">
+        <div className="flex flex-col gap-3 lg:col-span-4">
           <HeroCountdown />
           <BookingCount />
         </div>

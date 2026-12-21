@@ -50,7 +50,7 @@ export const packages: Pkg[] = [
       id: `${tier}-${d.km}`,
       chapter: "official" as const,
       group: `${tier[0].toUpperCase()}${tier.slice(1)}`,
-      name: `${d.distance} ${tier[0].toUpperCase()}${tier.slice(1)}`,
+      name: `${d.distance}${d.title ? ` ${d.title}` : ""} ${tier[0].toUpperCase()}${tier.slice(1)}`,
       detail: tier === "basic" ? "Fun run, untimed" : "Timed, with finisher medal",
       price: d.price,
       address: tier === "premium", // premium includes BIB delivery at home

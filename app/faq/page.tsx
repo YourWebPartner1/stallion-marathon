@@ -83,7 +83,7 @@ export default function FaqPage() {
           <p className="m-0 text-sm text-ink/60 lg:col-span-3">Still have a question?</p>
           <div className="flex flex-col gap-2 lg:col-span-6">
             <p className="m-0 text-sm text-ink/60">Call the team</p>
-            <a href={`tel:+91${site.phone}`} className="group display text-[clamp(36px,3.36vw,64px)] leading-none tracking-[-0.02em]">
+            <a href={`tel:+91${site.phone}`} className="group display text-[clamp(20px,6.4vw,36px)] leading-none tracking-[-0.02em] sm:text-[clamp(36px,3.36vw,64px)]">
               <Roll text={site.phoneDisplay} under="text-gold" />
             </a>
             {site.email && (

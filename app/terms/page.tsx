@@ -43,7 +43,7 @@ export default function TermsPage() {
         {
           heading: "Virtual Run",
           body: [
-            "The Virtual Run is open from 1 to 7 February 2027. The date winners are announced will be shared before the run starts. Accepted proof of run and how winners are chosen will be published before the run starts.",
+            "The Virtual Run is open from 1 to 7 February 2027. Winners are announced after the run. Accepted proof of run and how winners are chosen will be published before the run starts.",
             "Medals and goodie bags are shipped to the delivery address you give when booking.",
           ],
         },

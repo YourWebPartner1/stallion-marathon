@@ -56,9 +56,9 @@ export function SiteHeader() {
     <>
       {/* A solid bar on every page and at every scroll position, so the menu and Book Now are always readable. */}
       <header className="fixed inset-x-0 top-0 z-50 bg-[#1e1146]">
-        <div className="flex items-center gap-2 px-[clamp(12px,2.2vw,48px)] pb-2 pt-10 sm:gap-4">
+        <div className="flex items-center gap-2 px-[clamp(12px,2.2vw,48px)] pb-2 pt-10 max-[400px]:gap-1 sm:gap-4">
           <Link href="/" aria-label="Stallion Marathon, home" className="group mr-auto block shrink-0">
-            <Logo height={48} priority className="transition-transform group-hover:scale-[1.03] max-sm:h-[38px] max-sm:w-auto" />
+            <Logo height={48} priority className="transition-transform group-hover:scale-[1.03] max-sm:h-[38px] max-sm:w-auto max-[400px]:!h-[30px]" />
           </Link>
 
           <nav aria-label="Main" className="hidden xl:block">
@@ -87,7 +87,7 @@ export function SiteHeader() {
             href={`tel:+91${site.phone}`}
             aria-label={`Call ${site.phoneDisplay}`}
             title={`Call ${site.phoneDisplay}`}
-            className="group flex size-11 shrink-0 items-center justify-center text-[#f2b705] transition-colors hover:text-[#f8f3fe] xl:ml-3"
+            className="group flex size-11 shrink-0 items-center justify-center text-[#f2b705] max-[400px]:size-10 transition-colors hover:text-[#f8f3fe] xl:ml-3"
           >
             <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="currentColor">
               <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z" />
@@ -100,10 +100,10 @@ export function SiteHeader() {
             aria-controls="site-menu"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
-            className="group flex size-12 shrink-0 cursor-pointer items-center justify-center xl:hidden"
+            className="group flex size-12 shrink-0 cursor-pointer items-center justify-center max-[400px]:size-10 xl:hidden"
           >
             {/* Open: the two bars meet in the middle and turn into an X. */}
-            <span aria-hidden className="flex w-8 flex-col items-center justify-center gap-2.5">
+            <span aria-hidden className="flex w-8 max-[400px]:w-7 flex-col items-center justify-center gap-2.5">
               <span
                 className={`block h-1 w-full rounded-[1px] bg-gold will-change-transform ${open ? "[transform:translateY(7px)_rotate(45deg)]" : ""}`}
                 style={{ transition: barTransition }}
@@ -116,7 +116,7 @@ export function SiteHeader() {
           </button>
 
           {/* Always on the far right, on phones too, whether the menu is open or closed. */}
-          <Link href={bookHref} onClick={() => setOpen(false)} className="cta book-btn flex min-h-11 shrink-0 items-center whitespace-nowrap px-4 text-[1rem] sm:px-6 sm:text-[1.05rem]">
+          <Link href={bookHref} onClick={() => setOpen(false)} className="cta book-btn flex min-h-11 shrink-0 items-center whitespace-nowrap px-4 text-[1rem] max-[400px]:px-3 max-[400px]:text-[0.9rem] sm:px-6 sm:text-[1.05rem]">
             Book Now
           </Link>
         </div>

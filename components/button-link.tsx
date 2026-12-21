@@ -22,7 +22,7 @@ export function ButtonLink({
 }) {
   const scale =
     size === "large"
-      ? "px-10 py-6 text-[1.2rem] shadow-[0_10px_30px_-8px_rgba(30,17,70,0.6)] sm:px-14 sm:text-[1.35rem]"
+      ? "px-10 py-6 text-[1.2rem] shadow-[0_10px_30px_-8px_rgba(30,17,70,0.6)] max-[400px]:px-6 max-[400px]:text-[1.05rem] sm:px-14 sm:text-[1.35rem]"
       : "px-8 py-[18px] text-[1rem] max-[420px]:px-5 sm:px-10";
   // Lime is kept for booking buttons only (Maya, 20 December 2026); other buttons are gold.
   if (variant === "primary" && /^\/(categories|book)\b/.test(href))

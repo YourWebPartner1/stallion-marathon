@@ -725,7 +725,7 @@ input[type="number"]::-webkit-outer-spin-button {
   background: #f2b705;
 }
 /* Tablets: the button is wide next to the frame, so he grows less and stays clear of it. */
-@media (min-width: 640px) and (max-width: 1199px) {
+@media (min-width: 640px) and (max-width: 1199px) and (orientation: landscape) {
   .hs {
     --hx: 84%;
     --hw: 37%;
@@ -733,7 +733,29 @@ input[type="number"]::-webkit-outer-spin-button {
     --dy: 7%;
   }
 }
-@media (max-width: 639px) {
+/* Phones held sideways: too short to fit everything, so the scene stays a good size
+   and Book Now sits just below (the header's Book Now is always on screen). */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hs {
+    width: min(88vw, 660px);
+  }
+  .hs-word {
+    font-size: calc(min(88vw, 660px) * 0.17);
+  }
+}
+/* Phones, and tablets held upright: the taller scene (PhoneField). */
+.hs-tall {
+  display: none;
+}
+@media (max-width: 639px), (orientation: portrait) and (max-width: 1199px) {
+  .hs-wide {
+    display: none;
+  }
+  .hs-tall {
+    display: block;
+  }
+}
+@media (max-width: 639px), (orientation: portrait) and (max-width: 1199px) {
   .hs {
     --ratio: 1.1667;
     --room: 352px;

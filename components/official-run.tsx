@@ -300,6 +300,7 @@ export function OfficialPackages() {
                 <tr key={row.distance} className="border-t border-ink/15 transition-colors hover:bg-[#3b1f8e]/[0.03]">
                   <th scope="row" className="display px-5 py-5 text-[clamp(24px,2vw,34px)] font-normal leading-none">
                     {row.distance}
+                    {row.title && <span className="mt-1 block text-base">{row.title}</span>}
                   </th>
                   {TIERS.map((t) => {
                     const active = selectedTier === t.key;

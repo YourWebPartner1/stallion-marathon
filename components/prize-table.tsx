@@ -54,6 +54,7 @@ export function PrizeTable() {
             <tr key={p.km} className="even:bg-[#f3ebfd]">
               <th scope="row" className={`${line} bg-[#f2b705] px-4 py-3.5 text-left text-[1.5rem] font-extrabold tabular-nums`}>
                 {p.km}K
+                {p.title && <span className="block text-sm font-semibold">{p.title}</span>}
               </th>
               <td className={cell}>{amount(p.men.standard)}</td>
               <td className={cell}>{rupees(p.men.premium)}</td>
@@ -108,6 +109,7 @@ export function PrizeTable() {
                   <tr key={p.km} className="even:bg-[#f3ebfd]">
                     <th scope="row" className={`${line} bg-[#f2b705] px-3 py-3 text-left text-xl font-extrabold tabular-nums`}>
                       {p.km}K
+                      {p.title && <span className="block text-xs font-semibold">{p.title}</span>}
                     </th>
                     <td className={`${line} px-3 py-3 text-right text-lg font-semibold tabular-nums`}>{amount(p[k].standard)}</td>
                     <td className={`${line} px-3 py-3 text-right text-lg font-semibold tabular-nums`}>{rupees(p[k].premium)}</td>

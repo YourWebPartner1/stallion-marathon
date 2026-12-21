@@ -27,12 +27,12 @@ export function Hero() {
           The first marathon led by a stallion
         </h1>
         <p className="hero-enter enter-fade m-0 mt-2.5 text-[clamp(16px,1.5vw,23px)] font-semibold leading-[1.35] text-[#f2b705]" style={enter(0.06)}>
-          <span className="inline-block">Virtual run 1–7 February 2027</span>
+          <span className="block sm:inline-block">Virtual run 1–7 February 2027</span>
           <span aria-hidden className="hidden sm:inline">
             {" "}
             ·{" "}
           </span>{" "}
-          <span className="inline-block">Race day 14 March 2027</span>
+          <span className="block sm:inline-block">Race day 14 March 2027</span>
         </p>
       </div>
       <div className="relative z-10 mt-4">

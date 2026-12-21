@@ -345,7 +345,8 @@ export const virtualApps = "Strava, Garmin Connect, Nike Run Club, Google Fit, A
 export const virtualSubmitBy: string | null = "7 February 2027";
 /** When the Virtual Run winners are announced, such as "14 February 2027". [Maya to give the new date.] */
 export const virtualWinnersOn: string | null = null;
-export const virtualWinnersLine = virtualWinnersOn ? `Winners are announced on ${virtualWinnersOn}.` : "The date winners are announced will be shared soon.";
+// Maya, 21 December 2026: winners are announced after the run.
+export const virtualWinnersLine = virtualWinnersOn ? `Winners are announced on ${virtualWinnersOn}.` : "Winners are announced after the run.";
 export const virtualSubmitByLine = virtualSubmitBy ? `Send it by ${virtualSubmitBy}.` : "The last date to send it will be shared before the run starts.";
 export const virtualSubmitHow = `Send a screenshot of your run, with your booking number, on WhatsApp to ${site.whatsappDisplay}. ${virtualSubmitByLine}`;
 export const virtualRules = [
@@ -424,6 +425,8 @@ export type OfficialDistancePrice = {
   basic: number | null;
   standard: number | null;
   premium: number;
+  /** A name of its own (Maya, 21 Dec 2026: the 50 km is the "Ultra Marathon"; the event name stays Stallion Marathon). */
+  title?: string;
 };
 
 export const officialDistancePrices: OfficialDistancePrice[] = [
@@ -436,7 +439,7 @@ export const officialDistancePrices: OfficialDistancePrice[] = [
   // Maya, 21 December 2026: 33, 42 and 50 km are Premium only, at the BookMyShow prices.
   { distance: "33 km", km: 33, basic: null, standard: null, premium: 3299 },
   { distance: "42 km", km: 42, basic: null, standard: null, premium: 3699 },
-  { distance: "50 km", km: 50, basic: null, standard: null, premium: 4199 },
+  { distance: "50 km", km: 50, basic: null, standard: null, premium: 4199, title: "Ultra Marathon" },
 ];
 for (const d of officialDistancePrices) {
   if (d.basic !== null) d.basic = savedPrices[`basic-${d.km}`] ?? d.basic;
@@ -711,7 +714,7 @@ export const faqDefaults: FaqGroup[] = [
       { q: "Do prices include GST?", a: "No. GST is added at 18%, or as applicable, on every package." },
       {
         q: "What distances and packages are available?",
-        a: `Stud kids fun runs (under 12) for ${studPackages.map((p) => `${p.distance} (${inr(p.price)})`).join(", ").replace(/, ([^,]*)$/, " and $1")}; 5, 8, 10, 12, 15 and 21 km in Basic, Standard and Premium, and 33, 42 and 50 km in Premium only (${fromPrice.race} to ${fromPrice.raceTop}); plus Clydesdale (${sig("clydesdale")}), Mustang (${sig("mustang")}) and Black Stallion VIP (${fromPrice.vip}, limited to 20–30 spots).`,
+        a: `Stud kids fun runs (under 12) for ${studPackages.map((p) => `${p.distance} (${inr(p.price)})`).join(", ").replace(/, ([^,]*)$/, " and $1")}; 5, 8, 10, 12, 15 and 21 km in Basic, Standard and Premium, and 33, 42 and 50 km (the 50 km Ultra Marathon) in Premium only (${fromPrice.race} to ${fromPrice.raceTop}); plus Clydesdale (${sig("clydesdale")}), Mustang (${sig("mustang")}) and Black Stallion VIP (${fromPrice.vip}, limited to 20–30 spots).`,
       },
       {
         q: "Are workshops held on race day?",

@@ -21,7 +21,7 @@ export default function PrizesPage() {
             <p className="display m-0 text-[clamp(26px,2.4vw,40px)] leading-[1.1] text-[#3b1f8e]">Prizes worth up to ₹20,00,000</p>
             <p className="m-0 max-w-2xl text-[clamp(18px,1.4vw,22px)] leading-[1.45]">
               Race Day only, 14 March 2027 at Gachibowli Stadium, Hyderabad. For the first three finishers in every distance, men
-              and women, in Standard and Premium.
+              and women, in Standard and Premium. Basic runners do not win prize money; they get goodies.
             </p>
           </div>
 

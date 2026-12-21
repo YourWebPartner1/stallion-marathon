@@ -107,7 +107,7 @@ export function HeroCountdown() {
   const now = useSyncExternalStore(subscribeClock, nowSecond, () => null);
   const spec = (now != null && ORDER.find((t) => Date.parse(t.target) / 1000 > now)) || ORDER[0];
   return (
-    <div className="border border-[#f2b705]/50 bg-[#1e1146]/80 px-4 py-5 text-[#f8f3fe] backdrop-blur-sm sm:px-6">
+    <div className="flex flex-1 flex-col justify-center border border-[#f2b705]/50 bg-[#1e1146]/80 px-4 py-5 text-[#f8f3fe] backdrop-blur-sm sm:px-6">
       <LiveCountdown spec={spec} size="hero" />
     </div>
   );
