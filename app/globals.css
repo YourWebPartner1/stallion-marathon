@@ -695,6 +695,27 @@ input[type="number"]::-webkit-outer-spin-button {
   transform: scale(var(--small));
   will-change: transform;
 }
+/* The 3D figures (lib/hero-3d.ts) take the drawn figures' places once they are ready. */
+.hs-3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.hs-horse .hs-3d {
+  inset: -10% auto auto -10%;
+  width: 120%;
+  height: 120%;
+}
+.hs[data-3d] .hs-3d {
+  opacity: 1;
+}
+.hs[data-3d] .hs-cast {
+  display: none;
+}
 .hs-horse svg {
   display: block;
   width: 100%;

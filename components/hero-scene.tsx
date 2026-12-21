@@ -711,6 +711,7 @@ function WideField() {
             </Place>
           ))}
         </g>
+        <g className="hs-cast">
         <Place x={622} y={398} s={0.92} T={6.5} p={0.1}>
           <Runner T={0.7} p={0.3} kit={KITS[3]} />
         </Place>
@@ -723,7 +724,9 @@ function WideField() {
         <Place x={1056} y={396} s={0.9} T={7} p={0.8}>
           <Runner T={0.67} p={0.5} kit={KITS[2]} ponytail />
         </Place>
+        </g>
         <Dust x={44} y={436} />
+        <g className="hs-cast">
         <Place x={80} y={440} s={1.3} drift={6} T={8}>
           <Turtle />
         </Place>
@@ -742,6 +745,7 @@ function WideField() {
         <Place x={988} y={450} s={1.1} T={6.8} p={0.9}>
           <Runner T={0.68} p={0.72} kit={KITS[2]} />
         </Place>
+        </g>
       </g>
     </svg>
   );
@@ -760,7 +764,7 @@ function PhoneField() {
         </g>
       </g>
       <Ground w={700} top={358} h={242} />
-      <g className="hs-enter">
+      <g className="hs-enter hs-cast">
         <Place x={74} y={408} s={0.92} drift={5} T={8}>
           <Turtle />
         </Place>
@@ -805,9 +809,26 @@ export function HeroScene() {
         ? null
         : new IntersectionObserver(([e]) => (e.isIntersecting ? el.removeAttribute("data-paused") : el.setAttribute("data-paused", "")));
     io?.observe(el);
+    // The figures as real 3D meshes, once the page has settled; the drawn ones stay until then.
+    let hero3d: { dispose: () => void } | null = null;
+    let gone = false;
+    const frame = el.querySelector<HTMLElement>(".hs-frame");
+    const box = el.querySelector<HTMLElement>(".hs-horse");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (frame && box) {
+      import("@/lib/hero-3d")
+        .then(({ startHero3D }) => {
+          if (gone) return;
+          hero3d = startHero3D(el, frame, box, () => el.setAttribute("data-3d", ""), still);
+        })
+        .catch(() => {});
+    }
     return () => {
+      gone = true;
       off();
       io?.disconnect();
+      hero3d?.dispose();
+      el.removeAttribute("data-3d");
     };
   }, []);
 
@@ -835,8 +856,10 @@ export function HeroScene() {
       <div aria-hidden className="hs-horse">
         <svg viewBox="-260 -320 470 340" role="presentation">
           <ellipse className="hs-shadow" cx={-10} cy={8} rx={170} ry={10} fill={MIDNIGHT} />
-          <Dust x={-120} y={2} />
-          <Horse />
+          <g className="hs-cast">
+            <Dust x={-120} y={2} />
+            <Horse />
+          </g>
         </svg>
       </div>
     </div>
