@@ -1,12 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import type { CSSProperties, ReactNode } from "react";
 import { FitText } from "@/components/fit-text";
-import { useIntroReady } from "@/lib/intro";
 import { ChessKnight } from "@/components/chess-knight";
 
-const ease = [0.16, 1, 0.3, 1] as const;
+// The entrances are plain CSS (globals.css .enter-rise / .enter-fade), so they start
+// with the first paint instead of waiting for the page's scripts.
+const at = (d: number, extra: Record<string, string> = {}) => ({ "--d": `${d}s`, ...extra }) as CSSProperties;
 
 /**
  * Inner-page heading in the reference layout: an edge-to-edge title, then a
@@ -25,20 +25,14 @@ export function PageHeading({
   statement: string[];
   aside: ReactNode;
 }) {
-  const ready = useIntroReady();
   return (
     <header className="flex flex-col gap-10">
       <div className="flex flex-col gap-4">
         {label && (
           <p className="m-0 overflow-y-clip text-center text-[clamp(0.75rem,1.188vw,1.07rem)] uppercase tracking-[0.1475em] text-gold">
-            <motion.span
-              className="block"
-              initial={{ y: "100%" }}
-              animate={{ y: ready ? "0%" : "100%" }}
-              transition={{ duration: 0.7, ease }}
-            >
+            <span className="enter-rise block" style={at(0, { "--from": "100%", "--dur": "0.7s" })}>
               {label}
-            </motion.span>
+            </span>
           </p>
         )}
         <h1 className="caps m-0 text-[14vw] leading-[0.9] text-ink">
@@ -53,34 +47,19 @@ export function PageHeading({
           <span className="h-px flex-1 bg-gold/40" />
         </div>
 
-        <motion.p
-          className="display m-0 text-[clamp(28px,2.31vw,44px)] leading-[1.12] tracking-[-0.02em] lg:col-span-5 lg:col-start-4"
-          initial="hidden"
-          animate={ready ? "show" : "hidden"}
-        >
+        <p className="display m-0 text-[clamp(28px,2.31vw,44px)] leading-[1.12] tracking-[-0.02em] lg:col-span-5 lg:col-start-4">
           {statement.map((line, i) => (
             <span key={i} className="-my-[0.14em] block overflow-hidden py-[0.14em]">
-              <motion.span
-                className="block"
-                variants={{
-                  hidden: { y: "110%" },
-                  show: { y: "0%", transition: { duration: 0.8, ease, delay: 0.1 + i * 0.07 } },
-                }}
-              >
+              <span className="enter-rise block" style={at(0.1 + i * 0.07, { "--from": "110%" })}>
                 {line}
-              </motion.span>
+              </span>
             </span>
           ))}
-        </motion.p>
+        </p>
 
-        <motion.div
-          className="lg:col-span-3 lg:col-start-10"
-          initial={{ opacity: 0, y: 16 }}
-          animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-          transition={{ duration: 0.7, ease, delay: 0.15 }}
-        >
+        <div className="enter-fade lg:col-span-3 lg:col-start-10" style={at(0.15)}>
           {aside}
-        </motion.div>
+        </div>
       </div>
     </header>
   );

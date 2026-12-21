@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { FeaturedCardView } from "@/components/featured-chapters";
 import { EarlyBirdTimer, LiveCountdown, nowSecond, subscribeClock } from "@/components/live-countdown";
 import { Roll } from "@/components/roll";
-import { bookHref, earlyBird, everyRunnerGets, tiers, timers, twoDayCopy, virtualSteps, winnersGet, bookWhere } from "@/lib/content";
+import { bookHref, earlyBird, everyRunnerGets, tiers, timers, twoDayCopy, virtualSteps, virtualWinnersLine, winnersGet, bookWhere } from "@/lib/content";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const FRAME = "clamp(20px, 2.6vw, 36px)";
@@ -129,7 +129,7 @@ export function RunnerPanel() {
         className="notch flex items-center gap-[clamp(20px,2.94vw,40px)] bg-[#3b1f8e] px-[clamp(20px,2.94vw,40px)] py-[clamp(40px,5.88vw,80px)] text-[#f8f3fe] max-[900px]:flex-col"
         style={{ "--n": "26px", "--o": FRAME } as CSSProperties}
       >
-        {/* The two countdowns the content document asks for on this page. */}
+        {/* The countdown to the start of the run. */}
         <div className="flex flex-1 flex-col items-center gap-8 text-center">
           <LiveCountdown spec={timers.virtual} size="large" />
           <span aria-hidden className="flex w-[clamp(140px,15.5vw,220px)] items-center gap-3">
@@ -137,8 +137,7 @@ export function RunnerPanel() {
             <ChessKnight className="text-[20px] text-[#f2b705]" />
             <span className="h-px flex-1 bg-[#f2b705]/50" />
           </span>
-          <LiveCountdown spec={timers.winners} size="small" />
-          <p className="m-0 text-sm text-[#f8f3fe]/60">The run is open from 19 to 26 January 2027.</p>
+          <p className="m-0 text-sm text-[#f8f3fe]/60">The run is open from 1 to 7 February 2027. {virtualWinnersLine}</p>
         </div>
 
         <span aria-hidden className="w-px self-stretch bg-[#f8f3fe]/20 max-[900px]:h-px max-[900px]:w-full" />
@@ -325,8 +324,8 @@ export function StepsLedger() {
 // Detail lines under each step, drawn only from the confirmed facts.
 const stepDetail = [
   `Choose from seven distances, 5 km to the two-day 50 km. Bookings open ${bookWhere}.`,
-  "Run between 19 and 26 January 2027, wherever you like, at your own pace.",
+  "Run between 1 and 7 February 2027, wherever you like, at your own pace.",
   "How to submit your run, including accepted tracking apps, will be published before the start.",
-  "Winners are announced on Republic Day, 26 January 2027.",
+  virtualWinnersLine,
   "Your finisher's medal and goodie bag arrive at your home. Winners also receive a trophy, a prize and a premium ticket to race day on 14 March 2027.",
 ];

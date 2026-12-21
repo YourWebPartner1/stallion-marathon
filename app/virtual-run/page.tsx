@@ -3,13 +3,13 @@ import { jsonLd, virtualRunEvent } from "@/lib/structured-data";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { FactLedger } from "@/components/official-run";
 import { DistanceChart, PackageGrid, RunnerPanel, StepsLedger } from "@/components/virtual-run";
-import { priceNote, tiers, virtualRules } from "@/lib/content";
+import { fromPrice, priceNote, tiers, virtualRules } from "@/lib/content";
 import { PriceStrip } from "@/components/price-strip";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/virtual-run" },
-  title: { absolute: "Virtual Run Republic Day 2027 | Stallion Marathon" },
-  description: "Run 5 to 50 km anywhere, 19 to 26 January 2027. Medal and goodie bag delivered home. From ₹599.",
+  title: { absolute: "Virtual Run 1–7 February 2027 | Stallion Marathon" },
+  description: `Run 5 to 50 km anywhere, 1 to 7 February 2027. Medal and goodie bag delivered home. From ${fromPrice.virtual}.`,
 };
 
 /**
@@ -26,12 +26,12 @@ export default function VirtualRunPage() {
       <section className="flex flex-col gap-16 px-[max(20px,2.78vw)] pb-16 pt-[max(120px,9.44vw)]">
         <PageHeading
           title="Virtual Run"
-          label="Stallion Virtual Run: Republic Day Edition"
-          statement={["Run for the Republic.", "From wherever you are."]}
+          label="Stallion Virtual Run: 1 to 7 February 2027"
+          statement={["Run your own race.", "From wherever you are."]}
           aside={
             <CountLedger
               count={String(tiers.length)}
-              caption="distances, Republic Day Edition"
+              caption="distances, 5 km to 50 km"
               rows={tiers.map((t) => ({ label: t.name, value: `${t.km} km` }))}
             />
           }
@@ -47,10 +47,10 @@ export default function VirtualRunPage() {
         />
         {/* Intro copy, word for word from the content document. */}
         <div className="grid gap-y-6 border-y border-ink py-14 lg:grid-cols-12 lg:gap-x-6">
-          <p className="m-0 text-sm text-ink/60 lg:col-span-3">Republic Day Edition</p>
+          <p className="m-0 text-sm text-ink/60 lg:col-span-3">1 to 7 February 2027</p>
           <p className="display m-0 text-[clamp(24px,1.89vw,36px)] leading-[1.25] lg:col-span-7">
-            Between 19 and 26 January 2027, run your chosen distance, anywhere, at your own pace. On Republic Day, 26 January,
-            we announce the winners. Every runner receives a finisher&rsquo;s medal and a goodie bag at home. Winners take home a
+            Between 1 and 7 February 2027, run your chosen distance, anywhere, at your own pace.
+            Every runner receives a finisher&rsquo;s medal and a goodie bag at home. Winners take home a
             prize, recognition and a trophy, and a premium ticket to the official Stallion Marathon on 14 March 2027.
           </p>
         </div>

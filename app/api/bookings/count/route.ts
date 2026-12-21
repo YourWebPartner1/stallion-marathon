@@ -1,6 +1,6 @@
 import { bookingCountShowsFrom } from "@/lib/content";
 import { allow, clientIp } from "@/lib/rate-limit";
-import { groupsAvailable, listBookings } from "@/lib/store";
+import { getSettings, groupsAvailable, listBookings } from "@/lib/store";
 
 /**
  * How many runners have booked and paid, for the "runners booked" line in the
@@ -16,7 +16,8 @@ export async function GET(request: Request) {
   if (!cached || Date.now() - cached.at > 5 * 60_000) {
     try {
       const paid = (await listBookings()).filter((b) => b.status === "paid").length;
-      cached = { at: Date.now(), count: paid >= bookingCountShowsFrom ? paid : null };
+      const from = (await getSettings().catch(() => ({}) as { bookingCountShowsFrom?: number })).bookingCountShowsFrom ?? bookingCountShowsFrom;
+      cached = { at: Date.now(), count: paid >= from ? paid : null };
     } catch {
       cached = { at: Date.now(), count: null };
     }

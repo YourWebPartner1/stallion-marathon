@@ -21,7 +21,7 @@ const money = (n: number) => `Rs. ${n.toLocaleString("en-IN")}`;
 
 let crest: Uint8Array | null | undefined;
 async function loadCrest() {
-  if (crest === undefined) crest = await readFile(join(process.cwd(), "lib/assets/receipt-crest.png")).catch(() => null);
+  if (crest === undefined) crest = await readFile(join(process.cwd(), "lib/assets/stallion-logo.png")).catch(() => null);
   return crest;
 }
 
@@ -62,9 +62,9 @@ export async function receiptPdf(b: PaidBooking): Promise<Uint8Array> {
   let titleX = M;
   if (png) {
     const img = await doc.embedPng(png);
-    const h = 72;
+    const h = 48;
     const w = (img.width / img.height) * h;
-    page.drawImage(img, { x: M, y: height - 96, width: w, height: h });
+    page.drawImage(img, { x: M, y: height - 84, width: w, height: h });
     titleX = M + w + 16;
   }
   text("STALLION MARATHON", titleX, height - 54, 11, bold, GOLD);
@@ -91,7 +91,7 @@ export async function receiptPdf(b: PaidBooking): Promise<Uint8Array> {
     : [b.guardian ? `${b.guardian} (parent or guardian)` : b.runner, ...(b.guardian ? [`Runner: ${b.runner}`] : []), b.email, b.phone].filter(Boolean);
   const event =
     b.pkg.chapter === "virtual"
-      ? ["Stallion Marathon, Virtual Run", "19 to 26 January 2027", "Anywhere in India"]
+      ? ["Stallion Marathon, Virtual Run", "1 to 7 February 2027", "Anywhere in India"]
       : ["Stallion Marathon, Chapter I", venue.date, `${venue.name}, Hyderabad`];
   for (let i = 0; i < Math.max(left.length, event.length); i++) {
     if (left[i]) text(left[i], M, y, 10, i === 0 ? bold : regular);

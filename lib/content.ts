@@ -10,10 +10,16 @@
  *  - Virtual run: prize details. (Proof of run, winners, Two-Day days and
  *    delivery are set in virtualRules, 28 November 2026.)
  *  - Workshops: dates, venue, speakers, seat booking.
- *  - Sector Challenges: registration form link. (Attribution, cut-off,
- *    leaderboard and announcement are set in challengeSteps, 28 November 2026.)
  *  - Brand and legal: dedicated email, partner NGOs, final legal wording.
  */
+
+import siteSettings from "@/lib/site-settings.json";
+
+/** Prices the team changed on /admin/settings, copied in at build time (scripts/pull-settings.mjs). Package id → rupees before GST. */
+const savedPrices = (siteSettings.prices ?? {}) as Record<string, number>;
+function priced<T extends { price: number }>(list: T[], id: (x: T) => string) {
+  for (const x of list) x.price = savedPrices[id(x)] ?? x.price;
+}
 
 export const TBA = "To be announced";
 
@@ -31,8 +37,6 @@ export const site = {
   whatsapp: "7075701406",
   whatsappDisplay: "+91 70757 01406",
   email: "support@stallionmarathon.com" as string | null,
-  // Company partnerships and sponsorship (Maya's Zoho mailbox, set up 30 November 2026).
-  sponsorEmail: "sponsors@stallionmarathon.com",
   // Item #14 (28 November 2026): when the team answers calls and messages.
   officeHours: "8:00 AM to 11:30 PM",
   officeAddress: "1st Floor, Emperado Building, Road No. 12, opposite Mahesh Bank, Amudi Nagar, Bhola Nagar, Banjara Hills, Hyderabad, Telangana",
@@ -54,11 +58,12 @@ export const pages = [
   "/virtual-run",
   "/official-run",
   "/workshops",
-  "/runners",
-  "/corporate",
   "/schools",
   "/volunteer",
-  "/giving-back",
+  "/about",
+  "/categories",
+  "/prizes",
+  "/ngos",
   "/book",
   "/faq",
   "/contact",
@@ -96,11 +101,6 @@ export const hasBookMyShow = Boolean(booking.bookMyShowUrl);
 export const bookWhere = hasBookMyShow ? "on this website or on BookMyShow" : "on this website";
 export const bookingChannelsText = hasBookMyShow ? "Official website and BookMyShow" : "Official website";
 
-export const forms = {
-  // Sector Challenges registration form, [form link] in the content document.
-  challengeUrl: null as string | null,
-};
-
 /**
  * Item #30 (28 November 2026): volunteer roles and when they are needed.
  * Race-day reporting time is confirmed once the flag-off time is set.
@@ -113,36 +113,8 @@ export const volunteerRoles = [
   { label: "First-aid support", value: "Assist the medical team at aid points. Medical and first-aid training preferred.", note: "Race day, 14 March 2027" },
   { label: "Kids' run helper", value: "Look after the Stud runners (under 12) and their parents at the start and finish.", note: "Race day, 14 March 2027" },
   { label: "BIB and kit desk", value: "Hand out BIBs and race kits to runners before the race.", note: "In the days before race day" },
-  { label: "Workshops and schools", value: "Support workshop sessions and school visits with the Stallion team and partner NGOs.", note: "January to March 2027, weekends" },
-  { label: "Packing and dispatch", value: "Pack Virtual Run medals and goodie bags for delivery across India.", note: "Late January to February 2027" },
-];
-/**
- * Sponsorship tiers for the Companies page (change brief, 30 November 2026).
- * Indicative inclusions; prices and the final package are shared on enquiry.
- * NOT SHOWN: Maya (30 November 2026) doesn't want sponsor tiers on the site yet;
- * sponsors use the Partner with us form. Kept here for when she does.
- */
-export const sponsorTiers = [
-  {
-    name: "Title Partner",
-    note: "One partner only",
-    items: ["Event named with your brand", "Logo on BIBs, T-shirts, medals and the start and finish arch", "Stage moment on race day", "Team entries and a corporate wellness day", "Featured across the website and our channels"],
-  },
-  {
-    name: "Presenting Partner",
-    note: "Up to two partners",
-    items: ["“Presented by” mention with the event name", "Logo on T-shirts and race-day branding", "Stall at the race-day venue", "Team entries for your people", "Featured on the website and our channels"],
-  },
-  {
-    name: "Associate Partner",
-    note: "Limited places",
-    items: ["Logo on race-day branding and the website", "Stall or sampling at the venue", "Team entries for your people", "Mentions on our channels"],
-  },
-  {
-    name: "CSR and Community Partner",
-    note: "For CSR teams and in-kind support",
-    items: ["Your CSR alongside our animal-care and NGO work", "Co-branded workshops or school sessions", "Impact report after the event", "Mentions on the website and our channels"],
-  },
+  { label: "Workshops and schools", value: "Support workshop sessions and school visits with the Stallion team and partner NGOs.", note: "February to March 2027, weekends" },
+  { label: "Packing and dispatch", value: "Pack Virtual Run medals and goodie bags for delivery across India.", note: "February to March 2027" },
 ];
 
 /** Volunteer perks, word for word from Maya's change brief (30 November 2026). */
@@ -150,7 +122,7 @@ export const volunteerBenefits = [
   "Official volunteer T-shirt and cap",
   "Certificate of volunteering (useful for college and CV)",
   "Meals and refreshments on event day",
-  "Networking with corporate partners, NGO teams and race organisers",
+  "Networking with partners, NGO teams and race organisers",
   "Meet-and-greet and photos with the lead stallion and equestrian",
   "Exclusive volunteer medal or badge",
   "Free entry to the virtual run",
@@ -163,20 +135,6 @@ export const volunteerBenefits = [
 export const volunteerShifts =
   "Race-day shifts run from early morning (about 3:30 am) to late morning (about 11 am); the exact reporting time is sent once the flag-off time is set. Shifts before race day are 3 to 4 hours, mostly on weekends.";
 
-/** Until a separate form is supplied, challenges register on the Companies page. */
-export const challengeHref = forms.challengeUrl ?? "/corporate#register-organisation";
-
-/**
- * The four audiences (Maya's change brief, 30 November 2026). Each has its own
- * page with only its own content; the hero shows the four as big buttons.
- */
-export const audiences = [
-  { href: "/runners", label: "I’m a Runner", short: "Runners" },
-  { href: "/corporate", label: "I’m a Company", short: "Companies" },
-  { href: "/schools", label: "I’m a School", short: "Schools" },
-  { href: "/volunteer", label: "I’m a Volunteer", short: "Volunteers" },
-] as const;
-
 /** The hero's "runners booked" line appears once this many runners have paid (change brief: "when numbers grow"). */
 export const bookingCountShowsFrom = 200;
 
@@ -184,16 +142,26 @@ export const bookingCountShowsFrom = 200;
  * What we give back. Maya (30 November 2026): say a portion of profits goes to
  * NGOs, but never show how much.
  */
+/**
+ * Rupees from every entry that go to the NGO partners (developer guide 4.6, 10.1).
+ * [Maya to confirm.] While null, no "amount raised" figure shows anywhere.
+ */
+export const perEntryDonation: number | null = null;
+
+/**
+ * Name-the-stallion public vote (developer guide 7, P3). [Maya to give the names
+ * to choose from, and the closing date.] While the list is empty the vote page does not exist.
+ */
+export const stallionVote: { names: string[]; closes: string } = { names: [], closes: "2027-03-01T23:59:59+05:30" };
+
 export const givingLine = "A portion of our profits goes to animal care and NGO partners";
 
-/** Where a "Book" button should go. */
-/** Where a "Book" button goes: straight to the booking form. */
-export const bookHref = "/book#booking";
+/** Where every "Book Now" button goes: straight to the packages (Maya, 20 December 2026). */
+export const bookHref = "/categories#packages";
 
 export const dates = {
-  virtualStart: "2027-01-19T00:00:00+05:30",
-  virtualClose: "2027-01-26T23:59:59+05:30" as string | null, // confirmed 27 November 2026: 19 to 26 January 2027
-  winners: "2027-01-26T00:00:00+05:30",
+  virtualStart: "2027-02-01T00:00:00+05:30",
+  virtualClose: "2027-02-07T23:59:59+05:30" as string | null, // Maya, 20 December 2026: 1 to 7 February 2027
   // Targets midnight until the flag-off time is announced.
   raceDay: "2027-03-14T00:00:00+05:30",
 };
@@ -211,15 +179,8 @@ export const timers = {
     id: "virtual",
     target: dates.virtualStart,
     label: "Virtual Run starts in",
-    dateText: "19 January 2027",
+    dateText: "1 February 2027",
     zeroMessage: "The Virtual Run is live. Start running.",
-  },
-  winners: {
-    id: "winners",
-    target: dates.winners,
-    label: "Winners announced in",
-    dateText: "26 January 2027",
-    zeroMessage: "It is Republic Day. Winners announced today.",
   },
   race: {
     id: "race",
@@ -230,24 +191,15 @@ export const timers = {
   },
 } satisfies Record<string, TimerSpec>;
 
+/** The top menu, in Maya's order (20 December 2026). Book Now sits beside it. */
 export const nav = [
-  { href: "/runners", label: "Runners" },
-  { href: "/virtual-run", label: "Virtual Run" },
-  { href: "/official-run", label: "Race Day" },
-  { href: "/workshops", label: "Workshops" },
-  { href: "/corporate", label: "Companies" },
-  { href: "/schools", label: "Schools & Colleges" },
-  { href: "/volunteer", label: "Volunteers" },
-  { href: "/giving-back", label: "Giving Back" },
-  { href: "/faq", label: "FAQ" },
-] as const;
-
-export const footerLinks = [
   { href: "/", label: "Home" },
-  ...nav,
-  { href: "/book", label: "Book Now" },
-  { href: "/contact", label: "Contact" },
-];
+  { href: "/about", label: "About Us" },
+  { href: "/categories", label: "Categories" },
+  { href: "/prizes", label: "Prizes" },
+  { href: "/workshops", label: "Workshops" },
+  { href: "/ngos", label: "Participating NGOs" },
+] as const;
 
 export const legalLinks = [
   { href: "/terms", label: "Terms" },
@@ -276,7 +228,7 @@ export const pillars = [
  * is the NGO's website; while null the logo is not a link.
  */
 // Items #4 and #5, from the NGOs' own public information (28 November 2026). Kacche Raaste has no website online yet.
-export const ngoPartners: { name: string; logo: string; width: number; height: number; url: string | null; about: string }[] = [
+export const ngoPartnerDefaults: { name: string; logo: string; width: number; height: number; url: string | null; about: string }[] = [
   {
     name: "Animal Warriors Conservation Society",
     logo: "/ngo/animal-warriors.webp",
@@ -304,6 +256,10 @@ export const ngoPartners: { name: string; logo: string; width: number; height: n
   },
 ];
 
+const ngoEdits = (siteSettings as { ngo?: Record<string, { about?: string; url?: string }> }).ngo ?? {};
+/** NGO partners with the team's text edits from /admin/content. */
+export const ngoPartners = ngoPartnerDefaults.map((n) => ({ ...n, about: ngoEdits[n.name]?.about || n.about, url: ngoEdits[n.name]?.url || n.url }));
+
 export type Tier = {
   name: string;
   distance: string;
@@ -327,6 +283,7 @@ export const tiers: Tier[] = [
     bestFor: "25 km today, 25 km tomorrow. Stamina, proven.",
   },
 ];
+priced(tiers, (t) => `v-${t.km}`);
 
 export const twoDayCopy = "Two days. 25 km each day. 50 km in total. For the runner who wants more than a marathon.";
 
@@ -344,6 +301,25 @@ export const earlyBird: { virtual: EarlyBird | null; official: EarlyBird | null 
   virtual: null, // [early-bird prices and end date]
   official: null, // [early-bird prices and end date]
 };
+
+/**
+ * Places per package (developer guide 6, "Inventory"): when a package's paid
+ * places reach its limit, it shows "Sold out" and cannot be booked. Race Day
+ * numbers are the BIB range sizes in Maya's tracker (lib/bibs.ts), since no
+ * more BIBs exist beyond them; Black Stallion VIP is the top of her "20–30 spots".
+ * [Maya to confirm exact numbers.] null = no limit (the Virtual Run).
+ */
+export const placeLimits: Record<string, number | null> = {
+  "Black Stallion VIP": 30,
+  Mustang: 100,
+  Clydesdale: 250,
+  Premium: 300,
+  Standard: 500,
+  Basic: 1000,
+  Stud: 300,
+};
+/** "Only N left" shows once places drop to this; Signature packages always show their places left. */
+export const showPlacesLeftBelow: number = siteSettings.showPlacesLeftBelow ?? 30;
 
 export const everyRunnerGets = [
   "A finisher's medal shipped to your home",
@@ -365,8 +341,13 @@ export const winnersGet = [
  * follow.
  */
 export const virtualApps = "Strava, Garmin Connect, Nike Run Club, Google Fit, Apple Fitness, Samsung Health or Adidas Running";
-export const virtualSubmitBy = "26 January 2027, 12 noon";
-export const virtualSubmitHow = `Send a screenshot of your run, with your booking number, on WhatsApp to ${site.whatsappDisplay} by ${virtualSubmitBy}.`;
+/** The last moment to send proof. [Maya to give the new one: the old one, 26 January, is before the new run dates.] While null, no date is shown. */
+export const virtualSubmitBy: string | null = null;
+/** When the Virtual Run winners are announced, such as "14 February 2027". [Maya to give the new date.] */
+export const virtualWinnersOn: string | null = null;
+export const virtualWinnersLine = virtualWinnersOn ? `Winners are announced on ${virtualWinnersOn}.` : "The date winners are announced will be shared soon.";
+export const virtualSubmitByLine = virtualSubmitBy ? `Send it by ${virtualSubmitBy}.` : "The last date to send it will be shared before the run starts.";
+export const virtualSubmitHow = `Send a screenshot of your run, with your booking number, on WhatsApp to ${site.whatsappDisplay}. ${virtualSubmitByLine}`;
 export const virtualRules = [
   {
     label: "Proof of run",
@@ -375,12 +356,12 @@ export const virtualRules = [
   },
   {
     label: "One go",
-    value: "Each distance is one continuous run, recorded as a single activity; short stops are fine. Two-Day Stallion: 25 km on each of any two days from 19 to 26 January, each day in one go.",
+    value: "Each distance is one continuous run, recorded as a single activity; short stops are fine. Two-Day Stallion: 25 km on each of any two days from 1 to 7 February, each day in one go.",
   },
   {
     label: "Choosing winners",
     value: "The fastest finishing time in each distance, for men and women separately, from accepted proof.",
-    note: "Winners are announced on Republic Day, 26 January 2027.",
+    note: virtualWinnersLine,
   },
   {
     label: "Delivery",
@@ -396,9 +377,9 @@ export const virtualRules = [
 
 export const virtualSteps = [
   { title: "Book", body: `Book your distance ${bookWhere}.` },
-  { title: "Run", body: "Run between 19 and 26 January 2027, anywhere you like." },
-  { title: "Submit", body: "Send a screenshot of your run with your booking number on WhatsApp by 26 January 2027, 12 noon." },
-  { title: "Results", body: "Watch for results on Republic Day, 26 January 2027." },
+  { title: "Run", body: "Run between 1 and 7 February 2027, anywhere you like." },
+  { title: "Submit", body: `Send a screenshot of your run with your booking number on WhatsApp. ${virtualSubmitByLine}` },
+  { title: "Results", body: virtualWinnersLine },
   { title: "Receive", body: "Receive your medal and goodie bag at home. Winners also receive their trophy and prize." },
 ];
 
@@ -410,16 +391,6 @@ export const venue = {
   date: "Sunday 14 March 2027",
 };
 
-export const raceFacts = [
-  { label: "Event", value: "Stallion Marathon, Chapter I" },
-  { label: "Date", value: "Sunday 14 March 2027" },
-  { label: "Venue", value: venue.address },
-  { label: "Start time and flag-off", value: TBA },
-  { label: "Expected participation", value: "Up to 30,000 runners" },
-  { label: "Distances and prices", value: "1–3 km Kids (from ₹455) · 5–21 km (from ₹799) · VIP up to ₹50,000" },
-  { label: "Bookings", value: bookingChannelsText },
-  { label: "Organiser", value: site.organiser },
-];
 
 /* ---------- Official Run Packages (Chapter I, Hyderabad) ---------- */
 
@@ -434,6 +405,7 @@ export const studPackages: StudPackage[] = [
   { distance: "2 km", km: 2, price: 599 },
   { distance: "3 km", km: 3, price: 649 },
 ];
+priced(studPackages, (p) => `stud-${p.km}`);
 
 export const studInclusions: { label: string; value: string | boolean }[] = [
   { label: "Breakfast", value: true },
@@ -461,6 +433,7 @@ export const officialDistancePrices: OfficialDistancePrice[] = [
   { distance: "15 km", km: 15, basic: 1699, standard: 2399, premium: 2699 },
   { distance: "21 km", km: 21, basic: 1899, standard: 2599, premium: 2999 },
 ];
+for (const d of officialDistancePrices) for (const t of ["basic", "standard", "premium"] as const) d[t] = savedPrices[`${t}-${d.km}`] ?? d[t];
 
 export type TierInclusionRow = {
   label: string;
@@ -575,6 +548,29 @@ export const signaturePackages: SignaturePackage[] = [
     ],
   },
 ];
+priced(signaturePackages, (p) => p.id);
+
+const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+/** "From" prices for buttons and summaries, worked out from the package prices so they follow any change. */
+export const fromPrice = {
+  virtual: inr(Math.min(...tiers.map((t) => t.price))),
+  kids: inr(Math.min(...studPackages.map((p) => p.price))),
+  race: inr(Math.min(...officialDistancePrices.map((d) => d.basic))),
+  raceTop: inr(Math.max(...officialDistancePrices.map((d) => d.premium))),
+  vip: inr(Math.max(...signaturePackages.map((p) => p.price))),
+};
+const sig = (id: string) => inr(signaturePackages.find((p) => p.id === id)?.price ?? 0);
+
+export const raceFacts = [
+  { label: "Event", value: "Stallion Marathon, Chapter I" },
+  { label: "Date", value: "Sunday 14 March 2027" },
+  { label: "Venue", value: venue.address },
+  { label: "Start time and flag-off", value: TBA },
+  { label: "Expected participation", value: "Up to 30,000 runners" },
+  { label: "Distances and prices", value: `1–3 km Kids (from ${fromPrice.kids}) · 5–21 km (from ${fromPrice.race}) · VIP up to ${fromPrice.vip}` },
+  { label: "Bookings", value: bookingChannelsText },
+  { label: "Organiser", value: site.organiser },
+];
 
 export const officialWorkshopNote = "Workshops are held separately from race day and can be booked as an add-on at checkout.";
 
@@ -635,29 +631,6 @@ export const workshops: Workshop[] = [
   { id: "w12", phase: "after", title: "Handling Bullies", body: "Stay composed and stand up for yourself." },
 ];
 
-export const headcountBands = ["1,000 to 4,999", "5,000 to 9,999", "10,000 or more"];
-
-export const challenges = [
-  { name: "Corporate Challenge", who: "Companies with 1,000 or more people", picked: "One overall winner", banded: false },
-  { name: "Hospital Challenge", who: "Hospitals and healthcare organisations", picked: "One winner per headcount category", banded: true },
-  { name: "Pharmacy Challenge", who: "Pharmacies and pharma organisations", picked: "One winner per headcount category", banded: true },
-  { name: "Bank Challenge", who: "Banks", picked: "One winner per headcount category", banded: true },
-];
-
-export const challengePrizes = [
-  { title: "HR Champion", body: "The HR lead who brings the most bookings wins ₹50,000 cash and a public mention." },
-  { title: "Winning organisation", body: "A trophy, a stage mention on race day and special-edition medals for its participants." },
-];
-
-// Item #29 (28 November 2026): cut-off, how a booking counts, announcement, no public leaderboard.
-export const challengeCutoff = "28 February 2027";
-export const challengeSteps = [
-  "The HR lead registers the organisation.",
-  `Employees book on the official website and type the organisation's name in "Organisation or team".${hasBookMyShow ? ` BookMyShow bookers send their booking ID and organisation name on WhatsApp to ${site.whatsappDisplay}.` : ""}`,
-  `Bookings are counted until ${challengeCutoff}. There is no public leaderboard: each registered HR lead can ask us for their organisation's count at any time.`,
-  "Winners are announced on stage on race day, 14 March 2027.",
-];
-
 /** Redesign brief, scene 8: the four causes. A partner is shown once it is confirmed. */
 export const causes = [
   { id: "animal-care", title: "Animal care", body: "Food, medicine and rescue for animals who can’t ask for help.", partner: "Animal Warriors Conservation Society" },
@@ -684,28 +657,29 @@ export const bookingSteps = [
 export type Faq = { q: string; a: string };
 export type FaqGroup = { group: string; items: Faq[] };
 
-export const faqs: FaqGroup[] = [
+/** The FAQs as written here, before the team's edits from /admin/content. */
+export const faqDefaults: FaqGroup[] = [
   {
     group: "General",
     items: [
-      { q: "What is Stallion Marathon?", a: "A two-part running festival in Hyderabad: a Virtual Run for Republic Day 2027, then Race Day on 14 March 2027 at Gachibowli Stadium." },
-      { q: "Where can I book?", a: hasBookMyShow ? "On this website and on BookMyShow." : "On this website: tap Book Your Run at the top of any page." },
+      { q: "What is Stallion Marathon?", a: "A two-part running festival in Hyderabad: a Virtual Run from 1 to 7 February 2027, then Race Day on 14 March 2027 at Gachibowli Stadium." },
+      { q: "Where can I book?", a: hasBookMyShow ? "On this website and on BookMyShow." : "On this website: tap Book Now at the top of any page." },
       { q: "Who do I contact?", a: `Call ${site.phoneDisplay} or email ${site.email}.` },
     ],
   },
   {
     group: "Virtual Run",
     items: [
-      { q: "When does the virtual run start and end?", a: "It runs from 19 to 26 January 2027, ending on Republic Day. Winners are announced on 26 January 2027." },
+      { q: "When does the virtual run start and end?", a: `It runs from 1 to 7 February 2027. ${virtualWinnersLine}` },
       { q: "Where do I run the virtual run?", a: "Anywhere you like." },
       { q: "What distances can I choose?", a: "5 km, 8 km, 10 km, 15 km, 21 km and 42 km, or the Two-Day Stallion: 25 km a day for two days, 50 km in total." },
-      { q: "How much does it cost?", a: "5 km ₹599, 8 km ₹699, 10 km ₹799, 15 km ₹899, 21 km ₹1,199, 42 km ₹1,299, Two-Day Stallion ₹1,599." },
+      { q: "How much does it cost?", a: `${tiers.map((t) => `${t.km === 50 ? "Two-Day Stallion" : t.distance} ${inr(t.price)}`).join(", ")}.` },
       { q: "What do I get?", a: "A finisher's medal and a goodie bag delivered to your home, and free workshops if you can attend in Hyderabad." },
       { q: "What do winners get?", a: "A prize, recognition, a trophy delivered to your home, and a premium ticket to Race Day on 14 March 2027 in any category you choose." },
       { q: "How do I submit my run?", a: virtualSubmitHow },
       { q: "Which apps can I use? Can I run on a treadmill?", a: `${virtualApps}. The screenshot must show your name, the date, the distance and your time. Treadmill runs count, with a photo of the treadmill screen.` },
-      { q: "Do I have to run the distance in one go?", a: "Yes. Each distance is one continuous run, recorded as a single activity; short stops are fine. For the Two-Day Stallion, run 25 km on each of any two days from 19 to 26 January, each day in one go." },
-      { q: "How are winners chosen?", a: "By the fastest finishing time in each distance, for men and women separately, from accepted proof. Winners are announced on Republic Day, 26 January 2027." },
+      { q: "Do I have to run the distance in one go?", a: "Yes. Each distance is one continuous run, recorded as a single activity; short stops are fine. For the Two-Day Stallion, run 25 km on each of any two days from 1 to 7 February, each day in one go." },
+      { q: "How are winners chosen?", a: `By the fastest finishing time in each distance, for men and women separately, from accepted proof. ${virtualWinnersLine}` },
       { q: "When will my medal arrive?", a: "Medals and goodie bags go anywhere in India with a courier pin code, within 3 to 4 weeks of the results. You get a tracking number on WhatsApp or email." },
     ],
   },
@@ -726,7 +700,7 @@ export const faqs: FaqGroup[] = [
       { q: "Do prices include GST?", a: "No. GST is added at 18%, or as applicable, on every package." },
       {
         q: "What distances and packages are available?",
-        a: "Stud kids fun runs (under 12) for 1 km (₹455), 2 km (₹599) and 3 km (₹649); 5, 8, 10, 12, 15 and 21 km in Basic, Standard and Premium tiers (₹799 to ₹2,999); plus Clydesdale (₹9,999), Mustang (₹25,000) and Black Stallion VIP (₹50,000, limited to 20–30 spots).",
+        a: `Stud kids fun runs (under 12) for ${studPackages.map((p) => `${p.distance} (${inr(p.price)})`).join(", ").replace(/, ([^,]*)$/, " and $1")}; 5, 8, 10, 12, 15 and 21 km in Basic, Standard and Premium tiers (${fromPrice.race} to ${fromPrice.raceTop}); plus Clydesdale (${sig("clydesdale")}), Mustang (${sig("mustang")}) and Black Stallion VIP (${fromPrice.vip}, limited to 20–30 spots).`,
       },
       {
         q: "Are workshops held on race day?",
@@ -735,14 +709,9 @@ export const faqs: FaqGroup[] = [
     ],
   },
   {
-    group: "Workshops and Challenges",
+    group: "Workshops, schools and volunteers",
     items: [
       { q: "Are the workshops free?", a: "Yes, for virtual run participants who can attend in Hyderabad." },
-      { q: "Can my company take part?", a: "Yes, through the Sector Challenges for Corporate, Hospital, Pharmacy and Bank organisations. HR leads register their organisation." },
-      {
-        q: "How does my booking count for my organisation?",
-        a: `Book on this website and type your organisation's name in "Organisation or team".${hasBookMyShow ? ` If you booked on BookMyShow, send your booking ID and organisation name on WhatsApp to ${site.whatsappDisplay}.` : ""} Bookings count until ${challengeCutoff}, and winners are announced on stage on race day, 14 March 2027.`,
-      },
       { q: "Can my school or college take part?", a: "Yes. Stallion for Schools & Colleges brings an animal care and wildlife workshop to your campus. Register on the Schools & Colleges page." },
       { q: "Can I volunteer?", a: "Yes. Fill in the form on the Volunteers page." },
     ],
@@ -755,6 +724,24 @@ export const faqs: FaqGroup[] = [
     ],
   },
 ];
+
+type FaqEdits = { faq?: Record<string, { q?: string; a?: string; hidden?: boolean }>; faqAdded?: { group: string; q: string; a: string }[] };
+const faqEdits = siteSettings as FaqEdits;
+/** The FAQs on the site: the defaults with the team's edits (developer guide 5, admin). */
+export const faqs: FaqGroup[] = (() => {
+  const out = faqDefaults.map((g) => ({
+    group: g.group,
+    items: g.items
+      .filter((f) => !faqEdits.faq?.[f.q]?.hidden)
+      .map((f) => ({ q: faqEdits.faq?.[f.q]?.q || f.q, a: faqEdits.faq?.[f.q]?.a || f.a })),
+  }));
+  for (const x of faqEdits.faqAdded ?? []) {
+    let g = out.find((o) => o.group === x.group);
+    if (!g) out.push((g = { group: x.group, items: [] }));
+    g.items.push({ q: x.q, a: x.a });
+  }
+  return out.filter((g) => g.items.length);
+})();
 
 /** Workshop counts, so every mention stays right when sessions change. */
 export const workshopCount = {

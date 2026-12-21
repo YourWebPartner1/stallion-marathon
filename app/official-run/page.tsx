@@ -6,7 +6,7 @@ import { OfficialPackages, RacePanel } from "@/components/official-run";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { Roll } from "@/components/roll";
 import { StartLineArt } from "@/components/start-line-art";
-import { challenges, TBA, venue, workshopCount, bookingChannelsText, studPackages, officialDistancePrices, signaturePackages } from "@/lib/content";
+import { TBA, venue, workshopCount, bookingChannelsText, studPackages, officialDistancePrices, signaturePackages } from "@/lib/content";
 import { ChessKnight } from "@/components/chess-knight";
 import { PriceStrip } from "@/components/price-strip";
 
@@ -128,14 +128,8 @@ export default function OfficialRunPage() {
         <div className="grid gap-px bg-[#3b1f8e] p-px lg:grid-cols-3">
           {[
             { label: "Free sessions", mark: String(workshopCount.total), title: "Workshops", meta: ["Before and after the run"], href: "/workshops" },
-            {
-              label: "Sector Challenges",
-              mark: String(challenges.length),
-              title: "Challenges",
-              meta: ["Organisations compete for the most bookings"],
-              href: "/corporate#challenges",
-            },
-            { label: "A share of profits", mark: "NGO", title: "Giving Back", meta: ["Supporting NGOs doing good work"], href: "/giving-back" },
+            { label: "First, second, third", mark: "1·2·3", title: "Prizes", meta: ["Every distance, men and women"], href: "/prizes" },
+            { label: "A share of profits", mark: "NGO", title: "Participating NGOs", meta: ["Supporting NGOs doing good work"], href: "/ngos" },
           ].map((c) => (
             <article key={c.title} className="flex">
               <FeaturedCardView card={c} />

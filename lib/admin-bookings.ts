@@ -1,7 +1,8 @@
+import { priceOf } from "@/lib/packages";
 import type { BookingRecord } from "@/lib/store";
 
 /** The admin list's filters, read from the address (?q=&status=&chapter=&pkg=). */
-export type BookingFilter = { q: string; status: "" | "paid" | "pay-later" | "refunded"; chapter: "" | "virtual" | "official"; pkg: string };
+export type BookingFilter = { q: string; status: "" | "paid" | "pay-later" | "refunded"; chapter: "" | "virtual" | "official"; pkg: string; delivery: "" | "todo" | "packed" | "shipped" | "delivered" };
 
 export function readFilter(params: Record<string, string | string[] | undefined>): BookingFilter {
   const one = (k: string) => String(Array.isArray(params[k]) ? params[k]![0] : (params[k] ?? "")).trim();
@@ -12,6 +13,7 @@ export function readFilter(params: Record<string, string | string[] | undefined>
     status: status === "paid" || status === "pay-later" || status === "refunded" ? status : "",
     chapter: chapter === "virtual" || chapter === "official" ? chapter : "",
     pkg: one("pkg").slice(0, 40),
+    delivery: (["todo", "packed", "shipped", "delivered"] as const).find((d) => d === one("delivery")) ?? "",
   };
 }
 
@@ -22,10 +24,23 @@ export function applyFilter(list: BookingRecord[], f: BookingFilter) {
     if (f.status && b.status !== f.status) return false;
     if (f.chapter && b.chapter !== f.chapter) return false;
     if (f.pkg && b.pkgId !== f.pkg) return false;
+    if (f.delivery) {
+      if (b.status !== "paid" || !priceOf(b.pkgId)?.pkg.address) return false;
+      if (f.delivery === "todo" ? b.delivery && b.delivery.status !== "packed" : b.delivery?.status !== f.delivery) return false;
+    }
     if (!q) return true;
     const hay = [b.runner, b.guardian, b.email, b.ref, b.orderId, b.order, b.group, b.city, b.paymentId, b.coupon, b.bib ? `bib ${b.bib}` : ""].filter(Boolean).join(" ").toLowerCase();
     return hay.includes(q) || (digits.length >= 4 && (b.phone ?? "").replace(/\D/g, "").includes(digits));
   });
+}
+
+/** Kit delivery as the team reads it; empty when the package ships nothing. */
+export function deliveryLabel(b: BookingRecord) {
+  if (b.status !== "paid" || !priceOf(b.pkgId)?.pkg.address) return "";
+  const d = b.delivery;
+  if (!d) return "To send";
+  const when = new Date(d.at).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+  return d.status === "packed" ? `Packed (${when})` : d.status === "shipped" ? `Shipped ${when}` : `Delivered ${when}`;
 }
 
 /** A booking's status as the team reads it. */
@@ -87,6 +102,12 @@ export const istDate = (iso: string) =>
 const COLUMNS: [string, (b: BookingRecord) => string | number | undefined][] = [
   ["Date (IST)", (b) => istDate(b.at)],
   ["Status", (b) => statusLabel(b)],
+  ["Referred by (invite page)", (b) => b.referredBy ?? ""],
+  ["Came from (ad / link)", (b) => (b.utm ? [b.utm.utm_source, b.utm.utm_medium, b.utm.utm_campaign].filter(Boolean).join(" / ") : "")],
+  ["Delivery", (b) => deliveryLabel(b)],
+  ["Courier and tracking", (b) => [b.delivery?.courier, b.delivery?.tracking].filter(Boolean).join(" ")],
+  ["Waiver accepted", (b) => (b.waiverAt ? new Date(b.waiverAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "Yes")],
+  ["Runner details", (b) => (b.detailsDue ? "Pending" : b.detailsAt ? "Filled" : "")],
   ["Refunded (₹)", (b) => b.refunded],
   ["Booking", (b) => b.ref],
   ["Bib no.", (b) => b.bib],

@@ -191,7 +191,7 @@ export function FeaturedCardView({ card }: { card: FeaturedCard }) {
       </div>
       {card.price != null && (
         <span className="cta relative mt-5 flex min-h-12 items-center justify-center bg-[#c6f432] px-5 py-3 text-[1.05rem] text-[#1e1146] transition-colors duration-300 group-hover:bg-[#1e1146] group-hover:text-[#c6f432]">
-          Book now
+          Book Now
         </span>
       )}
     </Link>

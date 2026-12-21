@@ -17,6 +17,13 @@ export default function TermsPage() {
       title="Terms & conditions"
       intro="These terms apply to every booking for Stallion Marathon, Chapter I: the Virtual Run and Race Day."
       updated="November 2026"
+      summary={[
+        "Book on this website with correct details; booking means you accept the participant waiver.",
+        "Tickets are non-refundable.",
+        "Virtual Run: 1 to 7 February 2027, anywhere. Medals and goodie bags are shipped to you.",
+        "Race Day: Sunday 14 March 2027. Follow marshals and medical staff.",
+        "Virtual Run winners get a prize, a trophy and a premium Race Day ticket.",
+      ]}
       sections={[
         {
           heading: "Organiser",
@@ -36,7 +43,7 @@ export default function TermsPage() {
         {
           heading: "Virtual Run",
           body: [
-            "The Virtual Run is open from 19 to 26 January 2027, and winners are announced on 26 January 2027. Accepted proof of run and how winners are chosen will be published before the run starts.",
+            "The Virtual Run is open from 1 to 7 February 2027. The date winners are announced will be shared before the run starts. Accepted proof of run and how winners are chosen will be published before the run starts.",
             "Medals and goodie bags are shipped to the delivery address you give when booking.",
           ],
         },

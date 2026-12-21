@@ -71,7 +71,7 @@ const header = (title) => `
         <p class="label" style="color:#f2b705">Stallion for Schools &amp; Colleges</p>
         <h1 style="margin-top:3mm">${title}</h1>
       </div>
-      <img src="${asset("brand/sm-crest-gold.png")}" style="height:26mm" alt="">
+      <img src="${asset("brand/stallion-logo.png")}" style="height:20mm" alt="">
     </div>
   </div>`;
 
@@ -149,7 +149,7 @@ const flyer = `<!doctype html><html><head><meta charset="utf-8"><style>${style}
   <section class="page">
     <div style="display:flex;justify-content:space-between;align-items:flex-start">
       <p class="label" style="color:#f2b705">Stallion for Schools &amp; Colleges</p>
-      <img src="${asset("brand/sm-crest-gold.png")}" style="height:24mm" alt="">
+      <img src="${asset("brand/stallion-logo.png")}" style="height:18mm" alt="">
     </div>
     <h1 style="color:#f8f3fe;font-size:44pt;margin-top:6mm">Want this at your school or college?</h1>
     <p class="serif" style="font-size:24pt;color:#f2b705;margin-top:4mm">Tell your teachers.</p>

@@ -97,7 +97,7 @@ export function EarlyBirdTimer({ ends }: { ends: string }) {
   );
 }
 
-const ORDER: TimerSpec[] = [timers.virtual, timers.winners, timers.race];
+const ORDER: TimerSpec[] = [timers.virtual, timers.race];
 
 /**
  * The hero's big countdown (change brief, 30 November 2026: "noticeably bigger,

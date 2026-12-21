@@ -28,15 +28,16 @@ const browser = BROWSERS.find((b) => existsSync(b));
 if (!browser) throw new Error("Needs Chrome or Edge to draw the share images.");
 
 const PAGES = [
-  { dir: "", kicker: "Hyderabad · Chapter I · 2027", title: "The first marathon led by a stallion.", line: "Virtual Run 19–26 January · Race Day 14 March 2027" },
-  { dir: "runners", kicker: "For runners", title: "Two runs. One season.", line: "Virtual Run 19–26 January · Race Day 14 March 2027" },
-  { dir: "corporate", kicker: "For companies", title: "Give your team a finish line.", line: "Team entries · Sponsorship · CSR · Sector Challenges" },
+  { dir: "", kicker: "Hyderabad · Chapter I · 2027", title: "The first marathon led by a stallion.", line: "Virtual Run 1–7 February · Race Day 14 March 2027" },
   { dir: "schools", kicker: "For schools & colleges", title: "Bring Stallion to your campus.", line: "Animal care and wildlife workshops · Students run too" },
   { dir: "volunteer", kicker: "Volunteers", title: "Volunteer with us.", line: "The crew that keeps the race running" },
-  { dir: "virtual-run", kicker: "Virtual Run · Republic Day Edition", title: "Run from anywhere in India.", line: "19–26 January 2027 · 5 to 50 km · from ₹599" },
+  { dir: "virtual-run", kicker: "Virtual Run", title: "Run from anywhere in India.", line: "1–7 February 2027 · 5 to 50 km · from ₹599" },
   { dir: "official-run", kicker: "Race Day", title: "Run behind a stallion.", line: "Sunday 14 March 2027 · Gachibowli Stadium, Hyderabad" },
   { dir: "workshops", kicker: "Workshops", title: "Learn before you run.", line: "Heal after you finish · in Hyderabad" },
-  { dir: "giving-back", kicker: "Giving back", title: "Your entry carries them.", line: "A portion of our profits goes to animal care and NGO partners" },
+  { dir: "about", kicker: "About us", title: "Every race has a leader. Ours has a mane.", line: "What the Stallion Marathon is, and the causes it supports" },
+  { dir: "categories", kicker: "Categories", title: "Choose your package.", line: "Virtual Run 1–7 February · Race Day 14 March 2027" },
+  { dir: "prizes", kicker: "Prizes", title: "First, second and third in every distance.", line: "Men and women · Standard and Premium" },
+  { dir: "ngos", kicker: "Participating NGOs", title: "Your entry carries them.", line: "A portion of our profits goes to animal care and NGO partners" },
   { dir: "faq", kicker: "Questions", title: "Everything about Stallion.", line: "Bookings, the virtual run, race day and refunds" },
   { dir: "contact", kicker: "Contact", title: "Talk to the team.", line: "+91 98666 31658 · support@stallionmarathon.com" },
 ];
@@ -49,7 +50,7 @@ const html = (p) => `<!doctype html><html><head><meta charset="utf-8"><style>
   body { background: linear-gradient(160deg, #ab71e3 0%, #6439bd 45%, #3b1f8e 100%); color: #f8f3fe; font-family: "Segoe UI", Arial, sans-serif; position: relative; }
   .frame { position: absolute; inset: 22px; border: 2px solid rgba(242,183,5,0.55); }
   .text { position: absolute; left: 70px; top: 70px; width: 640px; display: flex; flex-direction: column; gap: 22px; }
-  .crest { width: 86px; height: auto; }
+  .crest { width: 300px; height: auto; }
   .kicker { font-family: Label, monospace; font-size: 20px; letter-spacing: 6px; text-transform: uppercase; color: #f2b705; }
   h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 70px; line-height: 1.02; letter-spacing: -1px; }
   .line { font-size: 26px; line-height: 1.35; color: rgba(248,243,254,0.92); }
@@ -61,7 +62,7 @@ const html = (p) => `<!doctype html><html><head><meta charset="utf-8"><style>
   <div class="frame"></div>
   <img class="art" src="${asset("public/hero/stallion-chapter-one.webp")}" alt="">
   <div class="text">
-    <img class="crest" src="${asset("public/brand/sm-crest-gold.png")}" alt="">
+    <img class="crest" src="${asset("public/brand/stallion-logo.png")}" alt="">
     <p class="kicker">${esc(p.kicker)}</p>
     <h1>${esc(p.title)}</h1>
     <p class="line">${esc(p.line)}</p>

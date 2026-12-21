@@ -31,7 +31,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
             <button
               type="button"
               onClick={() => retry()}
-              className="label cursor-pointer border-0 bg-[#c6f432] px-6 py-4 text-[0.8rem] font-bold text-[#1e1146] transition-colors hover:bg-[#3b1f8e] hover:text-[#f8f3fe]"
+              className="label cursor-pointer border-0 bg-[#f2b705] px-6 py-4 text-[0.8rem] font-bold text-[#1e1146] transition-colors hover:bg-[#3b1f8e] hover:text-[#f8f3fe]"
             >
               Try again
             </button>

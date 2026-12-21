@@ -16,7 +16,7 @@ import { heroArt, site } from "@/lib/content";
  * this file back here.
  */
 
-export const alt = `${site.fullName}: ${site.tagline} Virtual run from 19 January 2027, race day 14 March 2027 at Gachibowli Stadium, Hyderabad.`;
+export const alt = `${site.fullName}: ${site.tagline} Virtual run from 1 February 2027, race day 14 March 2027 at Gachibowli Stadium, Hyderabad.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

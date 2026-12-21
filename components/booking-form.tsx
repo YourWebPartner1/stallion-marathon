@@ -10,7 +10,8 @@ import {
 } from "react";
 import Link from "next/link";
 import { isMinor, parentConsentNote } from "@/lib/age";
-import { site } from "@/lib/content";
+import { trackerPackage } from "@/lib/bibs";
+import { fromPrice, showPlacesLeftBelow, site } from "@/lib/content";
 import type { CouponRule } from "@/lib/coupons";
 import {
   ADULT_SIZES,
@@ -20,9 +21,10 @@ import {
   MAX_RUNNERS,
   type ExtraRunner,
 } from "@/lib/group";
-import { packages, priceOf, type Pkg } from "@/lib/packages";
+import { packages, pkgFromQuery, priceOf, queryForPkg, runFromQuery, type Pkg } from "@/lib/packages";
 import { ADD_ON_PRICE, needs, type RunnerExtras } from "@/lib/package-logic";
 import { TrackerFields } from "@/components/tracker-fields";
+import { track } from "@/lib/analytics";
 
 /** A short booking reference, such as SM-4F7K2Q, for the team and the runner to quote. */
 function makeRef() {
@@ -36,6 +38,95 @@ function makeRef() {
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
+/** Race Day categories shown as one box with a distance dropdown (Maya, 7 December 2026). */
+const DROPDOWN_GROUPS: Record<string, { title: string; detail: string }> = {
+  "Stud, kids under 12": { title: "Kids run (Stud)", detail: "Fun run for children under 12 · 1, 2 or 3 km" },
+  Basic: { title: "Basic", detail: "Fun run, untimed · T-shirt, BIB, breakfast" },
+  Standard: { title: "Standard", detail: "Timed run · finisher medal, goodie bag, a workshop" },
+  Premium: { title: "Premium", detail: "Timed run · BIB delivered home, health check-up, more" },
+};
+
+/** A distance as the dropdown shows it: "5 km", "1 km". */
+const distanceOf = (p: Pkg) => p.name.replace(/^Stud /, "").replace(/ (Basic|Standard|Premium)$/, "");
+
+function CategoryPicker({
+  title,
+  detail,
+  items,
+  chosenId,
+  onChoose,
+  left,
+  badge,
+}: {
+  badge?: string;
+  title: string;
+  detail: string;
+  items: Pkg[];
+  chosenId: string;
+  onChoose: (id: string) => void;
+  /** Places left in this category (one count for all its distances), or null when there is no limit. */
+  left: number | null;
+}) {
+  const chosen = items.find((p) => p.id === chosenId);
+  const soldOut = left === 0;
+  const from = Math.min(...items.map((p) => p.price));
+  const id = `cat-${title.replace(/\W+/g, "-").toLowerCase()}`;
+  return (
+    <div
+      className={`grid gap-4 border-2 p-4 transition-colors sm:grid-cols-[minmax(0,1fr)_minmax(240px,42%)] sm:items-center sm:p-5 ${chosen ? "border-[#3b1f8e] bg-[#f2b705]/25" : "border-ink/20 bg-navy"}`}
+    >
+      <div className="flex flex-col gap-1">
+        <p className="m-0 flex flex-wrap items-center gap-2 text-[clamp(22px,1.7vw,28px)] font-bold leading-tight">
+          {title}
+          {badge && <span className="bg-[#3b1f8e] px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-[#f8f3fe]">{badge}</span>}
+          {chosen && (
+            <span className="text-base font-bold text-[#3b1f8e]" aria-hidden>
+              ✓
+            </span>
+          )}
+        </p>
+        <p className="m-0 text-sm leading-snug text-ink/70">{detail}</p>
+        {soldOut ? (
+          <p className="m-0 mt-1 w-fit bg-[#b42318] px-2 py-0.5 text-sm font-bold uppercase tracking-wide text-white">Sold out</p>
+        ) : left != null && left <= showPlacesLeftBelow ? (
+          <p className="m-0 mt-1 text-sm font-bold text-[#b42318]">Only {left} {left === 1 ? "place" : "places"} left</p>
+        ) : null}
+        <p className="m-0 mt-1 text-base">
+          {chosen ? (
+            <>
+              <strong className="text-[1.4rem] font-extrabold tabular-nums">{rupees(chosen.price)}</strong>{" "}
+              <span className="text-sm text-ink/70">+ GST · {distanceOf(chosen)} selected</span>
+            </>
+          ) : (
+            <span className="text-ink/80">
+              From <strong className="font-extrabold tabular-nums">{rupees(from)}</strong> + GST
+            </span>
+          )}
+        </p>
+      </div>
+      <div>
+        <label htmlFor={id} className="text-sm font-semibold text-ink/80">
+          Choose your distance
+        </label>
+        <select
+          id={id}
+          disabled={soldOut}
+          value={chosen ? chosen.id : ""}
+          onChange={(e) => e.target.value && onChoose(e.target.value)}
+          className={`mt-2 block w-full cursor-pointer rounded-none border-2 px-4 py-3 text-lg font-semibold leading-tight disabled:cursor-not-allowed disabled:opacity-50 ${chosen ? "border-[#3b1f8e] bg-[#f2b705] text-[#1e1146]" : "border-[#3b1f8e]/50 bg-transparent text-ink"}`}
+        >
+          <option value="">{soldOut ? "Sold out" : "Select a distance"}</option>
+          {items.map((p) => (
+            <option key={p.id} value={p.id}>
+              {distanceOf(p)} · {rupees(p.price)}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}
+
 /** What a package is, in plain words, for the package picker. */
 const plainName = (p: Pkg) =>
   p.chapter === "virtual"
@@ -45,6 +136,8 @@ const plainName = (p: Pkg) =>
     : p.kid
       ? `Kids run ${p.name.replace("Stud ", "")}`
       : p.name;
+/** Says which run it is: "Virtual Run, 5 km". */
+const fullName = (p: Pkg) => (p.chapter === "virtual" ? `Virtual Run, ${plainName(p)}` : plainName(p));
 const plainDetail = (p: Pkg) =>
   p.chapter === "virtual" ? `${p.name} · virtual run` : p.kid ? "Stud · for children under 12" : p.detail;
 const input =
@@ -52,13 +145,13 @@ const input =
 const tick =
   "mt-1 size-5 shrink-0 accent-[#3b1f8e] user-invalid:outline-2 user-invalid:outline-[#b42318]";
 
-// The package named in the address (?pkg=), read without blocking the page from being pre-rendered.
+// The package named in the address (?pkg= or ?run=&distance=), read without blocking the page from being pre-rendered.
 const subscribe = (cb: () => void) => {
   window.addEventListener("popstate", cb);
   return () => window.removeEventListener("popstate", cb);
 };
-const readPkg = () =>
-  new URLSearchParams(window.location.search).get("pkg") ?? "";
+const readPkg = () => pkgFromQuery(new URLSearchParams(window.location.search));
+const readRun = () => runFromQuery(new URLSearchParams(window.location.search));
 
 function Field({
   id,
@@ -94,11 +187,11 @@ function Step({
   children: ReactNode;
 }) {
   return (
-    <fieldset className="m-0 border-0 border-t border-ink/25 p-0 pt-8">
-      <legend className="float-left mb-6 flex w-full items-center gap-3 p-0">
-        <span className="grid size-9 place-items-center rounded-full bg-[#3b1f8e] text-sm text-[#f8f3fe]">
-          {n}
-        </span>
+    <fieldset className="m-0 border-0 p-0">
+      <legend className="float-left mb-4 flex w-full items-center gap-3 p-0">
+        {n > 0 && (
+          <span className="grid size-9 place-items-center rounded-full bg-[#3b1f8e] text-sm text-[#f8f3fe]">{n}</span>
+        )}
         <span className="display text-[clamp(24px,1.89vw,36px)] leading-none">
           {title}
         </span>
@@ -112,6 +205,11 @@ function Step({
 const ONLINE = Boolean(process.env.NEXT_PUBLIC_CASHFREE_MODE);
 // Built but not yet approved by Maya (29 November 2026): set to true once she agrees.
 const GROUP_BOOKING = false;
+// Maya (6 December 2026): no long forms before paying. The booking asks only for the
+// name, phone and email (and the workshop add-on for Basic); everything else is filled
+// after payment on the "complete your details" page (/check-in), linked on the
+// confirmation page and in the email. Set to false to bring back the full form.
+const QUICK_BOOKING = true;
 const COUPONS = false;
 const MODE =
   process.env.NEXT_PUBLIC_CASHFREE_MODE === "production"
@@ -284,7 +382,39 @@ export function BookingForm() {
     chosen || (packages.some((p) => p.id === fromUrl) ? fromUrl : "");
   const pkg = packages.find((p) => p.id === pkgId);
   const [chapter, setChapter] = useState<"" | "virtual" | "official">("");
-  const activeChapter = chapter || pkg?.chapter || "";
+  // The phone pay bar hides while the summary (with its own Pay button) is on screen.
+  const summaryRef = useRef<HTMLElement>(null);
+  const [summaryInView, setSummaryInView] = useState(false);
+  useEffect(() => {
+    const el = summaryRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setSummaryInView(e.isIntersecting), { rootMargin: "0px 0px -30% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const runFromUrl = useSyncExternalStore(subscribe, readRun, () => "" as const);
+  const activeChapter = chapter || pkg?.chapter || runFromUrl || "";
+  // Analytics (developer guide 3.6): what the visitor picks.
+  useEffect(() => {
+    track("view_pricing", { page: "/book" });
+  }, []);
+  useEffect(() => {
+    if (activeChapter) track("select_run_type", { run_type: activeChapter === "virtual" ? "virtual" : "race_day" });
+  }, [activeChapter]);
+  useEffect(() => {
+    if (!pkg || pkg.hidden) return;
+    const km = pkg.detail.match(/(\d+) km/)?.[1] ?? pkg.name.match(/(\d+) km/)?.[1];
+    if (km) track("select_distance", { distance_km: Number(km), run_type: pkg.chapter === "virtual" ? "virtual" : "race_day" });
+    track("select_package", { package_id: pkg.id, package_group: pkg.group, value: pkg.price });
+  }, [pkg]);
+  // Keep the choice in the address, so a refresh or a shared link opens the same package (developer guide 4.2).
+  useEffect(() => {
+    if (!pkg || pkg.hidden || window.location.pathname !== "/book") return;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("order")) return;
+    const next = `/book?${queryForPkg(pkg)}${window.location.hash}`;
+    if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) window.history.replaceState(window.history.state, "", next);
+  }, [pkg]);
   const [done, setDone] = useState<{
     ref: string;
     link: string;
@@ -299,6 +429,21 @@ export function BookingForm() {
   const [mainX, setMainX] = useState<RunnerExtras>({});
   // Seats left per workshop, for the picker (null until loaded, or when the site cannot count them).
   const [seats, setSeats] = useState<Record<string, number> | null>(null);
+  // Places left per package group (null until loaded, or when there are no limits to show).
+  const [places, setPlaces] = useState<Record<string, number> | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/places")
+      .then((r) => r.json())
+      .then((d) => {
+        if (live && d?.left) setPlaces(d.left);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  const leftOf = (p: Pkg): number | null => places?.[trackerPackage(p)] ?? null;
   useEffect(() => {
     let live = true;
     fetch("/api/workshops/seats")
@@ -383,7 +528,8 @@ export function BookingForm() {
     if (!pkgId) return;
     try {
       const draft = JSON.parse(sessionStorage.getItem(DRAFT) ?? "null");
-      if (!draft || draft.pkg !== pkgId) return;
+      if (!draft) return;
+      const same = draft.pkg === pkgId;
       for (const k of DRAFT_FIELDS) {
         const el = document.querySelector<
           HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
@@ -391,13 +537,13 @@ export function BookingForm() {
         if (el && !el.value && draft.fields?.[k]) el.value = draft.fields[k];
       }
       if (typeof draft.fields?.dob === "string") queueMicrotask(() => setDob(draft.fields.dob));
-      if (draft.mainX && typeof draft.mainX === "object")
+      if (same && draft.mainX && typeof draft.mainX === "object")
         queueMicrotask(() =>
           setMainX((m) => (Object.keys(m).length ? m : draft.mainX)),
         );
       if (typeof draft.coupon === "string" && draft.coupon)
         queueMicrotask(() => setCouponCode((c) => c || draft.coupon));
-      if (Array.isArray(draft.extras) && draft.extras.length)
+      if (same && Array.isArray(draft.extras) && draft.extras.length)
         queueMicrotask(() =>
           setExtras((xs) =>
             xs.length ? xs : draft.extras.slice(0, MAX_RUNNERS - 1),
@@ -451,20 +597,21 @@ export function BookingForm() {
         ? `Stallion Marathon: PAID booking ${ref} (Cashfree order ${paymentId})`
         : `Stallion Marathon: booking request ${ref}`,
       "",
-      `Chapter: ${pkg.chapter === "virtual" ? "Virtual Run (19 to 26 January 2027)" : "Race Day (14 March 2027)"}`,
+      `Chapter: ${pkg.chapter === "virtual" ? "Virtual Run (1 to 7 February 2027)" : "Race Day (14 March 2027)"}`,
       `${extras.length ? "Package (runner 1)" : "Package"}: ${pkg.name} (${pkg.detail})`,
       `Price${extras.length ? ` for ${runnerCount} runners` : ""}: ${rupees(subtotal)}${discount ? ` - ${rupees(discount)} coupon ${coupon?.rule.code}` : ""} + GST ${rupees(gst)} = ${rupees(total)}`,
       "",
       `Name: ${get("name")}`,
-      ...(pkg.kid ? [`Parent or guardian: ${get("guardian")}`] : []),
-      `Date of birth: ${get("dob")}`,
-      `Gender: ${get("gender")}`,
+      ...(pkg.kid && get("guardian") ? [`Parent or guardian: ${get("guardian")}`] : []),
+      ...(get("dob") ? [`Date of birth: ${get("dob")}`] : []),
+      ...(get("gender") ? [`Gender: ${get("gender")}`] : []),
       `Phone: ${get("phone")}`,
       `Email: ${get("email")}`,
-      `City: ${get("city")}`,
-      ...(pkg.tshirt ? [`T-shirt: ${get("tshirt")}`] : []),
-      ...(pkg.address ? [`Delivery address: ${withPin(get)}`] : []),
-      `Emergency contact: ${get("emergency")} (${get("emergencyPhone")})`,
+      ...(get("city") ? [`City: ${get("city")}`] : []),
+      ...(pkg.tshirt && get("tshirt") ? [`T-shirt: ${get("tshirt")}`] : []),
+      ...(pkg.address && withPin(get) ? [`Delivery address: ${withPin(get)}`] : []),
+      ...(get("emergency") ? [`Emergency contact: ${get("emergency")} (${get("emergencyPhone")})`] : []),
+      ...(QUICK_BOOKING ? ["Other details: to be sent after booking"] : []),
       ...(get("organisation")
         ? [`Organisation or team: ${get("organisation")}`]
         : []),
@@ -551,6 +698,8 @@ export function BookingForm() {
           extras,
           coupon: discount ? coupon?.rule.code : "",
           parentConsent: get("parentConsent"),
+          consent: get("consent"),
+          quick: QUICK_BOOKING,
           website: get("website"),
         }),
       });
@@ -701,6 +850,7 @@ export function BookingForm() {
     const ref = makeRef();
     const submitter = (e.nativeEvent as SubmitEvent)
       .submitter as HTMLButtonElement | null;
+    track("begin_checkout", { value: priced?.total, currency: "INR", run_type: pkg.chapter === "virtual" ? "virtual" : "race_day", runners: pkgIds.length, coupon: coupon?.rule.code });
     if (ONLINE && submitter?.value === "pay") {
       payOnline(get, ref);
       return;
@@ -719,6 +869,8 @@ export function BookingForm() {
         extras,
         coupon: discount ? coupon?.rule.code : "",
         parentConsent: get("parentConsent"),
+        consent: get("consent"),
+        quick: QUICK_BOOKING,
         website: get("website"),
       }),
       keepalive: true,
@@ -824,6 +976,24 @@ export function BookingForm() {
           />
         </div>
         <div className="flex min-w-0 flex-col gap-12 lg:col-span-8">
+          {pkg && (
+            <div className="flex items-start justify-between gap-x-6 border-2 border-[#3b1f8e] bg-white p-4 text-[#1e1146] sm:p-5">
+              <div className="min-w-0">
+                <h2 className="m-0 text-[clamp(22px,1.7vw,30px)] font-bold leading-tight">{fullName(pkg)}</h2>
+                <p className="m-0 mt-1 text-base leading-snug">
+                  {pkg.chapter === "virtual" ? "1 to 7 February 2027 · anywhere in India" : "Race Day, 14 March 2027 · Gachibowli Stadium"}
+                </p>
+                <Link href="/categories#packages" className="mt-1 inline-flex min-h-11 items-center text-base font-semibold underline underline-offset-4">
+                  Change package
+                </Link>
+              </div>
+              <p className="m-0 shrink-0 text-right">
+                <span className="block text-[clamp(26px,2vw,36px)] font-extrabold leading-none tabular-nums">{rupees(pkg.price)}</span>
+                <span className="text-sm">+ GST</span>
+              </p>
+            </div>
+          )}
+          {!pkg && (
           <Step n={1} title="Which run do you want to book?">
             <div
               role="radiogroup"
@@ -835,12 +1005,12 @@ export function BookingForm() {
                   [
                     "virtual",
                     "Virtual Run",
-                    "19 to 26 January 2027 · anywhere in India · from ₹599",
+                    `1 to 7 February 2027 · anywhere in India · from ${fromPrice.virtual}`,
                   ],
                   [
                     "official",
                     "Race Day",
-                    "14 March 2027 · Gachibowli Stadium · from ₹455",
+                    `14 March 2027 · Gachibowli Stadium · from ${fromPrice.kids}`,
                   ],
                 ] as const
               ).map(([id, title, line]) => {
@@ -859,7 +1029,6 @@ export function BookingForm() {
                       required
                       onChange={() => {
                         setChapter(id);
-                        if (pkg && pkg.chapter !== id) setChosen("");
                         if (activeChapter !== id) setExtras([]);
                         if (activeChapter !== id) setMainX({});
                       }}
@@ -890,8 +1059,9 @@ export function BookingForm() {
               })}
             </div>
           </Step>
+          )}
 
-          {activeChapter && (
+          {!pkg && activeChapter && (
             <Step
               n={2}
               title={
@@ -901,13 +1071,37 @@ export function BookingForm() {
               }
             >
               <p className="m-0 mb-6 text-lg text-ink/80">
-                <span className="sm:hidden">Tap</span>
-                <span className="hidden sm:inline">Click</span> the{" "}
-                {activeChapter === "virtual" ? "distance" : "package"} you want. The price is shown on each one (GST is
-                added at checkout).
+                {activeChapter === "virtual" ? (
+                  <>
+                    <span className="sm:hidden">Tap</span>
+                    <span className="hidden sm:inline">Click</span> the distance you want. The price is shown on each one
+                    (GST is added at checkout).
+                  </>
+                ) : (
+                  "Pick a category, then choose your distance from its list. Or choose a Signature package below. GST is added at checkout."
+                )}
               </p>
               <div className="flex flex-col gap-8">
-                {groups.map((g) => (
+                {groups.map((g) =>
+                  // Maya (7 December 2026): Kids, Basic, Standard and Premium as one box each,
+                  // the category on the left and a dropdown of distances on the right.
+                  // Signature stays as three cards.
+                  activeChapter === "official" && DROPDOWN_GROUPS[g.group] ? (
+                    <CategoryPicker
+                      key={g.group}
+                      title={DROPDOWN_GROUPS[g.group].title}
+                      detail={DROPDOWN_GROUPS[g.group].detail}
+                      items={g.items}
+                      chosenId={pkgId}
+                      left={g.items[0] ? leftOf(g.items[0]) : null}
+                      // Developer guide 4.4: Premium is badged "Best value".
+                      badge={g.group === "Premium" ? "Best value" : undefined}
+                      onChoose={(id) => {
+                        setChosen(id);
+                        setMainX({});
+                      }}
+                    />
+                  ) : (
                   <div key={g.group}>
                     {activeChapter === "official" && (
                       <p className="label m-0 mb-3 text-gold">{g.group}</p>
@@ -919,17 +1113,22 @@ export function BookingForm() {
                     >
                       {g.items.map((p) => {
                         const on = pkgId === p.id;
+                        const left = leftOf(p);
+                        const soldOut = left === 0;
+                        // Signature packages always show their places left; others once they run low.
+                        const showLeft = left != null && !soldOut && (p.group === "Signature" || left <= showPlacesLeftBelow);
                         return (
                           <label
                             key={p.id}
-                            className={`flex cursor-pointer items-start justify-between gap-4 p-4 transition-colors ${on ? "bg-[#c6f432] text-[#1e1146]" : "bg-navy hover:bg-navy-800"}`}
+                            className={`flex items-start justify-between gap-4 p-4 transition-colors ${soldOut ? "cursor-not-allowed bg-navy opacity-55" : on ? "cursor-pointer bg-[#f2b705] text-[#1e1146]" : "cursor-pointer bg-navy hover:bg-navy-800"}`}
                           >
                             <input
                               type="radio"
                               name="package"
                               value={p.id}
                               checked={on}
-                              required
+                              disabled={soldOut}
+                              required={!pkgId}
                               onChange={() => {
                                 setChosen(p.id);
                                 setMainX({});
@@ -940,6 +1139,7 @@ export function BookingForm() {
                                 then the package's own name, so a new runner knows what they're choosing. */}
                             <span className="flex flex-col gap-1">
                               <span className="text-lg font-bold leading-tight">
+                                {on && <span aria-hidden>✓ </span>}
                                 {plainName(p)}
                               </span>
                               <span
@@ -947,6 +1147,13 @@ export function BookingForm() {
                               >
                                 {plainDetail(p)}
                               </span>
+                              {soldOut ? (
+                                <span className="mt-1 w-fit bg-[#b42318] px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Sold out</span>
+                              ) : showLeft ? (
+                                <span className={`text-sm font-bold ${on ? "text-[#1e1146]" : "text-[#b42318]"}`}>
+                                  {left} {left === 1 ? "place" : "places"} left
+                                </span>
+                              ) : null}
                             </span>
                             <span className="flex shrink-0 flex-col items-end">
                               <span className="text-[1.6rem] font-extrabold leading-none tabular-nums">
@@ -957,24 +1164,37 @@ export function BookingForm() {
                           </label>
                         );
                       })}
+                      {g.group === "Virtual Run" && (
+                        // Developer guide 4.2: the empty cell becomes a way into the quiz.
+                        <a
+                          href="/categories#pick-my-run"
+                          className="flex flex-col justify-center gap-1 bg-navy p-4 text-ink no-underline transition-colors hover:bg-navy-800"
+                        >
+                          <span className="text-lg font-bold leading-tight">Not sure?</span>
+                          <span className="text-sm text-ink/70 underline underline-offset-4">Help me pick, in 30 seconds</span>
+                        </a>
+                      )}
                     </div>
                   </div>
-                ))}
+                  ),
+                )}
               </div>
             </Step>
           )}
 
           {pkg && (
-            <Step n={3} title="Runner details">
+            <Step n={pkg ? 0 : 2} title={QUICK_BOOKING ? "Your details" : "Runner details"}>
               <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
                 <Field
                   id="name"
                   label={
                     pkg.kid
-                      ? "Child's full name (as it should print on the bib)"
-                      : pkg.chapter === "virtual"
-                        ? "Full name (as it should print on the certificate)"
-                        : "Full name (as it should print on the bib)"
+                      ? "Child's full name"
+                      : QUICK_BOOKING
+                        ? "Full name"
+                        : pkg.chapter === "virtual"
+                          ? "Full name (as it should print on the certificate)"
+                          : "Full name (as it should print on the bib)"
                   }
                   wide
                 >
@@ -987,6 +1207,8 @@ export function BookingForm() {
                     className={input}
                   />
                 </Field>
+                {!QUICK_BOOKING && (
+                  <>
                 {pkg.kid && (
                   <Field
                     id="guardian"
@@ -1031,6 +1253,8 @@ export function BookingForm() {
                     ))}
                   </select>
                 </Field>
+                  </>
+                )}
                 <Field
                   id="phone"
                   label={
@@ -1060,6 +1284,35 @@ export function BookingForm() {
                     className={input}
                   />
                 </Field>
+                {QUICK_BOOKING && (
+                  <>
+                    {needs(pkg).addOn && (
+                      <label className="flex items-start gap-3 text-base leading-[1.4] sm:col-span-2">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(mainX.addOn)}
+                          onChange={(e) => setMainX((m) => ({ ...m, addOn: e.target.checked }))}
+                          className="mt-1 size-5 shrink-0 accent-[#3b1f8e]"
+                        />
+                        <span>
+                          Add a workshop for ₹{ADD_ON_PRICE} + GST
+                          <span className="block text-sm text-ink/60">
+                            Basic does not include a workshop. You choose which one after booking.
+                          </span>
+                        </span>
+                      </label>
+                    )}
+                    <p className="m-0 border-l-4 border-[#f2b705] bg-[#3b1f8e]/[0.06] px-4 py-3 text-base leading-[1.45] sm:col-span-2">
+                      That&rsquo;s all for now. After you book, we&rsquo;ll send you a link to add the rest
+                      {pkg.kid ? " (your child's date of birth, T-shirt size and an emergency contact)" : " (date of birth, T-shirt size, emergency contact"}
+                      {pkg.kid ? "" : pkg.address ? ", delivery address" : ""}
+                      {pkg.kid ? "" : needs(pkg).picks ? " and your workshop" : ""}
+                      {pkg.kid ? "" : ")"}. It takes about 2 minutes.
+                    </p>
+                  </>
+                )}
+                {!QUICK_BOOKING && (
+                  <>
                 <Field id="city" label="City">
                   <input
                     id="city"
@@ -1154,7 +1407,7 @@ export function BookingForm() {
                 </Field>
                 <Field
                   id="organisation"
-                  label="Organisation or team, for the Sector Challenges"
+                  label="School, college or running group"
                   optional
                   wide
                 >
@@ -1188,12 +1441,14 @@ export function BookingForm() {
                     className={input}
                   />
                 </Field>
+                  </>
+                )}
               </div>
             </Step>
           )}
 
           {pkg && GROUP_BOOKING && (
-            <Step n={4} title="More runners">
+            <Step n={pkg ? 0 : 3} title="More runners">
               <div className="flex flex-col gap-6">
                 <p className="m-0 text-base leading-[1.45] text-ink/70">
                   Booking for family, friends or your team? Add each runner here
@@ -1248,8 +1503,9 @@ export function BookingForm() {
                               Choose a package
                             </option>
                             {list.map((p) => (
-                              <option key={p.id} value={p.id}>
+                              <option key={p.id} value={p.id} disabled={leftOf(p) === 0}>
                                 {p.name} · {p.detail} · {rupees(p.price)}
+                                {leftOf(p) === 0 ? " · Sold out" : ""}
                               </option>
                             ))}
                           </select>
@@ -1398,24 +1654,39 @@ export function BookingForm() {
                     + Add another runner
                   </button>
                 )}
+                {runnerCount < MAX_RUNNERS && activeChapter === "official" && leftOf(packages.find((p) => p.id === "stud-1")!) !== 0 && (
+                  // Developer guide 4.2: a quick way to add a child (Stud kids run) to the same booking.
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExtras((xs) => [
+                        ...xs,
+                        { pkg: "stud-1", name: "", dob: "", gender: "", tshirt: "", address: "" },
+                      ])
+                    }
+                    className="label w-fit cursor-pointer border border-ink/40 bg-transparent px-6 py-4 text-[0.8rem] text-ink transition-colors hover:bg-ink hover:text-navy"
+                  >
+                    + Add a little one (kids run, under 12)
+                  </button>
+                )}
               </div>
             </Step>
           )}
         </div>
 
         {/* Summary, beside the form on wide screens */}
-        <aside className="min-w-0 lg:col-span-4">
+        <aside ref={summaryRef} id="booking-summary" className="min-w-0 lg:col-span-4">
           <div className="flex flex-col gap-5 bg-[#3b1f8e] p-6 text-[#f8f3fe] lg:sticky lg:top-28">
             <p className="label m-0 text-[#f2b705]">Your booking</p>
             {pkg ? (
               <>
                 <div>
                   <p className="display m-0 text-[clamp(26px,2.1vw,40px)] leading-[1.05]">
-                    {extras.length ? `${runnerCount} runners` : plainName(pkg)}
+                    {extras.length ? `${runnerCount} runners` : fullName(pkg)}
                   </p>
                   <p className="m-0 mt-1 text-sm text-[#f8f3fe]/75">
                     {pkg.chapter === "virtual"
-                      ? "Virtual Run · 19 to 26 January 2027"
+                      ? "Virtual Run · 1 to 7 February 2027"
                       : "Race Day · 14 March 2027"}
                     {extras.length ? "" : ` · ${pkg.chapter === "virtual" ? pkg.name : plainDetail(pkg)}`}
                   </p>
@@ -1457,7 +1728,7 @@ export function BookingForm() {
                     </div>
                   )}
                   {discount > 0 && (
-                    <div className="flex justify-between gap-4 text-[#c6f432]">
+                    <div className="flex justify-between gap-4 text-[#f2b705]">
                       <dt>Discount ({coupon?.rule.code})</dt>
                       <dd className="m-0 tabular-nums">- {rupees(discount)}</dd>
                     </div>
@@ -1658,6 +1929,36 @@ export function BookingForm() {
             )}
           </div>
         </aside>
+
+        {/* Phones (developer guide 4.2): the total and Pay stay at the bottom of the screen until the summary itself is in view. */}
+        {pkg && !summaryInView && (
+          <>
+            <div aria-hidden className="h-[76px] lg:hidden" />
+            <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-[#f2b705]/40 bg-[#1e1146]/95 px-4 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 text-[#f8f3fe] backdrop-blur lg:hidden">
+              <div className="min-w-0 flex-1 leading-tight">
+                <p className="m-0 truncate text-sm text-[#f8f3fe]/85">{fullName(pkg)} · with GST</p>
+                <p className="m-0 text-xl font-bold tabular-nums">{rupees(total)}</p>
+              </div>
+              {ONLINE && !application ? (
+                <button
+                  type="submit"
+                  value="pay"
+                  disabled={busy}
+                  className="cta min-h-12 cursor-pointer border-0 bg-[#c6f432] px-6 text-[1.05rem] text-[#1e1146] active:bg-[#f8f3fe] disabled:cursor-wait disabled:opacity-70"
+                >
+                  {busy ? "Opening…" : "Pay"}
+                </button>
+              ) : (
+                <a
+                  href="#booking-summary"
+                  className="cta flex min-h-12 items-center bg-[#c6f432] px-6 text-[1.05rem] text-[#1e1146] no-underline active:bg-[#f8f3fe]"
+                >
+                  Review
+                </a>
+              )}
+            </div>
+          </>
+        )}
       </form>
     </>
   );

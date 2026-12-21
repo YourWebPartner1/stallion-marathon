@@ -53,7 +53,8 @@ function columns(b: BookingRecord): Record<string, string | number | null> {
     L: b.shorts ?? "",
     M: em ? em[1].trim() : (b.emergency ?? ""),
     N: em ? em[2].trim() : "",
-    O: "Yes", // every booking accepts the waiver before it can be sent
+    // Every booking accepts the waiver before it can be sent; newer ones also keep when (developer guide 4.12).
+    O: b.waiverAt ? `Yes, ${new Date(b.waiverAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}` : "Yes",
     P: b.guardian ? `${b.guardian} (consent given)` : "",
     Q: [org, b.gstin].filter(Boolean).join(" · "),
     R: pkg?.address ? "Delivery" : "Collect",

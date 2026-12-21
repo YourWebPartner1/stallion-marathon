@@ -1,4 +1,4 @@
-import { site, venue, virtualSubmitHow } from "@/lib/content";
+import { site, venue, virtualSubmitHow, virtualWinnersLine } from "@/lib/content";
 import type { Pkg } from "@/lib/packages";
 import type { GroupRunner } from "@/lib/group";
 
@@ -32,20 +32,28 @@ export type PaidBooking = {
   paidIso: string;
   /** The same details as separate fields, for the admin list. */
   raw: { born?: string; city?: string; tshirt?: string; address?: string; emergency?: string; extra?: string };
+  /** Quick booking: the runner still has to fill the "complete your details" page; its link. */
+  detailsDue?: boolean;
+  detailsAt?: string;
+  waiverAt?: string;
+  referredBy?: string;
+  utm?: Record<string, string>;
+  school?: string;
+  checkinUrl?: string;
 };
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 /** The runner's booking page, with the status and the PDF receipt. */
 export const bookingUrl = (b: { orderId: string }) => `${site.url}/booking?order=${encodeURIComponent(b.orderId)}`;
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const chapterLine = (p: Pkg) => (p.chapter === "virtual" ? "Virtual Run · 19 to 26 January 2027 · anywhere in India" : `Race Day · ${venue.date} · ${venue.name}, Hyderabad`);
+export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const chapterLine = (p: Pkg) => (p.chapter === "virtual" ? "Virtual Run · 1 to 7 February 2027 · anywhere in India" : `Race Day · ${venue.date} · ${venue.name}, Hyderabad`);
 
 function nextSteps(p: Pkg) {
   if (p.chapter === "virtual")
     return [
-      "Run your distance any day between 19 and 26 January 2027, anywhere you like.",
+      "Run your distance any day between 1 and 7 February 2027, anywhere you like.",
       virtualSubmitHow,
-      "Results are announced on Republic Day, 26 January 2027.",
+      virtualWinnersLine,
       "Your medal and goodie bag are shipped to the address you gave us.",
     ];
   return [
@@ -64,7 +72,7 @@ function rows(list: [string, string][]) {
     .join("");
 }
 
-function shell(preheader: string, body: string) {
+export function shell(preheader: string, body: string) {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Stallion Marathon</title></head>
 <body style="margin:0;background:#f8f3fe;font-family:Arial,Helvetica,sans-serif">
 <span style="display:none;max-height:0;overflow:hidden">${esc(preheader)}</span>
@@ -109,6 +117,7 @@ export function runnerEmail(b: PaidBooking) {
   const first = (b.runner.split(" ")[0] || "runner").trim();
   const receipt: [string, string][] = [
     ["Booking number", b.ref],
+    ...(b.detailsDue ? ([["Runner details", `Not filled yet. Their link (to forward on WhatsApp if needed): ${b.checkinUrl}`]] as [string, string][]) : []),
     ...(b.bib ? ([["BIB number", String(b.bib)]] as [string, string][]) : []),
     ...(b.runners?.length
       ? ([
@@ -142,8 +151,12 @@ export function runnerEmail(b: PaidBooking) {
     `Booking ${b.ref} confirmed: ${what}, ${rupees(b.total)} paid.`,
     `<h1 style="margin:0 0 12px;font-size:28px;line-height:1.15;color:#1e1146">You're in, ${esc(first)}. The stallion is waiting.</h1>
 <p style="margin:0 0 20px;font-size:16px;line-height:1.5;color:#3d3366">Your booking for <strong>${esc(what)}</strong> is confirmed and your payment of <strong>${rupees(b.total)}</strong> is received. Keep this email: it is your receipt.</p>
-<div style="background:#c6f432;color:#1e1146;padding:14px 16px;font-size:15px;margin:0 0 12px"><strong>Booking number: ${esc(b.ref)}</strong></div>
-<p style="margin:0 0 24px;font-size:14px;line-height:1.5;color:#3d3366"><a href="${bookingUrl(b)}" style="display:inline-block;background:#3b1f8e;color:#f8f3fe;padding:12px 18px;text-decoration:none;font-weight:bold">View your booking</a>&nbsp; Your PDF receipt is attached to this email and can be downloaded again from your booking page.</p>
+<div style="background:#c6f432;color:#1e1146;padding:14px 16px;font-size:15px;margin:0 0 12px"><strong>Booking number: ${esc(b.ref)}</strong></div>${
+      b.detailsDue && b.checkinUrl
+        ? `<div style="border:2px solid #3b1f8e;padding:16px;margin:0 0 20px"><p style="margin:0 0 10px;font-size:16px;line-height:1.5;color:#1e1146"><strong>One more step: complete your details.</strong> We need your date of birth, T-shirt size and an emergency contact${b.pkg.address ? ", plus your delivery address" : ""}. It takes about 2 minutes.</p><a href="${b.checkinUrl}" style="display:inline-block;background:#c6f432;color:#1e1146;padding:12px 18px;text-decoration:none;font-weight:bold">Complete your details</a></div>`
+        : ""
+    }
+<p style="margin:0 0 24px;font-size:14px;line-height:1.5;color:#3d3366"><a href="${bookingUrl(b)}" style="display:inline-block;background:#3b1f8e;color:#f8f3fe;padding:12px 18px;text-decoration:none;font-weight:bold">View your booking</a>&nbsp; Your PDF receipt is attached to this email and can be downloaded again from your booking page. All your bookings, your Virtual Run result and your certificate live on <a href="${site.url}/my-run" style="color:#3b1f8e">My Run</a>.</p>
 <h2 style="margin:0 0 8px;font-size:16px;color:#3b1f8e">Payment receipt</h2>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e4dcf5;margin-bottom:24px">${rows(receipt)}</table>
 <h2 style="margin:0 0 8px;font-size:16px;color:#3b1f8e">What happens next</h2>
@@ -155,6 +168,7 @@ export function runnerEmail(b: PaidBooking) {
     "",
     `Your booking for ${what} is confirmed and your payment of ${rupees(b.total)} is received.`,
     "",
+    ...(b.detailsDue && b.checkinUrl ? [`One more step: complete your details (about 2 minutes): ${b.checkinUrl}`, ""] : []),
     ...receipt.map(([k, v]) => `${k}: ${v}`),
     "",
     `View your booking and download your receipt: ${bookingUrl(b)}`,

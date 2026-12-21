@@ -1,12 +1,15 @@
+import { TrackPurchase } from "@/components/analytics";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
+import { checkinToken } from "@/lib/checkin";
 import { AutoRefresh, ClearBookingDraft, ForgetPayment, PayAgain, PrintButton, WaitTimer } from "@/components/booking-status-client";
 import { bookingStatus, recordPaid, type BookingStatus } from "@/lib/confirm-booking";
-import { site, venue, virtualSubmitHow } from "@/lib/content";
+import { site, venue, virtualSubmitHow, virtualWinnersLine } from "@/lib/content";
 import { extraBits, extraRows } from "@/lib/booking-email";
 import { orderRefunded } from "@/lib/store";
+import { ShareRun } from "@/components/share-run";
 
 export const metadata: Metadata = {
   title: "Your booking",
@@ -16,7 +19,7 @@ export const metadata: Metadata = {
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const maskEmail = (e: string) => e.replace(/^(.)(.*)(@.*)$/, (_, a: string, b: string, c: string) => `${a}${"•".repeat(Math.min(b.length, 6))}${c}`);
 const btnPrimary =
-  "label inline-flex items-center justify-center bg-[#c6f432] px-6 py-4 text-[0.8rem] font-bold text-[#1e1146] no-underline transition-colors hover:bg-[#3b1f8e] hover:text-[#f8f3fe] print:hidden";
+  "label inline-flex items-center justify-center bg-[#f2b705] px-6 py-4 text-[0.8rem] font-bold text-[#1e1146] no-underline transition-colors hover:bg-[#3b1f8e] hover:text-[#f8f3fe] print:hidden";
 const btnSecondary =
   "label inline-flex items-center justify-center border border-ink/40 px-6 py-4 text-[0.8rem] text-ink no-underline transition-colors hover:bg-ink hover:text-navy print:hidden";
 
@@ -164,7 +167,7 @@ async function Status({ orderId }: { orderId: string }) {
           ["Package", `${b.pkg.name} · ${b.pkg.detail}`],
           ...extraRows(b.extras),
         ] as [string, ReactNode][])),
-    ["Chapter", b.pkg.chapter === "virtual" ? "Virtual Run · 19 to 26 January 2027 · anywhere in India" : `Race Day · ${venue.date} · ${venue.name}, Hyderabad`],
+    ["Chapter", b.pkg.chapter === "virtual" ? "Virtual Run · 1 to 7 February 2027 · anywhere in India" : `Race Day · ${venue.date} · ${venue.name}, Hyderabad`],
     [b.runners?.length ? "Packages" : "Package price", rupees(b.total - b.gst + (b.coupon?.amount ?? 0) - (b.addOns ?? 0))],
     ...(b.addOns ? ([["Workshop add-on", rupees(b.addOns)]] as [string, ReactNode][]) : []),
     ...(b.coupon ? ([[`Discount (${b.coupon.code})`, `- ${rupees(b.coupon.amount)}`]] as [string, ReactNode][]) : []),
@@ -176,12 +179,13 @@ async function Status({ orderId }: { orderId: string }) {
     ["Payment ID", b.paymentId],
     ["Order ID", b.orderId],
   ];
+  const race = b.pkg.chapter !== "virtual";
   const next =
     b.pkg.chapter === "virtual"
       ? [
-          "Run your distance any day between 19 and 26 January 2027, anywhere you like.",
+          "Run your distance any day between 1 and 7 February 2027, anywhere you like.",
           virtualSubmitHow,
-          "Results are announced on Republic Day, 26 January 2027.",
+          virtualWinnersLine,
           "Your medal and goodie bag are shipped to the address you gave us.",
         ]
       : [
@@ -194,6 +198,7 @@ async function Status({ orderId }: { orderId: string }) {
     <>
       <ClearBookingDraft />
       <Panel tone="good" label="Payment successful" title={`You're in, ${first}. The stallion is waiting.`}>
+        <TrackPurchase orderId={b.orderId} value={b.total} runType={b.pkg.chapter === "virtual" ? "virtual" : "race_day"} runners={b.runners?.length || 1} />
         <p className="m-0 max-w-2xl text-lg leading-[1.45] text-ink/80">
           Your booking is confirmed and we have received <strong>{rupees(b.total)}</strong>.
           {b.email ? (
@@ -203,6 +208,22 @@ async function Status({ orderId }: { orderId: string }) {
             </>
           ) : null}
         </p>
+        {b.detailsDue && (
+          // Quick booking (6 December 2026): the rest of the runner's details, right after paying.
+          <div className="flex flex-col gap-3 border-2 border-[#3b1f8e] bg-[#f2b705]/25 p-5 sm:p-6">
+            <p className="m-0 text-lg font-bold leading-snug">One more step: complete your details</p>
+            <p className="m-0 text-base leading-[1.45] text-ink/80">
+              We need {b.pkg.kid ? "your child's" : "your"} date of birth, T-shirt size and an emergency contact
+              {b.pkg.address ? ", plus the delivery address" : ""}. It takes about 2 minutes. The link is also in your email.
+            </p>
+            <a
+              href={`/check-in?order=${encodeURIComponent(b.orderId)}&t=${checkinToken(b.orderId)}`}
+              className="cta flex min-h-12 w-full items-center justify-center bg-[#f2b705] px-6 py-3 text-[1.1rem] text-[#1e1146] hover:bg-[#3b1f8e] hover:text-[#f8f3fe] sm:w-fit"
+            >
+              Complete your details
+            </a>
+          </div>
+        )}
         <div className="flex flex-wrap gap-3">
           <a href={`${receipt}&download=1`} className={btnPrimary}>
             Download receipt (PDF)
@@ -233,6 +254,32 @@ async function Status({ orderId }: { orderId: string }) {
               <li key={s}>{s}</li>
             ))}
           </ol>
+          <a
+            href={`/calendar?run=${race ? "race" : "virtual"}`}
+            className={`${btnSecondary} mt-6`}
+          >
+            Add to my calendar
+          </a>
+
+          {/* Share card (developer guide 4.13). */}
+          <div className="mt-10 flex flex-col gap-4 border-t border-ink/20 pt-6 print:hidden">
+            <h2 className="label m-0 text-gold">Tell your friends</h2>
+            {/* eslint-disable-next-line @next/next/no-img-element -- a generated picture, served as is */}
+            <img
+              src={`/share-card?run=${race ? "race" : "virtual"}`}
+              alt="Share card: I'm running for the stallion"
+              width={1080}
+              height={1080}
+              loading="lazy"
+              className="h-auto w-full max-w-sm"
+            />
+            <div className="flex flex-wrap gap-3">
+              <ShareRun race={race} />
+              <a href={`/share-card?run=${race ? "race" : "virtual"}&download=1`} className={btnSecondary}>
+                Download the card
+              </a>
+            </div>
+          </div>
           <div className="mt-8 flex flex-col gap-3 text-base print:hidden">
             <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
               Message our team on WhatsApp
@@ -240,6 +287,9 @@ async function Status({ orderId }: { orderId: string }) {
             <a href={`mailto:${site.email}?subject=${encodeURIComponent(`Booking ${b.ref}`)}`} className="underline underline-offset-4">
               Questions? {site.email}
             </a>
+            <Link href="/my-run" className="underline underline-offset-4">
+              My Run: all your bookings{race ? "" : ", your result and certificate"}
+            </Link>
             <Link href="/" className="underline underline-offset-4">
               Back to the home page
             </Link>
@@ -252,7 +302,7 @@ async function Status({ orderId }: { orderId: string }) {
 
 function Panel({ tone, label, title, children }: { tone: "good" | "bad" | "neutral"; label: string; title: string; children: ReactNode }) {
   const mark = tone === "good" ? "✓" : tone === "bad" ? "!" : "…";
-  const markClass = tone === "good" ? "bg-[#c6f432] text-[#1e1146]" : tone === "bad" ? "bg-[#b42318] text-white" : "bg-[#3b1f8e] text-[#f8f3fe]";
+  const markClass = tone === "good" ? "bg-[#f2b705] text-[#1e1146]" : tone === "bad" ? "bg-[#b42318] text-white" : "bg-[#3b1f8e] text-[#f8f3fe]";
   return (
     <div role="status" className="flex flex-col gap-6 border-t border-ink/25 pt-8">
       <div className="flex items-center gap-4">

@@ -1,8 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { useIntroReady } from "@/lib/intro";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const PROBE = 100; // px size the hidden copies are measured at
@@ -41,7 +40,6 @@ export function FitText({
   /** Seconds before the first letter starts (perLetter only). */
   letterDelay?: number;
 }) {
-  const ready = useIntroReady();
   const wrap = useRef<HTMLSpanElement>(null);
   const probes = useRef<(HTMLSpanElement | null)[]>([]);
   const [sizes, setSizes] = useState<number[] | null>(null);
@@ -71,9 +69,9 @@ export function FitText({
     <motion.span
       ref={wrap}
       className={`relative block ${align === "center" ? "text-center" : ""}`}
-      initial="hidden"
-      {...(immediate ? { animate: ready ? "show" : "hidden" } : { whileInView: "show", viewport: { once: true, amount: 0.2 } })}
-      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
+      // Above the fold (immediate) the rise is plain CSS (globals.css .enter-rise), so it
+      // starts with the first paint and never waits for scripts.
+      {...(immediate ? {} : { initial: "hidden", whileInView: "show", viewport: { once: true, amount: 0.2 }, variants: { hidden: {}, show: { transition: { staggerChildren: 0.1 } } } })}
     >
       {lines.map((line, i) => {
         const size = sizes?.[i];
@@ -94,17 +92,29 @@ export function FitText({
               >
                 {Array.from(line).map((ch, j) => (
                   <span key={j} className="inline-block overflow-x-visible overflow-y-clip align-top">
-                    <motion.span
-                      className="inline-block"
-                      variants={{
-                        hidden: { y: "100%" },
-                        show: { y: "0%", transition: { duration: 0.8, ease, delay: letterDelay + j * 0.035 } },
-                      }}
-                    >
-                      {ch === " " ? "00a0" : ch}
-                    </motion.span>
+                    {immediate ? (
+                      <span className="enter-rise inline-block" style={{ "--d": `${letterDelay + j * 0.035}s`, "--from": "100%" } as CSSProperties}>
+                        {ch === " " ? "\u00a0" : ch}
+                      </span>
+                    ) : (
+                      <motion.span
+                        className="inline-block"
+                        variants={{
+                          hidden: { y: "100%" },
+                          show: { y: "0%", transition: { duration: 0.8, ease, delay: letterDelay + j * 0.035 } },
+                        }}
+                      >
+                        {ch === " " ? "\u00a0" : ch}
+                      </motion.span>
+                    )}
                   </span>
                 ))}
+              </span>
+            ) : immediate ? (
+              <span className="enter-rise block" style={{ "--d": `${i * 0.1}s` } as CSSProperties}>
+                <span className="block origin-top" style={stretch !== 1 ? { transform: `scaleY(${stretch})` } : undefined}>
+                  {line}
+                </span>
               </span>
             ) : (
               <motion.span

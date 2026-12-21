@@ -13,7 +13,7 @@ const ways = [
   { href: "/", label: "Home" },
   { href: "/virtual-run", label: "Virtual Run" },
   { href: "/official-run", label: "Race Day" },
-  { href: "/book", label: "Book Now" },
+  { href: "/categories", label: "Book Now" },
 ];
 
 /** 404, in the same inner-page layout as the rest of the site. */

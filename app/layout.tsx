@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ErrorListener } from "@/components/error-listener";
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Hanken_Grotesk, IBM_Plex_Mono, Noto_Serif_Display, Pinyon_Script } from "next/font/google";
@@ -5,7 +6,9 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { CountdownBar } from "@/components/countdown-bar";
 import { SiteFooter } from "@/components/site-footer";
-import { MobileBookBar } from "@/components/mobile-book-bar";
+import { Analytics } from "@/components/analytics";
+import { GallopingHorse } from "@/components/galloping-horse";
+import { MobileChatButton } from "@/components/mobile-chat-button";
 import { IntroLoader } from "@/components/intro-loader";
 import { MotionProvider } from "@/components/motion";
 import { PageTransition } from "@/components/page-transition";
@@ -58,18 +61,17 @@ export const metadata: Metadata = {
     template: "%s | Stallion Marathon",
   },
   description:
-    "Virtual run for Republic Day 2027 and the official marathon at Gachibowli Stadium on 14 March 2027. Book now.",
+    "Virtual run 1–7 February 2027 and the official marathon at Gachibowli Stadium on 14 March 2027. Book now.",
   keywords: [
     "Hyderabad marathon 2027",
-    "virtual run Republic Day",
+    "virtual run February 2027",
     "Gachibowli marathon",
     "virtual marathon India",
-    "corporate run challenge Hyderabad",
   ],
   openGraph: {
     title: "Stallion Marathon, Chapter I",
     description:
-      "Virtual run for Republic Day 2027 and the official marathon at Gachibowli Stadium on 14 March 2027. Book now.",
+      "Virtual run 1–7 February 2027 and the official marathon at Gachibowli Stadium on 14 March 2027. Book now.",
     type: "website",
     locale: "en_IN",
     siteName: site.name,
@@ -124,7 +126,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <SiteFooter />
-          <MobileBookBar />
+          <MobileChatButton />
+          <Suspense fallback={null}>
+            <GallopingHorse />
+            <Analytics />
+          </Suspense>
           <PageTransition />
         </MotionProvider>
       </body>

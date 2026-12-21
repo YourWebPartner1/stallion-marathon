@@ -3,7 +3,7 @@ import { ContactPanel } from "@/components/contact-panel";
 import { FeaturedCardView } from "@/components/featured-chapters";
 import { PageHeading } from "@/components/page-heading";
 import { Roll } from "@/components/roll";
-import { bookHref, challenges, faqs, site, tiers, bookingChannelsText, bookWhere } from "@/lib/content";
+import { bookHref, faqs, site, tiers, bookingChannelsText, bookWhere } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
@@ -53,6 +53,34 @@ export default function ContactPage() {
         <ContactPanel />
       </section>
 
+      {/* Office map (developer guide 4.11). */}
+      <section aria-labelledby="office-map" className="px-[max(20px,2.78vw)] py-16">
+        <div className="grid gap-y-6 lg:grid-cols-12 lg:gap-x-6">
+          <div className="flex flex-col gap-3 lg:col-span-4">
+            <h2 id="office-map" className="display m-0 text-[clamp(32px,2.83vw,54px)] leading-none tracking-[-0.02em]">
+              Visit the office
+            </h2>
+            <p className="m-0 text-lg leading-[1.45] text-ink/75">{site.officeAddress}</p>
+            <p className="m-0 text-base text-ink/60">Open {site.officeHours}</p>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.officeAddress)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-lg underline underline-offset-4 hover:text-gold"
+            >
+              Open in Google Maps
+            </a>
+          </div>
+          <iframe
+            title="Map of the Stallion Marathon office, Banjara Hills, Hyderabad"
+            src={`https://www.google.com/maps?q=${encodeURIComponent(site.officeAddress)}&output=embed`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="block aspect-[4/3] w-full border border-ink/30 sm:aspect-video lg:col-span-8"
+          />
+        </div>
+      </section>
+
       <section aria-labelledby="help-title" className="px-[max(20px,2.78vw)] pb-[max(96px,8.33vw)] pt-16">
         <h2 id="help-title" className="display m-0 mb-10 border-b border-ink pb-10 text-[clamp(40px,3.99vw,76px)] leading-none tracking-[-0.02em]">
           Find it faster
@@ -67,16 +95,16 @@ export default function ContactPage() {
               href: "/faq",
             },
             {
-              label: "Sector Challenges",
-              mark: String(challenges.length),
-              title: "Register your team",
-              meta: ["HR leads: register your organisation"],
-              href: "/corporate#challenges",
+              label: "Schools & colleges",
+              mark: "SM",
+              title: "Bring Stallion to campus",
+              meta: ["Register your school or college"],
+              href: "/schools",
             },
             {
               label: "Distances",
               mark: String(tiers.length),
-              title: "Book your run",
+              title: "Book Now",
               meta: [`Virtual Run and Race Day, ${bookWhere}`],
               href: bookHref,
             },

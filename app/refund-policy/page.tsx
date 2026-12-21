@@ -17,6 +17,7 @@ export default function RefundPolicyPage() {
       title="Refund policy"
       intro="Please read this before you book."
       updated="November 2026"
+      summary={["Once your booking is confirmed, the ticket price is not refunded.", "Questions about your booking? Call or email us; the details are below."]}
       sections={[
         {
           heading: "Tickets are non-refundable",

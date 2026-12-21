@@ -44,10 +44,12 @@ export type GroupRunner = {
  * booking. The discount comes off each eligible runner's price; GST is 18% of
  * what remains, rounded per runner (as for single bookings).
  */
-export function groupPrice(pkgIds: string[], coupon?: CouponRule | null, addOns?: boolean[]) {
+export function groupPrice(pkgIds: string[], coupon?: CouponRule | null, addOns?: boolean[], locked?: (number | undefined)[]) {
   const pkgs = pkgIds.map((id) => priceOf(id)?.pkg);
   if (pkgs.some((p) => !p)) return null;
-  const lines = (pkgs as Pkg[]).map((pkg, i) => {
+  // `locked`: each runner's price when the order was made, so a price changed later never breaks that payment.
+  const lines = (pkgs as Pkg[]).map((current, i) => {
+    const pkg = locked?.[i] != null ? { ...current, price: locked[i]! } : current;
     const discount = discountFor(coupon, pkg);
     const net = pkg.price - discount;
     // The workshop add-on (Basic only): its own price, not touched by coupons, with GST like everything else.

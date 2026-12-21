@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Image from "next/image";
 
 const CREST_RATIO = 995 / 1132; // width / height of public/brand/sm-crest-mask.png
 
@@ -21,4 +22,18 @@ export function Crest({ height, className = "bg-gold" }: { height: number; class
     WebkitMaskPosition: "center",
   };
   return <span aria-hidden className={`block shrink-0 transition-colors ${className}`} style={style} />;
+}
+
+/** The final Stallion Ultra Marathon logo (public/brand/stallion-logo.webp, 900×272). */
+export function Logo({ height, className = "", priority = false }: { height: number; className?: string; priority?: boolean }) {
+  return (
+    <Image
+      src="/brand/stallion-logo.webp"
+      alt=""
+      width={Math.round((height * 900) / 272)}
+      height={height}
+      priority={priority}
+      className={`block h-auto shrink-0 ${className}`}
+    />
+  );
 }

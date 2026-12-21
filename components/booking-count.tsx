@@ -21,7 +21,7 @@ export function BookingCount({ className = "" }: { className?: string }) {
   if (count == null) return null;
   return (
     <p className={`m-0 flex items-center gap-2 text-base font-semibold text-ink ${className}`}>
-      <span aria-hidden className="size-2 animate-pulse rounded-full bg-[#c6f432]" />
+      <span aria-hidden className="size-2 animate-pulse rounded-full bg-[#f2b705]" />
       {count.toLocaleString("en-IN")} runners booked so far
     </p>
   );

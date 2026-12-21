@@ -3,10 +3,26 @@
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { nowSecond, subscribeClock } from "@/components/live-countdown";
-import { bookHref, timers, type TimerSpec } from "@/lib/content";
+import { bookHref, earlyBird, fromPrice, timers, type TimerSpec } from "@/lib/content";
+import siteSettings from "@/lib/site-settings.json";
 
-const ORDER: TimerSpec[] = [timers.virtual, timers.winners, timers.race];
+const ORDER: TimerSpec[] = [timers.virtual, timers.race];
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** The banner's plain message (developer guide 3.2): the early-bird deadline once Maya sets one, else the two dates. */
+function bannerNote(now: number | null): string {
+  // A message the team set on /admin/settings comes first.
+  if (siteSettings.banner.trim()) return siteSettings.banner.trim();
+  const offers = [earlyBird.virtual, earlyBird.official].filter((o) => o != null);
+  const open = offers
+    .map((o) => Date.parse(o.ends))
+    .filter((t) => now == null || t / 1000 > now)
+    .sort((a, b) => a - b)[0];
+  const ends = open
+    ? new Date(open).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })
+    : null;
+  return ends ? `Early-bird ends ${ends} · Virtual Run starts 1 Feb` : "Virtual Run 1–7 Feb · Race Day 14 Mar";
+}
 
 /**
  * Sticky top bar on every page, as the content document specifies: only the
@@ -35,7 +51,7 @@ export function CountdownBar() {
         <span className="text-[#f2b705]">{message}</span>
       ) : (
         <>
-          <span className="hidden text-[#f8f3fe]/70 lg:inline">The deadline that&rsquo;s good for you</span>
+          <span className="hidden text-[#f8f3fe]/70 lg:inline">{bannerNote(now)}</span>
           <span aria-hidden className="hidden size-1 rotate-45 bg-[#f2b705]/70 lg:block" />
           <span>{spec.label}</span>
           <span aria-hidden className="block size-1 rotate-45 bg-[#f2b705]/70" />
@@ -50,7 +66,7 @@ export function CountdownBar() {
               <span className="sr-only">
                 {Math.floor(left / 86400)} days and {Math.floor((left % 86400) / 3600)} hours
               </span>
-              <span className="hidden text-[#f8f3fe]/80 sm:inline">· Book from ₹599</span>
+              <span className="hidden text-[#f8f3fe]/80 sm:inline">· From {fromPrice.virtual}</span>
             </>
           )}
         </>

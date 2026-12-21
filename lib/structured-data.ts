@@ -23,11 +23,11 @@ const bookingUrl = booking.websiteUrl ?? undefined;
 export const virtualRunEvent = {
   "@context": "https://schema.org",
   "@type": "Event",
-  name: "Stallion Virtual Run: Republic Day Edition",
+  name: "Stallion Virtual Run",
   url: `${site.url}/virtual-run`,
   image: `${site.url}/opengraph-image.png`,
   description:
-    "Run your chosen distance, anywhere, at your own pace, between 19 and 26 January 2027. Winners announced on Republic Day, 26 January 2027.",
+    "Run your chosen distance, anywhere, at your own pace, between 1 and 7 February 2027.",
   startDate: dates.virtualStart,
   ...(dates.virtualClose ? { endDate: dates.virtualClose } : {}),
   eventStatus: "https://schema.org/EventScheduled",

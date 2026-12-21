@@ -1,3 +1,6 @@
+import { schoolFromCookie } from "@/lib/schools-groups";
+import { utmFromCookie } from "@/lib/analytics";
+import { placesProblem } from "@/lib/inventory";
 import { isMinor, parentConsentNote, validDob } from "@/lib/age";
 import { site } from "@/lib/content";
 import { reportError } from "@/lib/monitor";
@@ -6,7 +9,7 @@ import { extraProblem, groupPrice, MAX_RUNNERS, type ExtraRunner } from "@/lib/g
 import { needs, pickableWorkshops, readRunnerExtras, relevantExtras } from "@/lib/package-logic";
 import { priceOf } from "@/lib/packages";
 import { allow, clientIp } from "@/lib/rate-limit";
-import { saveBooking } from "@/lib/store";
+import { getSchool, saveBooking } from "@/lib/store";
 
 /**
  * A "book now, pay later" request: saved to the admin list as pay-later while
@@ -33,8 +36,11 @@ export async function POST(request: Request) {
 
   const join = (...p: string[]) => p.filter(Boolean).join(", ");
   // Runners under 18 on race day must confirm a parent or guardian's permission.
-  if (!validDob(t("dob", 20))) return Response.json({ error: "Please enter a valid date of birth." }, { status: 400 });
-  const minor = isMinor(t("dob", 20));
+  // Quick booking (6 December 2026): only name, phone and email; the team collects the rest.
+  const quick = body.quick === true;
+  if (!quick && !validDob(t("dob", 20))) return Response.json({ error: "Please enter a valid date of birth." }, { status: 400 });
+  const minor = t("dob", 20) ? isMinor(t("dob", 20)) : false;
+  if (t("consent", 5) !== "on") return Response.json({ error: "Please tick the box to accept the participant waiver, terms and refund policy." }, { status: 400 });
   if (minor && t("parentConsent", 5) !== "on") return Response.json({ error: "Please tick the parent or guardian permission box." }, { status: 400 });
   // Extra runners (group booking), checked the same way as for online payment.
   const extras: ExtraRunner[] = (Array.isArray(body.extras) ? (body.extras as Record<string, unknown>[]) : []).slice(0, MAX_RUNNERS - 1).map((x) => {
@@ -45,6 +51,8 @@ export async function POST(request: Request) {
   const label = extras.length ? `Group of ${extras.length + 1}, booked by ${t("guardian", 100) || t("name", 100)}` : undefined;
   // A coupon the runner applied: checked again; if it is no longer valid the request is kept without it.
   const pkgIds = [price.pkg.id, ...extras.map((x) => x.pkg)];
+  const full = await placesProblem(pkgIds).catch(() => null);
+  if (full) return Response.json({ error: full }, { status: 409 });
   const checked = t("coupon", 40) ? await checkCoupon(t("coupon", 40), pkgIds) : null;
   const rule = checked && "rule" in checked ? checked.rule : null;
   // Tracker fields per runner (only the ones each package uses).
@@ -54,6 +62,9 @@ export async function POST(request: Request) {
   const lines = groupPrice(pkgIds, rule, runnerExtras.map((x) => Boolean(x.addOn)))!.lines;
   const fields = (i: number) => ({ ...runnerExtras[i], workshops: needs(runnerPkgs[i]).picks === "all" ? [...pickableWorkshops] : runnerExtras[i].workshops });
   const vip = needs(price.pkg).application;
+  const schoolCode = schoolFromCookie(request.headers.get("cookie"));
+  const school = schoolCode ? await getSchool(schoolCode).catch(() => null) : null;
+  const organisation = t("organisation", 120) || school?.name || "";
   const money = (i: number) => ({ price: lines[i].price, gst: lines[i].gst, total: lines[i].total, discount: lines[i].discount || undefined, coupon: lines[i].discount ? rule?.code : undefined });
   try {
     await saveBooking({
@@ -62,7 +73,11 @@ export async function POST(request: Request) {
       group: label,
       ref,
       status: "pay-later",
+      detailsDue: quick || undefined,
       at: new Date().toISOString(),
+      waiverAt: new Date().toISOString(),
+      utm: utmFromCookie(request.headers.get("cookie")),
+      school: school?.code,
       chapter: price.pkg.chapter,
       pkgId: price.pkg.id,
       pkgName: price.pkg.name,
@@ -78,7 +93,7 @@ export async function POST(request: Request) {
       tshirt: t("tshirt", 20) || undefined,
       address: t("address", 400) || undefined,
       emergency: join(t("emergency", 120), t("emergencyPhone", 20)) || undefined,
-      extra: join(minor ? parentConsentNote : "", vip ? "VIP application: call back to confirm" : "", t("organisation", 120) && `Organisation: ${t("organisation", 120)}`, t("notes", 300) && `Notes: ${t("notes", 300)}`) || undefined,
+      extra: join(minor ? parentConsentNote : "", vip ? "VIP application: call back to confirm" : "", organisation && `Organisation: ${organisation}`, t("notes", 300) && `Notes: ${t("notes", 300)}`) || undefined,
     });
     for (const [i, x] of extras.entries()) {
       const xp = priceOf(x.pkg)!;

@@ -13,7 +13,11 @@ import type { Coupon, CouponRule } from "@/lib/coupons";
  * Keys: booking:<orderId> = the booking as JSON; bookings = a sorted set of
  * order ids by time; emailed:<orderId> marks a booking whose emails went out.
  */
+/** Kit delivery (Virtual Run medal and goodie bag; Premium BIB sent home): developer guide 5. */
+export type Delivery = { status: "packed" | "shipped" | "delivered"; courier?: string; tracking?: string; at: string };
+
 export type BookingRecord = {
+  delivery?: Delivery;
   orderId: string;
   ref: string;
   status: "paid" | "pay-later" | "refunded";
@@ -56,6 +60,17 @@ export type BookingRecord = {
   workshops?: string[];
   addOn?: boolean;
   gstin?: string;
+  /** Quick booking: the runner still has to fill the "complete your details" page. */
+  detailsDue?: boolean;
+  detailsAt?: string;
+  /** When the runner ticked the participant waiver box (developer guide 4.12). */
+  waiverAt?: string;
+  /** Referral page code (/r/<code>) the booking came through. */
+  referredBy?: string;
+  /** Where the visitor first came from: utm_source, utm_medium, utm_campaign … (developer guide 3.6). */
+  utm?: Record<string, string>;
+  /** School code (/s/<code>) the booking came through: the school coordinator sees it on their list. */
+  school?: string;
 };
 
 /**
@@ -77,10 +92,29 @@ export type StoredGroup = {
     health?: string;
     workshops?: string[];
     addOn?: boolean;
+    /** The package price (before GST) when the order was made, so a later price change never breaks this payment. */
+    price?: number;
   }[];
   coupon?: CouponRule;
-  /** Company name and GSTIN for a tax invoice (optional). */
+  /**
+   * Quick booking (6 December 2026): true while the runner has not yet filled the
+   * "complete your details" page. The details they send are kept here, so every
+   * later re-check of the payment rebuilds the booking with them.
+   */
+  detailsDue?: boolean;
+  detailsAt?: string;
+  city?: string;
+  emergency?: string;
+  extra?: string;
   gstin?: string;
+  /** When the runner ticked the participant waiver box (developer guide 4.12). */
+  waiverAt?: string;
+  /** Referral page code (/r/<code>) the booking came through. */
+  referredBy?: string;
+  /** Where the visitor first came from: utm_source, utm_medium, utm_campaign … (developer guide 3.6). */
+  utm?: Record<string, string>;
+  /** School code (/s/<code>) the booking came through: the school coordinator sees it on their list. */
+  school?: string;
   createdAt: string;
 };
 
@@ -127,6 +161,14 @@ type FileDb = {
   bibs?: Record<string, number>;
   bibSeq?: Record<string, number>;
   refundedOrders?: Record<string, true>;
+  once?: Record<string, true>;
+  started?: Record<string, StartedOrder>;
+  results?: Record<string, RunResult>;
+  settings?: SiteSettings;
+  wall?: Record<string, WallEntry>;
+  referrers?: Record<string, Referrer>;
+  votes?: Record<string, number>;
+  schools?: Record<string, School>;
 };
 const FILE = join(tmpdir(), "stallion-bookings.json");
 async function readDb(): Promise<FileDb> {
@@ -430,4 +472,295 @@ export async function dropBibClaim(rowId: string): Promise<number | null> {
     await writeDb(db);
   }
   return bib;
+}
+
+/**
+ * True the first time a key is claimed, false after that: stops a scheduled
+ * email (reminders) going to the same person twice if the job runs again.
+ */
+export async function claimOnce(key: string): Promise<boolean> {
+  if (storeIsLive()) {
+    const [r] = await redis([["SET", `once:${key}`, "1", "NX", "EX", 60 * 60 * 24 * 400]]);
+    return r === "OK";
+  }
+  const db = await readDb();
+  if (db.once?.[key]) return false;
+  db.once = { ...(db.once ?? {}), [key]: true };
+  await writeDb(db);
+  return true;
+}
+
+/** Undoes claimOnce, so a send that failed can be tried again on the next run. */
+export async function releaseOnce(key: string) {
+  if (storeIsLive()) {
+    await redis([["DEL", `once:${key}`]]);
+    return;
+  }
+  const db = await readDb();
+  if (db.once) delete db.once[key];
+  await writeDb(db);
+}
+
+// ---- started but unpaid orders (abandoned-booking reminder, developer guide 4.2) ----
+
+/** A payment that was opened: who, what, and when. Kept 7 days. */
+export type StartedOrder = {
+  orderId: string;
+  ref: string;
+  name: string;
+  email: string;
+  pkgId: string;
+  pkgName: string;
+  total: number;
+  at: string;
+};
+
+export async function saveStarted(o: StartedOrder) {
+  const time = Date.parse(o.at) || Date.now();
+  if (storeIsLive()) {
+    await redis([
+      ["SET", `started:${o.orderId}`, JSON.stringify(o), "EX", 60 * 60 * 24 * 7],
+      ["ZADD", "started", time, o.orderId],
+      ["ZREMRANGEBYSCORE", "started", 0, Date.now() - 7 * 24 * 3600_000],
+    ]);
+    return;
+  }
+  const db = await readDb();
+  db.started = { ...(db.started ?? {}), [o.orderId]: o };
+  await writeDb(db);
+}
+
+/** Orders opened between two times (ms), oldest first. */
+export async function listStarted(from: number, to: number): Promise<StartedOrder[]> {
+  if (storeIsLive()) {
+    const [ids] = (await redis([["ZRANGE", "started", from, to, "BYSCORE"]])) as [string[]];
+    if (!ids.length) return [];
+    const [vals] = (await redis([["MGET", ...ids.map((id) => `started:${id}`)]])) as [(string | null)[]];
+    return vals.filter((v): v is string => Boolean(v)).map((v) => JSON.parse(v) as StartedOrder);
+  }
+  return Object.values((await readDb()).started ?? {})
+    .filter((o) => {
+      const t = Date.parse(o.at);
+      return t >= from && t <= to;
+    })
+    .sort((a, b) => a.at.localeCompare(b.at));
+}
+
+// ---- virtual run results (runner area, developer guide 4.13) ----
+
+/** A runner's virtual-run result: what they sent, and the team's review. One per booking row. */
+export type RunResult = {
+  rowId: string;
+  order: string;
+  ref: string;
+  email: string;
+  runner: string;
+  pkgId: string;
+  distance: string;
+  ranOn: string;
+  time: string;
+  link?: string;
+  /** Where the screenshot is kept (see lib/uploads.ts). */
+  file?: string;
+  status: "pending" | "approved" | "rejected";
+  reason?: string;
+  at: string;
+  reviewedAt?: string;
+};
+
+export async function saveResult(r: RunResult) {
+  if (storeIsLive()) {
+    await redis([
+      ["SET", `result:${r.rowId}`, JSON.stringify(r)],
+      ["ZADD", "results", Date.parse(r.at) || Date.now(), r.rowId],
+    ]);
+    return;
+  }
+  const db = await readDb();
+  db.results = { ...(db.results ?? {}), [r.rowId]: r };
+  await writeDb(db);
+}
+
+export async function getResult(rowId: string): Promise<RunResult | null> {
+  if (storeIsLive()) {
+    const [v] = (await redis([["GET", `result:${rowId}`]])) as [string | null];
+    return v ? JSON.parse(v) : null;
+  }
+  return (await readDb()).results?.[rowId] ?? null;
+}
+
+/** Every result, newest first. */
+export async function listResults(): Promise<RunResult[]> {
+  if (storeIsLive()) {
+    const [ids] = (await redis([["ZRANGE", "results", 0, -1, "REV"]])) as [string[]];
+    const out: RunResult[] = [];
+    for (let i = 0; i < ids.length; i += 200) {
+      const chunk = ids.slice(i, i + 200);
+      const [vals] = (await redis([["MGET", ...chunk.map((id) => `result:${id}`)]])) as [(string | null)[]];
+      for (const v of vals) if (v) out.push(JSON.parse(v));
+    }
+    return out;
+  }
+  return Object.values((await readDb()).results ?? {}).sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/**
+ * What the team can change on /admin/settings without a developer (developer guide 5).
+ * Place limits and the runner counter apply at once; prices and the banner when the site is published again.
+ */
+export type SiteSettings = {
+  /** Package id → price in rupees before GST. */
+  prices?: Record<string, number>;
+  /** Package group (as in Maya's tracker) → places; null = no limit. */
+  places?: Record<string, number | null>;
+  showPlacesLeftBelow?: number;
+  bookingCountShowsFrom?: number;
+  /** The top banner's message; empty = the automatic dates. */
+  banner?: string;
+  /** FAQ edits, keyed by the site's own question: new wording, or hidden. */
+  faq?: Record<string, { q?: string; a?: string; hidden?: boolean }>;
+  /** Questions the team added. */
+  faqAdded?: { group: string; q: string; a: string }[];
+  /** NGO partner text, keyed by the NGO's name. */
+  ngo?: Record<string, { about?: string; url?: string }>;
+  updatedAt?: string;
+  /** The last changes, newest first, so the team can see what changed and when. */
+  history?: { at: string; what: string }[];
+};
+
+export async function getSettings(): Promise<SiteSettings> {
+  if (storeIsLive()) {
+    const [v] = (await redis([["GET", "settings"]])) as [string | null];
+    return v ? JSON.parse(v) : {};
+  }
+  return (await readDb()).settings ?? {};
+}
+
+export async function saveSettings(s: SiteSettings) {
+  if (storeIsLive()) {
+    await redis([["SET", "settings", JSON.stringify(s)]]);
+    return;
+  }
+  const db = await readDb();
+  db.settings = s;
+  await writeDb(db);
+}
+
+/** Wall of Hoofprints (developer guide 7, P3): runners who chose to show their name. Keyed by booking row. */
+export type WallEntry = { rowId: string; email: string; name: string; city?: string; run: string; at: string };
+
+export async function setWall(entry: WallEntry | null, rowId: string) {
+  if (storeIsLive()) {
+    await redis(entry ? [["SET", `wall:${rowId}`, JSON.stringify(entry)], ["ZADD", "wall", Date.parse(entry.at), rowId]] : [["DEL", `wall:${rowId}`], ["ZREM", "wall", rowId]]);
+    return;
+  }
+  const db = await readDb();
+  db.wall ??= {};
+  if (entry) db.wall[rowId] = entry;
+  else delete db.wall[rowId];
+  await writeDb(db);
+}
+
+export async function listWall(): Promise<WallEntry[]> {
+  if (storeIsLive()) {
+    const [ids] = (await redis([["ZRANGE", "wall", 0, -1]])) as [string[]];
+    if (!ids.length) return [];
+    const [vals] = (await redis([["MGET", ...ids.map((id) => `wall:${id}`)]])) as [(string | null)[]];
+    return vals.filter((v): v is string => Boolean(v)).map((v) => JSON.parse(v));
+  }
+  return Object.values((await readDb()).wall ?? {}).sort((a, b) => a.at.localeCompare(b.at));
+}
+
+/** Referral pages (developer guide 4.13, P3): a short code per runner, /r/<code>. */
+export type Referrer = { code: string; email: string; name: string; at: string };
+
+export async function getReferrer(code: string): Promise<Referrer | null> {
+  if (!/^[a-z0-9]{4,12}$/.test(code)) return null;
+  if (storeIsLive()) {
+    const [v] = (await redis([["GET", `referrer:${code}`]])) as [string | null];
+    return v ? JSON.parse(v) : null;
+  }
+  return (await readDb()).referrers?.[code] ?? null;
+}
+
+export async function saveReferrer(r: Referrer) {
+  if (storeIsLive()) {
+    await redis([["SET", `referrer:${r.code}`, JSON.stringify(r)]]);
+    return;
+  }
+  const db = await readDb();
+  db.referrers ??= {};
+  db.referrers[r.code] = r;
+  await writeDb(db);
+}
+
+/** Name-the-stallion vote: one count per name. */
+export async function addVote(name: string) {
+  if (storeIsLive()) {
+    await redis([["HINCRBY", "stallion-vote", name, 1]]);
+    return;
+  }
+  const db = await readDb();
+  db.votes ??= {};
+  db.votes[name] = (db.votes[name] ?? 0) + 1;
+  await writeDb(db);
+}
+
+export async function voteCounts(): Promise<Record<string, number>> {
+  if (storeIsLive()) {
+    const [flat] = (await redis([["HGETALL", "stallion-vote"]])) as [string[] | Record<string, string>];
+    const out: Record<string, number> = {};
+    if (Array.isArray(flat)) for (let i = 0; i < flat.length; i += 2) out[flat[i]] = Number(flat[i + 1]);
+    else for (const [k, v] of Object.entries(flat ?? {})) out[k] = Number(v);
+    return out;
+  }
+  return (await readDb()).votes ?? {};
+}
+
+/**
+ * School and college groups (developer guide 4.8): the team makes a school here,
+ * students book through its link (/s/<code>), and the coordinator follows them on
+ * a private page. The coordinator can also send a whole class list at once.
+ */
+export type School = {
+  code: string;
+  name: string;
+  city?: string;
+  coordinator: string;
+  email: string;
+  phone?: string;
+  /** Secret for the coordinator's page. */
+  key: string;
+  at: string;
+  lists?: { at: string; rows: number; csv: string }[];
+};
+
+export async function saveSchool(s: School) {
+  if (storeIsLive()) {
+    await redis([["SET", `school:${s.code}`, JSON.stringify(s)], ["ZADD", "schools", Date.parse(s.at), s.code]]);
+    return;
+  }
+  const db = await readDb();
+  db.schools ??= {};
+  db.schools[s.code] = s;
+  await writeDb(db);
+}
+
+export async function getSchool(code: string): Promise<School | null> {
+  if (!/^[a-z0-9]{4,12}$/.test(code)) return null;
+  if (storeIsLive()) {
+    const [v] = (await redis([["GET", `school:${code}`]])) as [string | null];
+    return v ? JSON.parse(v) : null;
+  }
+  return (await readDb()).schools?.[code] ?? null;
+}
+
+export async function listSchools(): Promise<School[]> {
+  if (storeIsLive()) {
+    const [codes] = (await redis([["ZRANGE", "schools", 0, -1, "REV"]])) as [string[]];
+    if (!codes.length) return [];
+    const [vals] = (await redis([["MGET", ...codes.map((c) => `school:${c}`)]])) as [(string | null)[]];
+    return vals.filter((v): v is string => Boolean(v)).map((v) => JSON.parse(v));
+  }
+  return Object.values((await readDb()).schools ?? {}).sort((a, b) => b.at.localeCompare(a.at));
 }

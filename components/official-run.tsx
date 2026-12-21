@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import { ChessKnight } from "@/components/chess-knight";
+import { PlacesLeft } from "@/components/places-left";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { FeaturedCardView } from "@/components/featured-chapters";
@@ -235,7 +236,7 @@ export function OfficialPackages() {
             <p className="m-0 text-base leading-[1.35] text-ink/70 lg:text-right">
               Pick your distance, pick your tier. Click a tier column to highlight its prices and inclusions.
             </p>
-            <ButtonLink href={bookHref}>Book now</ButtonLink>
+            <ButtonLink href={bookHref}>Book Now</ButtonLink>
           </div>
         </header>
 
@@ -425,6 +426,7 @@ export function OfficialPackages() {
                     >
                       {pkg.badge}
                     </span>
+                    <PlacesLeft group={pkg.name} always className={dark ? "text-[#f2b705]" : "text-[#b42318]"} />
                   </div>
 
                   <div className="flex flex-col gap-2 border-b pb-6 border-current/20">
@@ -482,7 +484,7 @@ export function OfficialPackages() {
                     dark ? "hover:bg-[#f8f3fe]" : "hover:bg-[#3b1f8e] hover:text-[#f8f3fe]"
                   }`}
                 >
-                  <span>{pkg.id === "black-stallion-vip" ? "Apply now" : "Book now"}</span>
+                  <span>{pkg.id === "black-stallion-vip" ? "Apply now" : "Book Now"}</span>
                 </Link>
               </article>
             );

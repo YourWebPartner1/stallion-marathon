@@ -16,6 +16,13 @@ export default function WaiverPage() {
       title="Participant waiver"
       intro="Every runner accepts this waiver when they register for Stallion Marathon, Chapter I."
       updated="November 2026"
+      summary={[
+        "You are fit to run your distance, and you will see a doctor first if you have a health condition.",
+        "Running has risks. You take part by choice. On the virtual run you pick a safe route and follow traffic rules.",
+        "Event medical staff may treat you if needed; hospital transport is at your own cost.",
+        "A horse and rider lead the start: keep your distance and follow the marshals.",
+        "You do not hold the organisers responsible for injury or loss, unless they were negligent.",
+      ]}
       sections={[
         {
           heading: "Fitness to run",

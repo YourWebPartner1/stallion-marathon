@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { challenges, site, volunteerRoles } from "@/lib/content";
+import { site, volunteerRoles } from "@/lib/content";
 import { sendForm, type FormResult } from "@/lib/send-form";
 
 type Field = {
@@ -32,43 +32,6 @@ const forms = {
       { name: "note", label: "Anything you would like to help with", type: "textarea", optional: true, wide: true },
     ],
   },
-  organisation: {
-    heading: "Sector Challenge registration",
-    submit: "Register your organisation",
-    fields: [
-      { name: "organisation", label: "Organisation name", autoComplete: "organization", wide: true },
-      { name: "challenge", label: "Challenge", type: "select", options: challenges.map((c) => c.name) },
-      { name: "people", label: "Number of people", type: "number" },
-      { name: "name", label: "HR lead’s name", autoComplete: "name", wide: true },
-      ...contact,
-    ],
-  },
-  // Companies page "Partner with us" (change brief, 30 November 2026).
-  partner: {
-    heading: "Company partnership enquiry",
-    submit: "Partner with us",
-    fields: [
-      { name: "company", label: "Company name", autoComplete: "organization", wide: true },
-      {
-        name: "interest",
-        label: "Interested in",
-        type: "select",
-        options: ["Corporate team entries", "Sponsorship", "Employee wellness day", "CSR and NGO partnership", "Sector Challenge", "More than one"],
-      },
-      { name: "people", label: "Team size (approx.)", type: "number", optional: true },
-      { name: "name", label: "Your name", autoComplete: "name" },
-      { name: "designation", label: "Designation", optional: true },
-      ...contact,
-      { name: "note", label: "Anything we should know", type: "textarea", optional: true, wide: true },
-      // Maya (30 November 2026): sponsors fill in the form and agree.
-      {
-        name: "agree",
-        label: "I agree to be contacted by the Stallion Marathon team about this enquiry, and to the website's terms and privacy policy",
-        type: "checkbox",
-        wide: true,
-      },
-    ],
-  },
 } satisfies Record<string, { heading: string; submit: string; fields: Field[] }>;
 
 const inputClass =
@@ -76,7 +39,7 @@ const inputClass =
 
 /**
  * Each form goes to its team inbox by email (change brief, 30 November 2026):
- * company enquiries to sponsors@, the rest to support@. If email can't be
+ * support@. If email can't be
  * sent, the visitor's WhatsApp opens with the same details instead.
  */
 export function RegisterForm({ kind }: { kind: keyof typeof forms }) {

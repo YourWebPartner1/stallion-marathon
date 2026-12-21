@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Accordion } from "@/components/accordion";
-import { NotYou } from "@/components/audience";
 import { ButtonLink } from "@/components/button-link";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { SchoolShare, SchoolStickyButton } from "@/components/school-extras";
 import { SchoolForm } from "@/components/school-form";
-import { bookHref, natureWeek, ngoPartners, officialDistancePrices, site, studPackages } from "@/lib/content";
+import { bookHref, fromPrice, natureWeek, ngoPartners, officialDistancePrices, site, studPackages } from "@/lib/content";
 import { schoolGroupEntry, schoolSafety, schoolBenefits, schoolFaqs, schoolFee, schoolSteps, schoolTopics, schoolTrust, schoolWhoCanApply } from "@/lib/schools";
 
 export const metadata: Metadata = {
@@ -94,7 +93,6 @@ export default function SchoolsPage() {
               </a>
             </div>
             <p className="display m-0 text-[clamp(20px,1.47vw,28px)] italic text-gold">How&rsquo;s your horsepower?</p>
-            <NotYou current="/schools" />
           </div>
           <ul className="m-0 flex list-none flex-col gap-3 self-end p-0 text-base text-ink/75 lg:col-span-4 lg:col-start-9">
             {schoolTrust.map((t) => (
@@ -267,7 +265,7 @@ export default function SchoolsPage() {
               </div>
               <div className="flex justify-between gap-4 bg-navy py-2.5">
                 <dt>Virtual Run, any distance</dt>
-                <dd className="m-0 whitespace-nowrap tabular-nums">from ₹599</dd>
+                <dd className="m-0 whitespace-nowrap tabular-nums">from {fromPrice.virtual}</dd>
               </div>
             </dl>
             <p className="m-0 text-sm text-ink/60">Prices exclude GST. Age rules for each distance are confirmed before race day.</p>
@@ -414,7 +412,7 @@ function SampleCertificate() {
       <rect x="18" y="18" width="684" height="464" fill="none" stroke="#3b1f8e" strokeWidth="10" />
       <rect x="36" y="36" width="648" height="428" fill="none" stroke="#f2b705" strokeWidth="2.5" />
       <rect x="44" y="44" width="632" height="412" fill="none" stroke="#f2b705" strokeWidth="1" />
-      <image href="/brand/sm-crest-gold.png" x="324" y="58" width="72" height="72" />
+      <image href="/brand/stallion-logo.webp" x="255" y="56" width="210" height="64" />
       <text x="360" y="172" textAnchor="middle" fill="#3b1f8e" fontFamily="Georgia, serif" fontSize="36" letterSpacing="1">
         Certificate of Participation
       </text>

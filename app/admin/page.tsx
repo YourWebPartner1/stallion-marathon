@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { ADMIN_COOKIE, adminIsSetUp, isValidSession } from "@/lib/admin-auth";
-import { applyFilter, istDate, possibleDoubles, readFilter, statusLabel, summarise, type BookingFilter } from "@/lib/admin-bookings";
+import { checkinUrl } from "@/lib/checkin";
+import { applyFilter, deliveryLabel, istDate, possibleDoubles, readFilter, statusLabel, summarise, type BookingFilter } from "@/lib/admin-bookings";
 import { packages } from "@/lib/packages";
 import { ADD_ON_PRICE } from "@/lib/package-logic";
 import { listBookings, storeIsLive } from "@/lib/store";
@@ -43,6 +44,7 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
   const deletedOk = Boolean(deleted) && !["unconfirmed", "none", "failed"].includes(deleted);
   const refund = typeof params.refund === "string" ? params.refund : "";
   const refundOrder = typeof params.order === "string" ? params.order.slice(0, 60) : "";
+  const delivery = typeof params.delivery === "string" ? params.delivery : "";
   const all = await listBookings();
   const doubles = possibleDoubles(all);
   const shown = applyFilter(all, filter);
@@ -68,6 +70,18 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
         <div className="flex flex-wrap items-center gap-3">
           <Link href="/admin/coupons" className="label inline-flex border border-ink/40 px-5 py-3 text-[0.8rem] text-ink no-underline hover:bg-ink hover:text-navy">
             Coupons
+          </Link>
+          <Link href="/admin/results" className="label inline-flex border border-ink/40 px-5 py-3 text-[0.8rem] text-ink no-underline hover:bg-ink hover:text-navy">
+            Virtual results
+          </Link>
+          <Link href="/admin/settings" className="label inline-flex border border-ink/40 px-5 py-3 text-[0.8rem] text-ink no-underline hover:bg-ink hover:text-navy">
+            Prices &amp; settings
+          </Link>
+          <Link href="/admin/content" className="label inline-flex border border-ink/40 px-5 py-3 text-[0.8rem] text-ink no-underline hover:bg-ink hover:text-navy">
+            FAQs &amp; NGO text
+          </Link>
+          <Link href="/admin/schools" className="label inline-flex border border-ink/40 px-5 py-3 text-[0.8rem] text-ink no-underline hover:bg-ink hover:text-navy">
+            Schools
           </Link>
           <a href="/admin/master" className="label inline-flex bg-[#3b1f8e] px-5 py-3 text-[0.8rem] font-bold text-[#f8f3fe] no-underline hover:bg-[#1e1146]">
             Master sheet (Excel)
@@ -111,6 +125,16 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
         </p>
       )}
 
+      {delivery && (
+        <p role="status" className={`m-0 px-4 py-3 text-sm ${delivery === "none" ? "border border-[#b42318]/40 bg-[#b42318]/10" : "bg-[#c6f432]/30"}`}>
+          {delivery === "emailed"
+            ? `Delivery saved for ${refundOrder}, and the runner was emailed the tracking details.`
+            : delivery === "saved"
+              ? `Delivery saved for ${refundOrder}.`
+              : "Nothing changed: that booking has no kit to send."}
+        </p>
+      )}
+
       {doubles.size > 0 && (
         <p role="note" className="m-0 border border-[#b42318]/40 bg-[#b42318]/10 px-4 py-3 text-sm">
           {doubles.size} paid bookings look like double payments (same phone and package within 24 hours). They are marked &ldquo;Check&rdquo; below:
@@ -150,7 +174,7 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
         </p>
       )}
 
-      <form method="get" action="/admin" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.5fr_auto] lg:items-end">
+      <form method="get" action="/admin" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1.5fr_auto] lg:items-end">
         <label className="text-sm text-ink/70">
           Search name, phone, email, booking or payment ID
           <input name="q" defaultValue={filter.q} className={field} />
@@ -170,6 +194,16 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
             <option value="">Both</option>
             <option value="virtual">Virtual Run</option>
             <option value="official">Race Day</option>
+          </select>
+        </label>
+        <label className="text-sm text-ink/70">
+          Kit delivery
+          <select name="delivery" defaultValue={filter.delivery} className={field}>
+            <option value="">Any</option>
+            <option value="todo">To send (incl. packed)</option>
+            <option value="packed">Packed</option>
+            <option value="shipped">Shipped</option>
+            <option value="delivered">Delivered</option>
           </select>
         </label>
         <label className="text-sm text-ink/70">
@@ -212,6 +246,8 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
                     {statusLabel(b)}
                   </span>
                   {doubles.has(b.orderId) && <span className="label w-fit bg-[#b42318] px-2 py-1 text-[0.7rem] text-[#f8f3fe]">Check</span>}
+                  {b.detailsDue && <span className="label w-fit bg-[#f2b705] px-2 py-1 text-[0.7rem] text-[#1e1146]">Details pending</span>}
+                  {deliveryLabel(b) && <span className="label w-fit border border-ink/30 px-2 py-1 text-[0.7rem] text-ink/80">{deliveryLabel(b).replace(/ \(.*\)$/, "")}</span>}
                 </span>
                 <span className="font-semibold">
                   {b.runner}
@@ -244,12 +280,23 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
                     ["Health check", b.health],
                     ["Company and GSTIN", b.gstin],
                     ["Delivery address", b.address],
+                    ["Kit delivery", deliveryLabel(b) ? `${deliveryLabel(b)}${b.delivery?.courier ? ` · ${b.delivery.courier}` : ""}${b.delivery?.tracking ? ` · ${b.delivery.tracking}` : ""}` : undefined],
                     ["Emergency contact", b.emergency],
                     ["Organisation and notes", b.extra],
                     ["Amount", `${rupees(b.price)}${b.discount ? ` - ${rupees(b.discount)} (${b.coupon})` : ""}${b.addOn ? ` + add-on ${rupees(ADD_ON_PRICE)}` : ""} + GST ${rupees(b.gst)} = ${rupees(b.total)}`],
                     ["Payment", b.status === "pay-later" ? "Not paid yet (WhatsApp request)" : `${b.method ?? ""} · ${b.paymentId ?? ""}`],
                     ["Refund", b.refunded ? `${rupees(b.refunded)} on ${b.refundedAt ? istDate(b.refundedAt) : ""}${b.status === "refunded" ? "" : " (partial)"}` : undefined],
                     ["Possible double payment", doubles.has(b.orderId) ? "Same phone and package paid in another order within 24 hours. Check, and refund one if the runner paid twice." : undefined],
+                    [
+                      "Runner details",
+                      b.detailsDue
+                        ? b.status === "paid"
+                          ? `Not filled yet. Forward this link on WhatsApp: ${checkinUrl(b.order ?? b.orderId)}`
+                          : "Not filled yet (collect them on WhatsApp)"
+                        : b.detailsAt
+                          ? `Filled on ${istDate(b.detailsAt)}`
+                          : undefined,
+                    ],
                   ] as [string, string | undefined][]
                 )
                   .filter(([, v]) => v)
@@ -268,6 +315,37 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
                       Receipt (PDF)
                     </a>
                   </div>
+                )}
+                {deliveryLabel(b) && (
+                  <form method="post" action="/api/admin/bookings/delivery" className="mt-2 grid gap-3 border-t border-ink/15 pt-4 sm:col-span-2 sm:grid-cols-[1fr_1fr_1.5fr_auto] sm:items-end">
+                    <input type="hidden" name="row" value={b.orderId} />
+                    <label className="text-sm text-ink/70">
+                      Kit
+                      <select name="status" defaultValue={b.delivery?.status ?? ""} className={field}>
+                        <option value="">To send</option>
+                        <option value="packed">Packed</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="delivered">Delivered</option>
+                      </select>
+                    </label>
+                    <label className="text-sm text-ink/70">
+                      Courier
+                      <input name="courier" defaultValue={b.delivery?.courier ?? ""} maxLength={60} placeholder="e.g. India Post" className={field} />
+                    </label>
+                    <label className="text-sm text-ink/70">
+                      Tracking number or link
+                      <input name="tracking" defaultValue={b.delivery?.tracking ?? ""} maxLength={200} className={field} />
+                    </label>
+                    <button type="submit" className="label cursor-pointer border border-ink/40 bg-transparent px-4 py-3 text-[0.75rem] text-ink hover:bg-ink hover:text-navy">
+                      Save
+                    </button>
+                    {b.delivery?.status !== "shipped" && b.delivery?.status !== "delivered" && (
+                      <label className="flex items-center gap-2 text-sm text-ink/80 sm:col-span-4">
+                        <input type="checkbox" name="notify" defaultChecked className="size-5 accent-[#3b1f8e]" />
+                        When marked Shipped, email the runner the courier and tracking
+                      </label>
+                    )}
+                  </form>
                 )}
                 {b.status === "paid" && (
                   <form method="post" action="/api/admin/bookings/refund" className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-ink/15 pt-4 sm:col-span-2">

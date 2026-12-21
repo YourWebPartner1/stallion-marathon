@@ -3,98 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { audiences, bookHref, site } from "@/lib/content";
+import { bookHref, nav, site } from "@/lib/content";
 import { NextCountdown } from "@/components/countdown";
-import { Crest } from "@/components/logo";
+import { Logo } from "@/components/logo";
 import { Roll } from "@/components/roll";
 import { lenisRef } from "@/lib/lenis";
 
-type MenuLink = { href: string; label: string };
-type Menu = { primary: MenuLink[]; secondary: MenuLink[]; current?: (typeof audiences)[number]["href"] };
-
-// Change brief (30 November 2026), 3.5: on an audience's pages the menu shows only that
-// audience's content; the other audiences stay one tap away under "Not you? Choose another".
-const runnerMenu: Menu = {
-  current: "/runners",
-  primary: [
-    { href: "/runners", label: "Runners" },
-    { href: "/virtual-run", label: "Virtual Run" },
-    { href: "/official-run", label: "Race Day" },
-    { href: "/workshops", label: "Workshops" },
-    { href: "/workshops#nature-week", label: "Nature Week" },
-    { href: bookHref, label: "Book Your Run" },
-  ],
-  secondary: [
-    { href: "/", label: "Home" },
-    { href: "/faq", label: "FAQ" },
-    { href: "/giving-back", label: "Giving Back" },
-    { href: "/contact", label: "Contact" },
-  ],
-};
-const menus: Record<string, Menu> = {
-  "/runners": runnerMenu,
-  "/virtual-run": runnerMenu,
-  "/official-run": runnerMenu,
-  "/workshops": runnerMenu,
-  "/book": runnerMenu,
-  "/corporate": {
-    current: "/corporate",
-    primary: [
-      { href: "/corporate#ways", label: "Ways to partner" },
-      { href: "/corporate#challenges", label: "Sector Challenges" },
-      { href: "/corporate#hr-kit", label: "HR kit" },
-      { href: "/corporate#partner", label: "Partner with us" },
-    ],
-    secondary: [
-      { href: "/", label: "Home" },
-      { href: "/giving-back", label: "Giving Back" },
-      { href: "/contact", label: "Contact" },
-    ],
-  },
-  "/schools": {
-    current: "/schools",
-    primary: [
-      { href: "/schools#benefits", label: "Why it matters" },
-      { href: "/schools#how-it-works", label: "How it works" },
-      { href: "/schools#students-run", label: "Students run too" },
-      { href: "/schools#faqs", label: "School FAQs" },
-      { href: "/schools#register", label: "Register your school" },
-    ],
-    secondary: [
-      { href: "/", label: "Home" },
-      { href: "/giving-back", label: "Giving Back" },
-      { href: "/contact", label: "Contact" },
-    ],
-  },
-  "/volunteer": {
-    current: "/volunteer",
-    primary: [
-      { href: "/volunteer#benefits", label: "Benefits" },
-      { href: "/volunteer#roles", label: "Roles" },
-      { href: "/volunteer#join", label: "Become a Volunteer" },
-    ],
-    secondary: [
-      { href: "/", label: "Home" },
-      { href: "/giving-back", label: "Giving Back" },
-      { href: "/contact", label: "Contact" },
-    ],
-  },
-};
-// Home and the shared pages: the four audiences first.
-const generalMenu: Menu = {
-  primary: [
-    { href: "/", label: "Home" },
-    ...audiences.map((a) => ({ href: a.href, label: a.short === "Schools" ? "Schools & Colleges" : a.short })),
-  ],
-  secondary: [
-    { href: "/virtual-run", label: "Virtual Run" },
-    { href: "/official-run", label: "Race Day" },
-    { href: "/giving-back", label: "Giving Back" },
-    { href: "/faq", label: "FAQ" },
-    { href: "/contact", label: "Contact" },
-    { href: bookHref, label: "Book Your Run" },
-  ],
-};
+// Smaller pages that are not in Maya's menu: shown only in the phone menu's second list, and in the footer.
+const more = [
+  { href: "/faq", label: "FAQ" },
+  { href: "/contact", label: "Contact" },
+];
 const ease = [0.76, 0, 0.24, 1] as const; // ease-in-out for the curtain
 const easeOut = [0.16, 1, 0.3, 1] as const; // soft landing for text
 const easeIn = [0.7, 0, 0.84, 0] as const; // quick exit
@@ -104,9 +23,7 @@ const barTransition =
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const menu = menus[pathname] ?? generalMenu;
   const [open, setOpen] = useState(false);
-  const [solid, setSolid] = useState(false);
 
   // Close the menu on navigation.
   const [lastPath, setLastPath] = useState(pathname);
@@ -114,14 +31,6 @@ export function SiteHeader() {
     setLastPath(pathname);
     setOpen(false);
   }
-
-  // Fixed on every scroll position (change brief, 30 November 2026); it turns solid once the page moves.
-  useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // While the menu is open, pause scrolling. Smooth scroll is stopped and native
   // wheel/touch scrolling is blocked, but the scrollbar stays put so nothing shifts.
@@ -145,66 +54,71 @@ export function SiteHeader() {
 
   return (
     <>
-      <header
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color] duration-500 ${solid && !open ? "bg-[#1e1146]" : ""}`}
-      >
-        {/* Transparent at the top of the page, then a solid bar that stays in place, so it never sits over content unreadably. */}
-        <div className={`flex items-center justify-between gap-4 px-[clamp(16px,2.78vw,64px)] transition-[padding] duration-500 sm:gap-6 ${solid ? "pb-2 pt-10 sm:pb-3 sm:pt-11" : "pb-4 pt-12 sm:pb-5 sm:pt-[52px]"}`}>
-          <Link href="/" aria-label="Stallion Marathon, home" className="group block">
-            <span className="hidden sm:block">
-              <Crest height={57} className="bg-gold group-hover:bg-ink" />
-            </span>
-            <span className="sm:hidden">
-              <Crest height={46} className="bg-gold group-hover:bg-ink" />
-            </span>
+      {/* A solid bar on every page and at every scroll position, so the menu and Book Now are always readable. */}
+      <header className="fixed inset-x-0 top-0 z-50 bg-[#1e1146]">
+        <div className="flex items-center gap-2 px-[clamp(12px,2.2vw,48px)] pb-2 pt-10 sm:gap-4">
+          <Link href="/" aria-label="Stallion Marathon, home" className="group mr-auto block shrink-0">
+            <Logo height={48} priority className="transition-transform group-hover:scale-[1.03] max-sm:h-[38px] max-sm:w-auto" />
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-6">
-            {/* Tap-to-call from every page: the number on wide screens, a phone icon on phones. */}
-            <a
-              href={`tel:+91${site.phone}`}
-              aria-label={`Call ${site.phoneDisplay}`}
-              className="group flex min-h-11 min-w-11 items-center justify-center gap-2 bg-[#1e1146] px-2.5 text-[#f8f3fe] ring-1 ring-[#f2b705]/50 transition-colors hover:bg-[#f2b705] hover:text-[#1e1146] md:px-4"
-            >
-              <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0 text-[#f2b705] group-hover:text-[#1e1146]" fill="currentColor">
-                <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z" />
-              </svg>
-              <span className="hidden whitespace-nowrap text-[15px] font-semibold tracking-[0.02em] md:inline">{site.phoneDisplay}</span>
-            </a>
-            <Link
-              href={bookHref}
-              className="cta group flex min-h-11 items-center whitespace-nowrap bg-[#c6f432] px-3.5 py-2.5 text-[0.85rem] text-[#1e1146] transition-colors duration-500 hover:bg-ink hover:text-navy focus-visible:bg-ink focus-visible:text-navy sm:px-5 sm:text-[1rem]"
-            >
-              <Roll text="Book Your Run" under="text-navy" />
-            </Link>
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls="site-menu"
-              aria-label={open ? "Close menu" : "Open menu"}
-              onClick={() => setOpen((v) => !v)}
-              className="group -mr-2 flex size-14 cursor-pointer items-center justify-center"
-            >
-              {/* Two 4px bars in a 40px column inside a 56px tap area (change brief: a bigger menu icon).
-                  Hover (mouse only): they shorten and stagger. Open: they meet in the middle and turn into an X. */}
-              <span aria-hidden className="flex w-10 flex-col items-center justify-center gap-2.5">
-                <span
-                  className={`block h-1 w-full rounded-[1px] bg-gold will-change-transform ${open
-                    ? "[transform:translateY(7px)_rotate(45deg)]"
-                    : "pointer-fine:group-hover:[transform:translateX(18%)_scaleX(0.64)] group-focus-visible:[transform:translateX(18%)_scaleX(0.64)]"
-                    }`}
-                  style={{ transition: barTransition }}
-                />
-                <span
-                  className={`block h-1 w-full rounded-[1px] bg-gold will-change-transform ${open
-                    ? "[transform:translateY(-7px)_rotate(-45deg)]"
-                    : "pointer-fine:group-hover:[transform:translateX(-18%)_scaleX(0.64)] group-focus-visible:[transform:translateX(-18%)_scaleX(0.64)]"
-                    }`}
-                  style={{ transition: barTransition }}
-                />
-              </span>
-            </button>
-          </div>
+          <nav aria-label="Main" className="hidden xl:block">
+            <ul className="m-0 flex list-none items-center gap-[clamp(16px,1.7vw,34px)] p-0">
+              {nav.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-11 items-center whitespace-nowrap border-b-2 text-[1.05rem] font-semibold transition-colors ${
+                        active ? "border-[#f2b705] text-[#f2b705]" : "border-transparent text-[#f8f3fe] hover:text-[#f2b705]"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          {/* Tap-to-call from every page. */}
+          <a
+            href={`tel:+91${site.phone}`}
+            aria-label={`Call ${site.phoneDisplay}`}
+            title={`Call ${site.phoneDisplay}`}
+            className="group flex size-11 shrink-0 items-center justify-center text-[#f2b705] transition-colors hover:text-[#f8f3fe] xl:ml-3"
+          >
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="currentColor">
+              <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z" />
+            </svg>
+          </a>
+
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="site-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+            className="group flex size-12 shrink-0 cursor-pointer items-center justify-center xl:hidden"
+          >
+            {/* Open: the two bars meet in the middle and turn into an X. */}
+            <span aria-hidden className="flex w-8 flex-col items-center justify-center gap-2.5">
+              <span
+                className={`block h-1 w-full rounded-[1px] bg-gold will-change-transform ${open ? "[transform:translateY(7px)_rotate(45deg)]" : ""}`}
+                style={{ transition: barTransition }}
+              />
+              <span
+                className={`block h-1 w-full rounded-[1px] bg-gold will-change-transform ${open ? "[transform:translateY(-7px)_rotate(-45deg)]" : ""}`}
+                style={{ transition: barTransition }}
+              />
+            </span>
+          </button>
+
+          {/* Always on the far right, on phones too, whether the menu is open or closed. */}
+          <Link href={bookHref} onClick={() => setOpen(false)} className="cta book-btn flex min-h-11 shrink-0 items-center whitespace-nowrap px-4 text-[1rem] sm:px-6 sm:text-[1.05rem]">
+            Book Now
+          </Link>
         </div>
       </header>
 
@@ -258,7 +172,7 @@ export function SiteHeader() {
                   />
                 </MenuLine>
                 <ul className="mt-[clamp(1.25rem,2vw,2rem)] flex flex-col text-[clamp(20px,1.94vw,30px)] font-light tracking-[-0.02em]">
-                  {menu.secondary.map((item, i) => (
+                  {more.map((item, i) => (
                     <MenuLine key={item.href} open={open} index={i + 1} delay={0.6}>
                       <Link
                         href={item.href}
@@ -272,24 +186,6 @@ export function SiteHeader() {
                   ))}
                 </ul>
               </div>
-
-              {/* "Not you? Choose another": the other audiences, kept out of this audience's menu. */}
-              {menu.current && (
-                <div className="flex flex-col items-start gap-2">
-                  <p className="m-0 text-[clamp(12px,0.9vw,14px)] text-gold">Not you? Choose another</p>
-                  <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-[clamp(17px,1.4vw,22px)] font-light">
-                    {audiences
-                      .filter((a) => a.href !== menu.current)
-                      .map((a) => (
-                        <li key={a.href}>
-                          <Link href={a.href} onClick={() => setOpen(false)} className="group inline-flex min-h-11 items-center text-ink">
-                            <Roll text={a.short} under="text-gold" />
-                          </Link>
-                        </li>
-                      ))}
-                  </ul>
-                </div>
-              )}
 
               {/* Credit, in the style of the reference's "A project by". */}
               <div className="flex flex-col items-start gap-2">
@@ -309,9 +205,9 @@ export function SiteHeader() {
             </div>
 
             {/* Primary links, large serif. */}
-            <nav aria-label="Main" className="order-2 flex flex-[2] max-[1000px]:order-1 max-[1000px]:flex-none">
+            <nav aria-label="Phone menu" className="order-2 flex flex-[2] max-[1000px]:order-1 max-[1000px]:flex-none">
               <ul className="flex flex-col gap-[clamp(14px,min(2.78vw,3vh),40px)] text-[clamp(34px,min(5vw,8.5vh),76px)] tracking-[-0.02em] max-[1000px]:text-[clamp(30px,min(10vw,6.5vh),56px)]">
-                {menu.primary.map((item, i) => {
+                {nav.map((item, i) => {
                   const active = pathname === item.href;
                   return (
                     <MenuLine key={item.href} open={open} index={i} delay={0.55}>

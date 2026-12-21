@@ -29,14 +29,30 @@ const nextConfig: NextConfig = {
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
       { source: "/booking/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
       { source: "/booking", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+      { source: "/check-in", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
       { source: "/admin/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
       { source: "/admin", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
     ];
   },
+  // Runner invite pages (developer guide 4.13): /r/<code> is served by /r?code=<code>.
+  async rewrites() {
+    return [
+      { source: "/r/:code([a-z0-9]{4,12})", destination: "/r?code=:code" },
+      // School and college groups (developer guide 4.8).
+      { source: "/s/:code([a-z0-9]{4,12})/students", destination: "/s/students?code=:code" },
+      { source: "/s/:code([a-z0-9]{4,12})", destination: "/s?code=:code" },
+    ];
+  },
   async redirects() {
     return [
-      // The Sector Challenges moved to the Companies page.
-      { source: "/challenges", destination: "/corporate#challenges", permanent: true },
+      // Company pages were removed (Maya, 20 December 2026): old links go to Home.
+      { source: "/corporate", destination: "/", permanent: false },
+      { source: "/corporate/:path*", destination: "/", permanent: false },
+      { source: "/challenges", destination: "/", permanent: false },
+      { source: "/challenges/:path*", destination: "/", permanent: false },
+      // The runner page became Categories, and Giving Back became About Us and Participating NGOs.
+      { source: "/runners", destination: "/categories", permanent: false },
+      { source: "/giving-back", destination: "/about", permanent: false },
       // Volunteers live at /volunteer (Maya, 5 December 2026: "Volunteers" everywhere, not
       // "Stable Squad"). Not /volunteers: browsers remember its earlier redirect to /stable-squad.
       { source: "/volunteers", destination: "/volunteer", permanent: true },

@@ -19,6 +19,7 @@ export function LegalPage({
   title,
   intro,
   updated,
+  summary,
   sections,
 }: {
   eyebrow: string;
@@ -27,6 +28,8 @@ export function LegalPage({
   title: string;
   intro: string;
   updated: string;
+  /** "In short": a plain-language summary above the full text (developer guide 4.12). */
+  summary?: string[];
   sections: LegalSection[];
 }) {
   return (
@@ -54,6 +57,17 @@ export function LegalPage({
           </p>
           <p className="display m-0 text-[clamp(24px,1.89vw,36px)] leading-[1.25] lg:col-span-6">{intro}</p>
         </div>
+        {summary?.length ? (
+          <div className="mt-10 grid gap-y-4 lg:grid-cols-12 lg:gap-x-6">
+            <h2 className="label m-0 text-gold lg:col-span-3">In short</h2>
+            <ul className="m-0 flex list-disc flex-col gap-3 border-l-4 border-[#f2b705] bg-[#3b1f8e]/[0.06] py-5 pl-9 pr-5 text-lg leading-[1.45] lg:col-span-6">
+              {summary.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+            <p className="m-0 text-sm text-ink/60 lg:col-span-6 lg:col-start-4">The full text below is what applies.</p>
+          </div>
+        ) : null}
       </section>
 
       <section aria-label={title} className="px-[max(20px,2.78vw)] py-16">

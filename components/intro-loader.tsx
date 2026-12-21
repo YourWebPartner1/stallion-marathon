@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { crestFrame, crestLetters, crestSuits, crestViewBox } from "@/lib/crest-lines";
+import { useEffect, useRef, useState } from "react";
 import { markIntroReady } from "@/lib/intro";
 import { lenisRef } from "@/lib/lenis";
 
 /**
- * Opening moment, once per page load: the crest's frame sweeps in from the top
- * down both sides, SM rises, the four suits pop in, then the sheet lifts away.
+ * Opening moment, once per page load: the Stallion logo races in from the left,
+ * a light shine runs across it, then the sheet lifts away.
  *
  * Every movement is a CSS animation of transform or opacity, which the browser
  * runs apart from the page's own work, so loading can't make it stutter. This
@@ -54,33 +53,11 @@ export function IntroLoader() {
   if (gone) return null;
   return (
     <div ref={ref} aria-hidden className="intro">
-      <div className="intro-crest">
-        <Lines d={crestFrame} />
-        {/* Two navy halves turn away from the top, uncovering the frame on both sides at once. */}
-        <span className="intro-half intro-half-left">
-          <i />
-        </span>
-        <span className="intro-half intro-half-right">
-          <i />
-        </span>
-        <span className="intro-letters">
-          <Lines d={crestLetters} />
-        </span>
-        {crestSuits.map((s, i) => (
-          <span key={i} className="intro-suit" style={{ "--i": i, transformOrigin: `${s.x}% ${s.y}%` } as CSSProperties}>
-            <Lines d={s.d} />
-          </span>
-        ))}
+      <div className="intro-logo">
+        {/* eslint-disable-next-line @next/next/no-img-element -- must paint at once, before the page's scripts */}
+        <img src="/brand/stallion-logo.webp" alt="" width={900} height={272} fetchPriority="high" decoding="sync" />
+        <span className="intro-shine" />
       </div>
     </div>
-  );
-}
-
-/** All the lines as one path, so each layer is painted once and never again. */
-function Lines({ d }: { d: string }) {
-  return (
-    <svg viewBox={crestViewBox} className="intro-lines">
-      <path d={d} />
-    </svg>
   );
 }

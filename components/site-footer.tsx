@@ -6,21 +6,23 @@ import { motion } from "framer-motion";
 import { bookHref, givingLine, legalLinks, ngoPartners, site, social } from "@/lib/content";
 import { ButtonLink } from "@/components/button-link";
 import { FooterScene } from "@/components/footer-scene";
-import { Crest } from "@/components/logo";
+import { Logo } from "@/components/logo";
 import { Roll } from "@/components/roll";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-// Change brief (30 November 2026): the quick links, in Maya's order.
+// Pages that are not in the top menu are reached from here; Schools on purpose (Maya, 20 December 2026).
 const quickLinks = [
-  { href: "/", label: "Home" },
-  { href: bookHref, label: "Book Your Run" },
+  { href: "/schools", label: "Schools & Colleges" },
   { href: "/virtual-run", label: "Virtual Run" },
-  { href: "/runners", label: "Runners" },
-  { href: "/corporate", label: "Companies" },
-  { href: "/schools", label: "Schools" },
+  { href: "/official-run", label: "Race Day" },
+  { href: "/prizes", label: "Prizes" },
   { href: "/volunteer", label: "Volunteers" },
+  { href: "/my-run", label: "My Run (booked runners)" },
+  { href: "/wall", label: "Wall of Hoofprints" },
+  { href: "/leaderboard", label: "Leaderboard" },
   { href: "/faq", label: "FAQs" },
+  { href: "/contact", label: "Contact" },
 ];
 
 /**
@@ -46,7 +48,7 @@ export function SiteFooter() {
 
       <div className="relative z-[1] flex flex-col items-start gap-6">
         <Link href="/" aria-label="Stallion Marathon, home" className="group">
-          <Crest height={91} className="bg-[#f2b705] transition-colors group-hover:bg-[#f8f3fe]" />
+          <Logo height={96} className="transition-transform group-hover:scale-[1.03]" />
         </Link>
         <motion.p
           className="caps m-0 whitespace-nowrap text-[clamp(56px,8.4vw,210px)] leading-[0.9] tracking-[-0.01em] max-[760px]:text-[clamp(44px,13vw,96px)]"
@@ -132,7 +134,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-3">
           <p className="label m-0 text-[#f2b705]">Giving back</p>
           <p className="display m-0 text-[clamp(22px,1.55vw,30px)] leading-[1.15] tracking-[-0.01em]">{givingLine}.</p>
-          <p className="m-0 text-base text-[#f8f3fe]/70">NGO partners</p>
+          <p className="m-0 text-base text-[#f8f3fe]/70">Participating NGOs</p>
           <ul className="m-0 flex list-none flex-col gap-1 p-0 text-base text-[#f8f3fe]/85">
             {ngoPartners.map((n) => (
               <li key={n.name}>
@@ -147,8 +149,8 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
-          <Link href="/giving-back" className="group mt-1 inline-flex min-h-11 w-fit items-center text-lg underline decoration-[#f2b705] underline-offset-4">
-            <Roll text="Giving Back" under="text-[#f2b705]" />
+          <Link href="/ngos" className="group mt-1 inline-flex min-h-11 w-fit items-center text-lg underline decoration-[#f2b705] underline-offset-4">
+            <Roll text="See their work" under="text-[#f2b705]" />
           </Link>
         </div>
 
@@ -167,7 +169,7 @@ export function SiteFooter() {
             Presented by <span className="text-[#f8f3fe]">{site.legalName}</span>
           </p>
           <ButtonLink href={bookHref} className="mt-4 w-fit max-sm:w-full">
-            Book Your Run
+            Book Now
           </ButtonLink>
         </div>
       </div>

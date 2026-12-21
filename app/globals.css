@@ -98,6 +98,14 @@ body {
   outline-offset: 3px;
 }
 
+/* Choice cards hide their radio button: show keyboard focus on the card itself
+   (dark edge for light cards, gold ring for the purple selected card). */
+label:has(> input.sr-only:focus-visible) {
+  outline: 3px solid #1e1146;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px #f2b705;
+}
+
 /* Kept as a hook for texture; flat for now so the navy stays exactly #3b1f8e. */
 .grain {
   background-image: none;
@@ -423,104 +431,55 @@ body {
   animation: intro-lift 0.62s cubic-bezier(0.7, 0, 0.2, 1) 1.15s both;
 }
 
-.intro-crest {
+.intro-logo {
   position: relative;
-  width: clamp(150px, 15.2vw, 290px);
-  aspect-ratio: 424 / 482;
+  width: clamp(260px, 36vw, 640px);
+  aspect-ratio: 900 / 272;
+  will-change: transform, opacity;
+  animation: intro-in 0.7s cubic-bezier(0.2, 1.25, 0.4, 1) 0.05s both;
 }
 
-.intro-lines {
-  position: absolute;
-  inset: 0;
+.intro-logo img {
+  display: block;
   width: 100%;
   height: 100%;
-  overflow: visible;
-  fill: none;
-  stroke: #f2b705;
-  stroke-width: 4.6;
-  stroke-linejoin: round;
 }
 
-.intro-half {
-  position: absolute;
-  top: -8%;
-  bottom: -8%;
-  width: 58%;
-  overflow: hidden;
-}
-
-.intro-half-left {
-  right: 50%;
-}
-
-.intro-half-right {
-  left: 50%;
-}
-
-.intro-half i {
-  position: absolute;
-  top: -30%;
-  bottom: -30%;
-  width: 130%;
-  background: #3b1f8e;
-  will-change: transform;
-  animation: intro-sweep-right 0.85s cubic-bezier(0.5, 0, 0.2, 1) 0.05s both;
-}
-
-.intro-half-right i {
-  left: 0;
-  transform-origin: 0 50%;
-}
-
-.intro-half-left i {
-  right: 0;
-  transform-origin: 100% 50%;
-  animation-name: intro-sweep-left;
-}
-
-.intro-letters {
-  position: absolute;
-  inset: 26% 0 25%;
-  overflow: hidden;
-}
-
-.intro-letters .intro-lines {
-  inset: auto 0;
-  top: -53.06%; /* 26% of the crest, measured in this shorter box */
-  height: 204.08%;
-  will-change: transform;
-  animation: intro-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
-}
-
-.intro-suit {
+/* A light band runs across the logo, kept to the logo's own shape. */
+.intro-shine {
   position: absolute;
   inset: 0;
-  will-change: transform, opacity;
-  animation: intro-pop 0.4s cubic-bezier(0.34, 1.4, 0.64, 1) calc(0.55s + var(--i) * 0.06s) both;
+  overflow: hidden;
+  mask: url(/brand/stallion-logo.webp) center / contain no-repeat;
+  -webkit-mask: url(/brand/stallion-logo.webp) center / contain no-repeat;
 }
 
-@keyframes intro-sweep-right {
-  to {
-    transform: rotate(180deg);
-  }
+.intro-shine::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 28%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  will-change: transform;
+  animation: intro-shine 0.55s ease-in-out 0.55s both;
 }
 
-@keyframes intro-sweep-left {
-  to {
-    transform: rotate(-180deg);
-  }
-}
-
-@keyframes intro-rise {
-  from {
-    transform: translateY(51%);
-  }
-}
-
-@keyframes intro-pop {
+@keyframes intro-in {
   from {
     opacity: 0;
-    transform: scale(0.2);
+    transform: translateX(-28%) skewX(-14deg) scale(0.88);
+  }
+  55% {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-shine {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(380%);
   }
 }
 
@@ -533,6 +492,43 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .intro {
     display: none;
+  }
+}
+
+/*
+ * Above-the-fold entrances (hero wordmark and text, inner-page headings), as CSS
+ * so they start from the first paint instead of waiting for the page's scripts.
+ * On a fresh page load they begin as the opening logo lifts (1.15s, see .intro);
+ * after that (html[data-intro-done], set by lib/intro) a newly opened page starts
+ * as the page-change sheets lift. --d is each item's own delay.
+ */
+:root {
+  --intro-wait: 1.2s;
+}
+:root[data-intro-done] {
+  --intro-wait: 0.1s;
+}
+.enter-rise {
+  animation: enter-rise var(--dur, 0.8s) cubic-bezier(0.16, 1, 0.3, 1) calc(var(--intro-wait) + var(--d, 0s)) both;
+}
+.enter-fade {
+  animation: enter-fade var(--dur, 0.7s) cubic-bezier(0.16, 1, 0.3, 1) calc(var(--intro-wait) + var(--d, 0s)) both;
+}
+@keyframes enter-rise {
+  from {
+    translate: 0 var(--from, 105%);
+  }
+}
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+    translate: 0 var(--from, 16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter-rise,
+  .enter-fade {
+    animation: none;
   }
 }
 
@@ -626,4 +622,243 @@ input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/* Galloping horse (components/galloping-horse.tsx): legs swing and the body bobs only while the page scrolls. */
+@keyframes gallop-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-3deg); } }
+@keyframes gallop-leg-a { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(14deg); } }
+@keyframes gallop-leg-b { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(-8deg); } }
+.gallop { transition: left 120ms linear; }
+.gallop .leg-a, .gallop .leg-b { transform-box: fill-box; transform-origin: 0% 0%; }
+.gallop.is-moving svg { animation: gallop-bob 0.32s ease-in-out infinite; }
+.gallop.is-moving .leg-a { animation: gallop-leg-a 0.32s ease-in-out infinite; }
+.gallop.is-moving .leg-b { animation: gallop-leg-b 0.32s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .gallop { transition: none; }
+  .gallop.is-moving svg, .gallop.is-moving .leg-a, .gallop.is-moving .leg-b { animation: none; }
+}
+
+/* Hero scene (components/hero-scene.tsx). The frame keeps one shape and shrinks with the
+   screen's height, so headline, dates, runners and Book Now always fit without scrolling. */
+.hs {
+  --ratio: 3.3333;
+  --room: 338px; /* header, headline, dates, button and the gaps between them */
+  position: relative;
+  width: max(300px, min(88vw, calc((100svh - var(--room)) * var(--ratio))));
+  aspect-ratio: var(--ratio);
+  margin-inline: auto;
+  /* Where the stallion runs: the point under his belly, as a share of the frame. */
+  --hx: 83%;
+  --hy: 93.4%;
+  --hw: 44%; /* his full, popped-out width; he runs at --small of it */
+  --small: 0.66;
+  --dx: 9%;
+  --dy: 20%;
+}
+.hs-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: paint;
+  border: 3px solid #f2b705;
+  outline: 1px solid rgb(242 183 5 / 0.45);
+  outline-offset: 5px;
+  background: linear-gradient(180deg, #3b1f8e 0%, #8a4fd0 34%, #e59a86 58%, #f6c667 70%, #4a2ba3 70.1%);
+}
+.hs-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hs-word {
+  position: absolute;
+  inset: 4% 0 auto;
+  margin: 0;
+  text-align: center;
+  font-size: calc(min(88vw, (100svh - var(--room)) * var(--ratio)) * 0.17);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  color: #f8f3fe;
+  opacity: 0.2;
+}
+.hs-horse {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  width: var(--hw);
+  left: calc(var(--hx) - var(--hw) * 0.5532);
+  bottom: calc(100% - var(--hy));
+  /* the svg's ground line sits 20/340 above its bottom edge */
+  margin-bottom: calc(var(--hw) * -0.0426);
+  transform-origin: 55.32% 94.12%;
+  transform: scale(var(--small));
+  will-change: transform;
+}
+.hs-horse svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.hs-shadow {
+  opacity: 0.4;
+}
+.hs-burst {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.hs-burst i {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--i) * 12px);
+  width: calc(10px + var(--i) * 2px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f1e2ff;
+  opacity: 0;
+}
+.hs-burst i:nth-child(3n) {
+  border-radius: 0;
+  background: #f2b705;
+}
+/* Tablets: the button is wide next to the frame, so he grows less and stays clear of it. */
+@media (min-width: 640px) and (max-width: 1199px) {
+  .hs {
+    --hx: 84%;
+    --hw: 37%;
+    --small: 0.78;
+    --dy: 7%;
+  }
+}
+@media (max-width: 639px) {
+  .hs {
+    --ratio: 1.1667;
+    --room: 352px;
+    width: max(230px, min(100vw - 36px, calc((100svh - var(--room)) * var(--ratio))));
+    --hx: 73%;
+    --hy: 92%;
+    --hw: 62%;
+    --small: 0.78;
+    --dx: 6%;
+    --dy: 14%;
+  }
+}
+
+/* Loops */
+.hs .pj {
+  transform-origin: var(--o);
+  animation: pj-swing var(--t) ease-in-out var(--p) infinite alternate;
+}
+.hs .pb {
+  animation: pb-bob var(--t) ease-in-out var(--p) infinite alternate;
+}
+.hs-drift {
+  animation: hs-drift var(--t) ease-in-out var(--p) infinite alternate;
+}
+.hs-dust {
+  animation: hs-dust var(--t) ease-out var(--p) infinite;
+}
+.hs-lane {
+  animation: hs-lane var(--t) linear infinite;
+}
+.hs-sky {
+  animation: hs-sky 60s linear infinite;
+}
+.hs-enter {
+  animation: hs-enter 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hs[data-paused] *,
+.hs[data-paused] {
+  animation-play-state: paused !important;
+}
+/* The pop-out: once, 2.8 seconds. */
+.hs[data-pop] .hs-horse {
+  animation: hs-pop 2.8s 1s both;
+}
+.hs[data-pop] .hs-burst i {
+  animation: hs-burst 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(1.85s + var(--i) * 0.03s) both;
+}
+@keyframes hs-pop {
+  0% { transform: scale(var(--small)); animation-timing-function: ease-in-out; }
+  16% { transform: translate(-5%, 0) scale(calc(var(--small) * 0.97)); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  52% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(1.5deg); animation-timing-function: linear; }
+  66% { transform: translate(calc(var(--dx) + 1%), var(--dy)) scale(1.02) rotate(0deg); animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1); }
+  100% { transform: scale(var(--small)); }
+}
+@keyframes hs-burst {
+  0% { transform: scale(0.3); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translate(calc(var(--i) * 11px - 40px), calc(-50px + var(--i) * 13px)) scale(1.3); opacity: 0; }
+}
+@keyframes pj-swing {
+  from { transform: rotate(var(--a)); }
+  to { transform: rotate(var(--b)); }
+}
+@keyframes pb-bob {
+  from { transform: translate(0, var(--a)); }
+  to { transform: translate(0, var(--b)); }
+}
+@keyframes hs-drift {
+  from { transform: translate(var(--a), 0); }
+  to { transform: translate(var(--b), 0); }
+}
+@keyframes hs-dust {
+  from { transform: translate(0, 0); opacity: 0.7; }
+  to { transform: translate(-130px, -28px); opacity: 0; }
+}
+@keyframes hs-lane {
+  to { transform: translate(-300px, 0); }
+}
+@keyframes hs-sky {
+  to { transform: translate(-1600px, 0); }
+}
+@keyframes hs-enter {
+  from { transform: translate(-620px, 0); opacity: 0; }
+  to { transform: translate(0, 0); opacity: 1; }
+}
+/* Reduced motion: a still picture with the stallion already partly out of the frame. */
+@media (prefers-reduced-motion: reduce) {
+  .hs *,
+  .hs[data-pop] .hs-horse {
+    animation-play-state: paused !important;
+  }
+  .hs-enter,
+  .hs[data-pop] .hs-burst i,
+  .hs[data-pop] .hs-horse {
+    animation: none !important;
+  }
+  .hs .hs-horse {
+    transform: translate(var(--dx), var(--dy)) scale(1);
+  }
+}
+
+/* Booking buttons: the one bold colour used only for booking (Maya, 20 December 2026). */
+.book-btn {
+  background: #c6f432;
+  color: #1e1146;
+  text-decoration: none;
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+.book-btn:hover,
+.book-btn:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px -2px rgb(198 244 50 / 0.65), 0 2px 6px rgb(30 17 70 / 0.35);
+}
+.book-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 0 0 4px rgb(198 244 50 / 0.45);
+}
+.book-btn:focus-visible {
+  outline: 3px solid #1e1146;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-btn,
+  .book-btn:hover {
+    transform: none;
+    transition: none;
+  }
 }

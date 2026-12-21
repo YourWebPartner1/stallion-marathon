@@ -18,6 +18,7 @@ export function TrackerFields({
   prefix = "",
   idPrefix = "",
   inputClass,
+  lockAddOn = false,
 }: {
   pkg: Pkg;
   value: RunnerExtras;
@@ -27,6 +28,8 @@ export function TrackerFields({
   prefix?: string;
   idPrefix?: string;
   inputClass: string;
+  /** The add-on was already decided and paid (the details page after a quick booking): hide its tick box. */
+  lockAddOn?: boolean;
 }) {
   const n = needs(pkg);
   const picks = picksRequired(pkg, Boolean(value.addOn));
@@ -101,7 +104,7 @@ export function TrackerFields({
           />
         </div>
       )}
-      {n.addOn && (
+      {n.addOn && !lockAddOn && (
         <label className="flex items-start gap-3 text-base leading-[1.4] sm:col-span-2">
           <input
             type="checkbox"
@@ -129,7 +132,7 @@ export function TrackerFields({
               const full = left !== undefined && left <= 0;
               const disabled = !on && (full || chosen.length >= picks);
               return (
-                <label key={w} className={`flex cursor-pointer items-start justify-between gap-3 p-3 text-sm ${on ? "bg-[#c6f432] text-[#1e1146]" : "bg-navy"} ${disabled ? "cursor-not-allowed opacity-50" : ""}`}>
+                <label key={w} className={`flex cursor-pointer items-start justify-between gap-3 p-3 text-sm ${on ? "bg-[#f2b705] text-[#1e1146]" : "bg-navy"} ${disabled ? "cursor-not-allowed opacity-50" : ""}`}>
                   <span className="flex items-start gap-2">
                     <input
                       type="checkbox"

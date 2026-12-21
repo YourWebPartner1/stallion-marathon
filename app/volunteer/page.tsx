@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { NotYou } from "@/components/audience";
 import { ButtonLink } from "@/components/button-link";
 import { FactLedger } from "@/components/official-run";
 import { FormBand } from "@/components/form-band";
@@ -33,7 +32,7 @@ export default function VolunteerPage() {
               caption="roles, before and on race day"
               rows={[
                 { label: "Race day", value: "14 March 2027" },
-                { label: "Before race day", value: "January to March 2027" },
+                { label: "Before race day", value: "February to March 2027" },
                 { label: "Benefits", value: `${volunteerBenefits.length} perks` },
                 { label: "Sign up", value: "Form below" },
               ]}
@@ -44,7 +43,6 @@ export default function VolunteerPage() {
           <ButtonLink href="#join" size="large">
             Become a Volunteer
           </ButtonLink>
-          <NotYou current="/volunteer" />
         </div>
       </section>
 
@@ -87,7 +85,6 @@ export default function VolunteerPage() {
           <RegisterForm kind="volunteer" />
         </FormBand>
         <div className="mt-12">
-          <NotYou current="/volunteer" />
         </div>
       </section>
     </div>

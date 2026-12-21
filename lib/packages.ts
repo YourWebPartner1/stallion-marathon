@@ -77,3 +77,40 @@ export function priceOf(id: string) {
   const gst = Math.round(pkg.price * GST);
   return { pkg, gst, total: pkg.price + gst };
 }
+
+/**
+ * Booking links (developer guide 4.2): /book?run=virtual&distance=10,
+ * /book?run=race&distance=10&package=premium, /book?run=kids&distance=2, or the
+ * older /book?pkg=v-10. Returns the package id the address names, or "".
+ */
+export function pkgFromQuery(q: URLSearchParams): string {
+  const direct = q.get("pkg") ?? "";
+  if (direct) return direct;
+  const run = (q.get("run") ?? "").toLowerCase();
+  const km = parseInt(q.get("distance") ?? "", 10);
+  const tier = (q.get("package") ?? "").toLowerCase();
+  if (signaturePackages.some((p) => p.id === tier)) return tier;
+  if (!km) return "";
+  if (run === "virtual") return `v-${km}`;
+  if (run === "kids" || run === "stud") return `stud-${km}`;
+  if ((run === "race" || run === "race-day" || run === "official") && ["basic", "standard", "premium"].includes(tier)) return `${tier}-${km}`;
+  return "";
+}
+
+/** Which run the address names, even without a distance (opens that chapter). */
+export function runFromQuery(q: URLSearchParams): "" | "virtual" | "official" {
+  const run = (q.get("run") ?? "").toLowerCase();
+  if (run === "virtual") return "virtual";
+  if (["race", "race-day", "official", "kids", "stud", "vip"].includes(run)) return "official";
+  return "";
+}
+
+/** The address for a chosen package, so a refresh or a shared link keeps the choice. */
+export function queryForPkg(p: Pkg): string {
+  const km = p.id.split("-")[1];
+  if (p.id.startsWith("v-")) return `run=virtual&distance=${km}`;
+  if (p.kid) return `run=kids&distance=${km}`;
+  const tier = p.id.split("-")[0];
+  if (["basic", "standard", "premium"].includes(tier)) return `run=race&distance=${km}&package=${tier}`;
+  return `pkg=${p.id}`;
+}

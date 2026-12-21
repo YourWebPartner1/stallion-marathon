@@ -9,7 +9,7 @@ const ease = [0.16, 1, 0.3, 1] as const;
 const PAINT = ["#f2b705", "#c99400", "#ab71e3", "#3b1f8e"];
 
 // Where each pillar leads for more.
-const pillarLinks = ["/virtual-run", "/workshops", "/official-run#premium", "/giving-back"];
+const pillarLinks = ["/virtual-run", "/workshops", "/official-run#premium", "/about"];
 
 /**
  * For the ones who run on deadlines (redesign brief, scene 3): the headline, three

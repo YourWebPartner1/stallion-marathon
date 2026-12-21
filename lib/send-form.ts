@@ -1,6 +1,7 @@
+import { track } from "@/lib/analytics";
 import { site } from "@/lib/content";
 
-export type FormKind = "partner" | "organisation" | "volunteer" | "school";
+export type FormKind = "volunteer" | "school";
 export type FormResult = { via: "email"; inbox: string } | { via: "whatsapp"; link: string };
 
 /**
@@ -9,6 +10,7 @@ export type FormResult = { via: "email"; inbox: string } | { via: "whatsapp"; li
  * details instead, so no request is ever lost.
  */
 export async function sendForm(kind: FormKind, heading: string, lines: [string, string][], website = ""): Promise<FormResult> {
+  if (kind !== "volunteer") track("group_enquiry_submit", { form: kind });
   try {
     const res = await fetch("/api/forms", {
       method: "POST",

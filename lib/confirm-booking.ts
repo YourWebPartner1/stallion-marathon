@@ -7,6 +7,7 @@ import { receiptPdf } from "@/lib/receipt";
 import { groupPrice, type GroupRunner } from "@/lib/group";
 import { bibRangeFor, trackerPackage } from "@/lib/bibs";
 import { needs, pickableWorkshops } from "@/lib/package-logic";
+import { checkinUrl } from "@/lib/checkin";
 import { assignBib, loadGroup, markCouponUsed, saveBooking, type BookingRecord, orderRefunded } from "@/lib/store";
 
 const METHODS: Record<string, string> = {
@@ -64,6 +65,7 @@ async function groupOf(orderId: string) {
     stored.runners.map((r) => r.pkgId),
     stored.coupon,
     stored.runners.map((r) => Boolean(r.addOn)),
+    stored.runners.map((r) => r.price),
   );
   if (!prices) return null;
   const runners: GroupRunner[] = stored.runners.map((r, i) => ({
@@ -85,7 +87,23 @@ async function groupOf(orderId: string) {
     addOn: prices.lines[i].addOn || undefined,
   }));
   const coupon = stored.coupon && prices.discount > 0 ? { code: stored.coupon.code, label: stored.coupon.label, amount: prices.discount } : undefined;
-  return { runners, price: prices.price, gst: prices.gst, total: prices.total, coupon, addOns: prices.addOns, gstin: stored.gstin };
+  return {
+    runners,
+    price: prices.price,
+    gst: prices.gst,
+    total: prices.total,
+    coupon,
+    addOns: prices.addOns,
+    gstin: stored.gstin,
+    // Quick booking: what the runner sent later on /check-in, and whether that is still to come.
+    detailsDue: Boolean(stored.detailsDue && !stored.detailsAt),
+    detailsAt: stored.detailsAt,
+    waiverAt: stored.waiverAt,
+    referredBy: stored.referredBy,
+    utm: stored.utm,
+    school: stored.school,
+    later: { city: stored.city, emergency: stored.emergency, extra: stored.extra },
+  };
 }
 
 type Group = NonNullable<Awaited<ReturnType<typeof groupOf>>>;
@@ -94,7 +112,20 @@ function toBooking(order: CashfreeOrder, price: NonNullable<ReturnType<typeof pr
   const raw = order.order_tags ?? {};
   const first = group?.runners[0];
   // For a group, the first runner's own details come from the saved group.
-  const tags: Record<string, string | undefined> = first ? { ...raw, born: first.born, tshirt: first.tshirt, address: first.address } : raw;
+  const later: { city?: string; emergency?: string; extra?: string } = group?.later ?? {};
+  const tags: Record<string, string | undefined> = first
+    ? {
+        ...raw,
+        born: first.born,
+        tshirt: first.tshirt,
+        address: first.address,
+        guardian: first.guardian ?? raw.guardian,
+        // Details sent later on /check-in take the place of the (empty) ones from booking.
+        city: later.city ?? raw.city,
+        emergency: later.emergency ?? raw.emergency,
+        extra: [raw.extra, later.extra].filter(Boolean).join(", ") || undefined,
+      }
+    : raw;
   const c = order.customer_details ?? {};
   const details: [string, string][] = (
     [
@@ -115,7 +146,8 @@ function toBooking(order: CashfreeOrder, price: NonNullable<ReturnType<typeof pr
     paidAt: istTime(pay.payment_completion_time ?? pay.payment_time),
     paidIso: new Date(pay.payment_completion_time ?? pay.payment_time ?? Date.now()).toISOString(),
     bankRef: pay.bank_reference ?? "",
-    pkg: price.pkg,
+    // The package as priced when the order was made.
+    pkg: first?.pkg ?? price.pkg,
     gst: group?.gst ?? price.gst,
     total: group?.total ?? price.total,
     // Listed runner by runner only for a group; a single booking with a coupon keeps the simple layout.
@@ -130,6 +162,13 @@ function toBooking(order: CashfreeOrder, price: NonNullable<ReturnType<typeof pr
     phone: c.customer_phone ?? "",
     details,
     raw: { born: tags.born, city: tags.city, tshirt: tags.tshirt, address: tags.address, emergency: tags.emergency, extra: tags.extra },
+    detailsDue: group?.detailsDue || undefined,
+    detailsAt: group?.detailsAt,
+    waiverAt: group?.waiverAt,
+    referredBy: group?.referredBy,
+    utm: group?.utm,
+    school: group?.school,
+    checkinUrl: group?.detailsDue ? checkinUrl(order.order_id) : undefined,
   };
 }
 
@@ -227,6 +266,12 @@ export function toRecord(b: PaidBooking, at = b.paidIso): BookingRecord {
     workshops: workshopList(b.pkg, b.extras?.workshops),
     addOn: b.extras?.addOn ? true : undefined,
     gstin: b.gstin,
+    detailsDue: b.detailsDue || undefined,
+    detailsAt: b.detailsAt,
+    waiverAt: b.waiverAt,
+    referredBy: b.referredBy,
+    utm: b.utm,
+    school: b.school,
   };
 }
 

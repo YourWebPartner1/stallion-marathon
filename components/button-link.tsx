@@ -2,11 +2,9 @@ import Link from "next/link";
 import { Roll } from "@/components/roll";
 
 /**
- * Call-to-action button, identical to the header's "Book now": Electric Lime, bold small
- * spaced capitals, no arrow. On hover the letters roll up one by one while the
- * button fades to the page's ink colour (ivory on dark sections, navy on light
- * ones). The primary gold is always the bright brand gold. The ghost variant is
- * the same button as a gold outline.
+ * Call-to-action button. A booking link is lime with a small lift and glow (.book-btn in
+ * globals.css); every other button is gold and fades to the page's ink colour on hover.
+ * The ghost variant is a gold outline.
  */
 export function ButtonLink({
   href,
@@ -18,7 +16,7 @@ export function ButtonLink({
   href: string;
   children: string;
   variant?: "primary" | "ghost";
-  /** "large": the hero's Book Your Run, the most visible thing on the first screen (change brief, 30 November 2026). */
+  /** "large": the hero's Book Now, the most visible thing on the first screen (change brief, 30 November 2026). */
   size?: "normal" | "large";
   className?: string;
 }) {
@@ -26,9 +24,16 @@ export function ButtonLink({
     size === "large"
       ? "px-10 py-6 text-[1.2rem] shadow-[0_10px_30px_-8px_rgba(30,17,70,0.6)] sm:px-14 sm:text-[1.35rem]"
       : "px-8 py-[18px] text-[1rem] max-[420px]:px-5 sm:px-10";
+  // Lime is kept for booking buttons only (Maya, 20 December 2026); other buttons are gold.
+  if (variant === "primary" && /^\/(categories|book)\b/.test(href))
+    return (
+      <Link href={href} className={`cta book-btn flex items-center justify-center whitespace-nowrap ${scale} ${className}`}>
+        {children}
+      </Link>
+    );
   const look =
     variant === "primary"
-      ? "border border-[#c6f432] bg-[#c6f432] text-[#1e1146]"
+      ? "border border-[#f2b705] bg-[#f2b705] text-[#1e1146]"
       : "border border-gold text-gold";
   return (
     <Link

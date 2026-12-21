@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Accordion } from "@/components/accordion";
+import { FaqSearch } from "@/components/faq-search";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { Roll } from "@/components/roll";
 import { faqs, site } from "@/lib/content";
@@ -9,7 +10,7 @@ import { faqPage, jsonLd } from "@/lib/structured-data";
 export const metadata: Metadata = {
   alternates: { canonical: "/faq" },
   title: "FAQ",
-  description: "Answers about the Stallion Marathon virtual run, race day, workshops, challenges and payments.",
+  description: "Answers about the Stallion Marathon virtual run, race day, workshops and payments.",
 };
 
 /**
@@ -57,7 +58,9 @@ export default function FaqPage() {
             </ul>
           </nav>
 
-          <div className="flex flex-col gap-20 lg:col-span-9">
+          <div className="lg:col-span-9">
+            <FaqSearch groups={faqs}>
+            <div className="flex flex-col gap-20">
             {faqs.map((g, i) => (
               <section key={g.group} aria-labelledby={slug(g.group)}>
                 <h2
@@ -69,6 +72,8 @@ export default function FaqPage() {
                 <Accordion items={g.items} startIndex={starts[i]} />
               </section>
             ))}
+            </div>
+            </FaqSearch>
           </div>
         </div>
       </section>

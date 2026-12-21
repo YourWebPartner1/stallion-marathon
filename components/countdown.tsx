@@ -35,7 +35,7 @@ function useNow() {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-const ORDER: TimerSpec[] = [timers.virtual, timers.winners, timers.race];
+const ORDER: TimerSpec[] = [timers.virtual, timers.race];
 
 /** The next upcoming date only, switching automatically as each one passes. Shown in the site menu. */
 export function NextCountdown({

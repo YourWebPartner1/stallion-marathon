@@ -7,6 +7,8 @@ const listeners = new Set<() => void>();
 export function markIntroReady() {
   if (ready) return;
   ready = true;
+  // CSS entrances on pages opened from now on start without the opening crest's wait.
+  document.documentElement.dataset.introDone = "";
   for (const f of [...listeners]) f();
 }
 

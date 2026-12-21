@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Crest } from "@/components/logo";
+import { Logo } from "@/components/logo";
 import { holdIntro, markIntroReady } from "@/lib/intro";
 
 // The site's four curtain colours, each sheet arriving at its own tilt, navy last.
@@ -98,6 +98,8 @@ export function PageTransition() {
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
       if (url.pathname === location.pathname) return;
+      // Book Now goes straight to the packages, and a package straight to its form (Maya, 20 December 2026).
+      if (/^\/(categories|book)$/.test(url.pathname) && a.classList.contains("book-btn")) return;
       // Old addresses that redirect keep the same motion; the path check above only skips this page.
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       e.preventDefault();
@@ -131,7 +133,7 @@ export function PageTransition() {
         >
           {i === SHEETS.length - 1 && (
             <span data-mark className="block" style={{ clipPath: "inset(100% 0 0 0)" }}>
-              <Crest height={170} className="bg-[#f2b705]" />
+              <Logo height={120} className="w-[min(400px,80vw)]" />
             </span>
           )}
         </div>

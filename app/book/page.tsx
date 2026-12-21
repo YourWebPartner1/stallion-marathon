@@ -8,11 +8,11 @@ import { bookingSteps, hasBookMyShow } from "@/lib/content";
 export const metadata: Metadata = {
   alternates: { canonical: "/book" },
   title: "Book Now",
-  description: "Book the Stallion Virtual Run (19 to 26 January 2027) or Race Day at Gachibowli Stadium on 14 March 2027. Choose your distance or package and send your booking.",
+  description: "Book the Stallion Virtual Run (1 to 7 February 2027) or Race Day at Gachibowli Stadium on 14 March 2027. Choose your distance or package and send your booking.",
 };
 
 // Short labels for the five booking steps; the sentences are the confirmed wording.
-const stepLabels = ["Chapter", "Distance", "Details", "Pay", "Confirm"];
+const stepLabels = ["Run", "Package", "Details", "Pay", "Confirm"];
 
 /**
  * Book Now: heading, the booking form (chapter, package, details, price with
@@ -23,20 +23,15 @@ export default function BookPage() {
     <div className="theme-light bg-navy text-ink">
       {/* Maya (5 December 2026): "the booking forms are amazing but I couldn't even find them".
           The form now comes first, under a short title, instead of two screens down. */}
-      <section id="booking" aria-labelledby="booking-title" className="scroll-mt-28 px-[max(20px,2.78vw)] pb-16 pt-[clamp(128px,10vw,160px)]">
-        <div className="mb-8 flex flex-col gap-3 border-b border-ink pb-8 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
-          <div className="flex flex-col gap-2">
-            <p className="label m-0 text-gold">Stallion Marathon, Chapter I</p>
-            <h1 id="booking-title" className="display m-0 text-[clamp(40px,4vw,72px)] leading-none tracking-[-0.02em]">
-              Book your run
-            </h1>
-          </div>
-          <p className="m-0 max-w-xl text-base leading-[1.4] text-ink/70 lg:text-right">
-            Virtual Run from ₹599 · Race Day from ₹455.{" "}
+      <section id="booking" aria-labelledby="booking-title" className="scroll-mt-28 px-[max(20px,2.78vw)] pb-16 pt-[116px] sm:pt-[124px]">
+        <div className="mb-5 flex flex-col gap-1.5">
+          <h1 id="booking-title" className="display m-0 text-[clamp(40px,4vw,68px)] leading-none tracking-[-0.02em]">
+            Book your place
+          </h1>
+          <p className="m-0 text-lg leading-[1.4] text-ink/80">
             {process.env.NEXT_PUBLIC_CASHFREE_MODE
-              ? "Choose your run and package, add your details, then pay securely online."
-              : "Choose your run and package, add your details, and send. Our team confirms with a payment link."}{" "}
-            All prices exclude GST.
+              ? "Three details, then pay. No account needed."
+              : "Three details, then send. Our team replies with a payment link. No account needed."}
           </p>
         </div>
         <BookingForm />

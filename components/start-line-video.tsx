@@ -72,7 +72,7 @@ export function StartLineVideo() {
               type="button"
               onClick={toggleSound}
               aria-pressed={sound}
-              className="label absolute bottom-2 right-2 flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 bg-[#1e1146]/80 px-3 py-2 sm:px-4 text-[0.8rem] text-[#f8f3fe] backdrop-blur transition-colors duration-300 hover:bg-[#c6f432] hover:text-[#1e1146] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c6f432] sm:bottom-4 sm:right-4"
+              className="label absolute bottom-2 right-2 flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 bg-[#1e1146]/80 px-3 py-2 sm:px-4 text-[0.8rem] text-[#f8f3fe] backdrop-blur transition-colors duration-300 hover:bg-[#f2b705] hover:text-[#1e1146] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2b705] sm:bottom-4 sm:right-4"
             >
               <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none" />

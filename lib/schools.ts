@@ -87,7 +87,7 @@ export const stillOpen = [
 export const schoolGroupEntry = [
   "Tell us in the registration form how many students want to run, and we'll arrange the group entry with your coordinator.",
   "One booking for the whole group, with each student's name on their BIB.",
-  "Students can also join the Virtual Run, 19 to 26 January 2027, from home or the school ground.",
+  "Students can also join the Virtual Run, 1 to 7 February 2027, from home or the school ground.",
 ];
 
 export const schoolSafety = [

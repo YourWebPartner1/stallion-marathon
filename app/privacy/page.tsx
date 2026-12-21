@@ -16,24 +16,31 @@ export default function PrivacyPage() {
       word="Privacy"
       title="Privacy policy"
       intro="This explains what information we collect when you book and how we use it."
-      updated="November 2026"
+      updated="December 2026"
+      summary={[
+        "We collect only what we need to run your booking: who you are, how to reach you, and where to send your medal.",
+        "Card and UPI details go straight to Cashfree; we never see them.",
+        "Only our team can see your details, and we use them only for the event.",
+        "Website forms are emailed to our team, and you get a copy.",
+      ]}
       sections={[
         {
           heading: "What we collect",
           body: [
-            "When you book we ask for your name, date of birth, gender, phone number, email, city, chosen distance, T-shirt size where applicable, delivery address for your medal and goodie bag, an emergency contact, your organisation's name if you are part of a Sector Challenge, and your acceptance of the participant waiver.",
+            "When you book we ask for your name, date of birth, gender, phone number, email, city, chosen distance, T-shirt size where applicable, delivery address for your medal and goodie bag, an emergency contact, your organisation's name if you are part of a Sector Challenge, and your acceptance of the participant waiver, with the time you accepted it.",
           ],
         },
         {
           heading: "How we use it",
           body: [
-            "To manage your booking, deliver your medal and goodie bag, publish results, run the Sector Challenges, contact you about the event and reach your emergency contact if needed.",
+            "To manage your booking, deliver your medal and goodie bag, publish results, contact you about the event and reach your emergency contact if needed.",
+            "If you start a booking and do not finish paying, we may email you once to help you finish it. Booked runners also get reminder emails before their run.",
           ],
         },
         {
           heading: "Forms and seat requests",
           body: [
-            "The volunteer, Sector Challenge and Schools & Colleges forms, and workshop seat requests, turn your answers into a WhatsApp message to us, which you send yourself. This website does not store them. We use them only to contact you about what you asked for. WhatsApp's own privacy policy also applies.",
+            "The volunteer and Schools & Colleges forms are emailed to our team inbox, and we email you a copy of what you sent. If email is not working, the form opens WhatsApp with your answers instead, which you send yourself. Workshop seat requests are sent on WhatsApp. This website does not store your form answers in a database. We use them only to contact you about what you asked for. WhatsApp's own privacy policy also applies when you use it.",
           ],
         },
         {
@@ -41,6 +48,18 @@ export default function PrivacyPage() {
           body: [
             "Online payments on this website are processed by Cashfree Payments. Your card, UPI or bank details go straight to Cashfree and are never seen or stored by us. We receive the payment confirmation and the booking details you entered, to manage your place. Cashfree's own privacy policy also applies.",
             "When you book, online or by WhatsApp request, we keep the booking details you entered (name, contact details, date of birth, T-shirt size, delivery address, emergency contact) and, for online payments, the payment confirmation, in a secure database. Only our team can see them, behind a password, and we use them only to manage your place, deliveries and race-day arrangements.",
+          ],
+        },
+        {
+          heading: "Cookies, visit statistics and ads",
+          body: [
+            "If you arrive from one of our ads or shared links, we keep that link's campaign tag (for example \"instagram / ad / early-bird\") in a small cookie for 90 days and save it with your booking, so we know which posts bring runners. It never includes your name or contact details.",
+            "Invite pages (/r/…) keep a cookie for 30 days so a booking can count for the runner who invited you. My Run keeps you signed in with a cookie for 30 days.",
+            ...(process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID
+              ? [
+                  "We use Google Analytics and the Meta Pixel to count visits and see which pages and ads work, such as which run people choose and when a booking is paid. They do not receive your name, email or phone number. Their own privacy policies apply.",
+                ]
+              : []),
           ],
         },
         // Only once BookMyShow is a real booking option.

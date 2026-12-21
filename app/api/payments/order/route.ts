@@ -1,3 +1,5 @@
+import { schoolFromCookie } from "@/lib/schools-groups";
+import { utmFromCookie } from "@/lib/analytics";
 import { isMinor, parentConsentNote, validDob } from "@/lib/age";
 import { randomBytes } from "node:crypto";
 import { reportError } from "@/lib/monitor";
@@ -8,8 +10,9 @@ import type { CouponRule } from "@/lib/coupons";
 import { ADULT_SIZES, extraProblem, groupPrice, MAX_RUNNERS, type ExtraRunner } from "@/lib/group";
 import { extrasProblem, needs, readRunnerExtras, relevantExtras, hasPin } from "@/lib/package-logic";
 import { seatsLeft } from "@/lib/workshop-seats";
+import { placesProblem } from "@/lib/inventory";
 import { priceOf } from "@/lib/packages";
-import { groupsAvailable, saveGroup } from "@/lib/store";
+import { getReferrer, getSchool, groupsAvailable, saveGroup, saveStarted } from "@/lib/store";
 import { allow, clientIp, tooMany } from "@/lib/rate-limit";
 
 /** How long a started payment stays open. */
@@ -51,9 +54,14 @@ export async function POST(request: Request) {
   if (!groupsAvailable()) return Response.json({ error: "Online payment is not available just yet. Please try again shortly, or message us on WhatsApp." }, { status: 503 });
 
   const text = (k: string, max = 250) => String(body[k] ?? "").trim().slice(0, max);
+  // Quick booking (Maya, 6 December 2026): only name, phone and email now; the rest is
+  // filled after payment on /check-in, where the same checks run.
+  const quick = body.quick === true;
   // Runners under 18 on race day must confirm a parent or guardian's permission.
-  if (!validDob(text("dob", 20))) return Response.json({ error: "Please enter a valid date of birth." }, { status: 400 });
-  const minor = isMinor(text("dob", 20));
+  if (!quick && !validDob(text("dob", 20))) return Response.json({ error: "Please enter a valid date of birth." }, { status: 400 });
+  const minor = text("dob", 20) ? isMinor(text("dob", 20)) : false;
+  if (text("consent", 5) !== "on")
+    return Response.json({ error: "Please tick the box to accept the participant waiver, terms and refund policy." }, { status: 400 });
   if (minor && text("parentConsent", 5) !== "on")
     return Response.json({ error: "Please tick the parent or guardian permission box." }, { status: 400 });
   const name = text("name", 100);
@@ -79,10 +87,10 @@ export async function POST(request: Request) {
   const runnerExtras = [readRunnerExtras(body), ...rawExtras.slice(0, extras.length).map((x) => readRunnerExtras(x ?? {}))].map((x, i) => relevantExtras(runnerPkgs[i], x));
   for (const [i, p] of runnerPkgs.entries()) {
     if (needs(p).application) return Response.json({ error: `Runner ${i + 1}: Black Stallion VIP is by application, not online payment.` }, { status: 400 });
-    const problem = extrasProblem(p, runnerExtras[i], ADULT_SIZES);
+    const problem = quick ? "" : extrasProblem(p, runnerExtras[i], ADULT_SIZES);
     if (problem) return Response.json({ error: `${i ? `Runner ${i + 1}: please` : "Please"} check ${problem}.` }, { status: 400 });
   }
-  if (price.pkg.address && !hasPin(text("address", 400))) return Response.json({ error: "Please add the 6-digit PIN code of the delivery address." }, { status: 400 });
+  if (!quick && price.pkg.address && !hasPin(text("address", 400))) return Response.json({ error: "Please add the 6-digit PIN code of the delivery address." }, { status: 400 });
   // Workshop seats: refuse a pick that is already full.
   const wanted = new Map<string, number>();
   for (const x of runnerExtras) for (const w of x.workshops ?? []) wanted.set(w, (wanted.get(w) ?? 0) + 1);
@@ -92,6 +100,9 @@ export async function POST(request: Request) {
   }
   // A coupon code, checked here again (never trust the browser's discount).
   const pkgIds = [price.pkg.id, ...extras.map((x) => x.pkg)];
+  // Sold out, or not enough places left for the whole group (developer guide 6).
+  const full = await placesProblem(pkgIds).catch(() => null);
+  if (full) return Response.json({ error: full }, { status: 409 });
   let rule: CouponRule | null = null;
   if (text("coupon", 40)) {
     const checked = await checkCoupon(text("coupon", 40), pkgIds);
@@ -100,6 +111,16 @@ export async function POST(request: Request) {
   }
   const group = groupPrice(pkgIds, rule, runnerExtras.map((x) => Boolean(x.addOn)));
   if (!group) return Response.json({ error: "Please choose a package." }, { status: 400 });
+
+  // Came through a runner's invite page (/r/<code>)? Not counted when people invite themselves.
+  const via = (request.headers.get("cookie") ?? "").match(/(?:^|;\s*)sm_ref=([a-z0-9]{4,12})/)?.[1];
+  const referrer = via ? await getReferrer(via).catch(() => null) : null;
+  const referredBy = referrer && referrer.email !== email.toLowerCase() ? referrer.code : undefined;
+
+  // Came through a school's link (/s/<code>)? Counted for that school; its name fills "Organisation" if left empty.
+  const schoolCode = schoolFromCookie(request.headers.get("cookie"));
+  const school = schoolCode ? await getSchool(schoolCode).catch(() => null) : null;
+  const organisation = text("organisation", 120) || school?.name || "";
 
   const ref = /^SM-[A-Z0-9]{2,12}$/.test(text("ref", 20)) ? text("ref", 20) : "SM-WEB";
   // Unique per attempt, so trying again after a failed payment starts a fresh order.
@@ -117,7 +138,7 @@ export async function POST(request: Request) {
     tshirt: text("tshirt", 20),
     address: text("address", 255),
     emergency: join(text("emergency", 120), text("emergencyPhone", 20)),
-    extra: join(minor ? parentConsentNote : "", text("organisation", 120) && `Organisation: ${text("organisation", 120)}`, text("notes", 200) && `Notes: ${text("notes", 200)}`),
+    extra: join(minor ? parentConsentNote : "", organisation && `Organisation: ${organisation}`, text("notes", 200) && `Notes: ${text("notes", 200)}`),
   };
   {
     // The runners live in the bookings database; the order notes keep the essentials.
@@ -141,11 +162,18 @@ export async function POST(request: Request) {
       const mainAddress = text("address", 400);
       await saveGroup(orderId, {
         createdAt: new Date().toISOString(),
+        waiverAt: new Date().toISOString(),
+        referredBy,
+        utm: utmFromCookie(request.headers.get("cookie")),
+        school: school?.code,
+        // Details still to come on /check-in.
+        detailsDue: quick || undefined,
         coupon: rule ?? undefined,
         gstin: text("gstin", 120) || undefined,
         runners: [
           {
             pkgId: price.pkg.id,
+            price: price.pkg.price,
             name,
             guardian: text("guardian", 100) || undefined,
             born: join(text("dob", 20), text("gender", 30)),
@@ -158,6 +186,7 @@ export async function POST(request: Request) {
             return {
               ...runnerExtras[i + 1],
               pkgId: x.pkg,
+              price: p.price,
               name: x.name,
               // A child in the group: the person booking is their parent or guardian.
               guardian: p.kid ? text("guardian", 100) || name : undefined,
@@ -188,6 +217,17 @@ export async function POST(request: Request) {
       },
     });
     if (!order.payment_session_id) throw new Error("no payment_session_id");
+    // Remembered for one reminder email if the payment is not finished (never stops the payment).
+    await saveStarted({
+      orderId: order.order_id,
+      ref,
+      name: body.guardian ? text("guardian", 100) : name,
+      email,
+      pkgId: price.pkg.id,
+      pkgName: extras.length ? `${extras.length + 1} runners` : price.pkg.name,
+      total: group.total,
+      at: new Date().toISOString(),
+    }).catch(() => {});
     console.log(`[payments] order ${order.order_id} created: ${extras.length ? `group of ${extras.length + 1}` : price.pkg.id} ₹${group.total}`);
     return Response.json({ orderId: order.order_id, sessionId: order.payment_session_id, mode: keys.mode, total: group.total });
   } catch (err) {

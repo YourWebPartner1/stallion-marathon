@@ -5,13 +5,10 @@ import { allow, clientIp } from "@/lib/rate-limit";
 
 /**
  * The website forms (Maya's change brief, 30 November 2026: "forms go to the
- * right inbox"). Each form's answers are emailed to its team inbox:
- * company enquiries to sponsors@, everything else to support@. The visitor's
- * email, when given, is set as Reply-To so the team can answer directly.
+ * right inbox"). Each form's answers are emailed
+ * to support@. The visitor's email, when given, is set as Reply-To so the team can answer directly.
  */
 const INBOX = {
-  partner: { to: () => site.sponsorEmail, title: "Company partnership enquiry" },
-  organisation: { to: teamAddress, title: "Sector Challenge registration" },
   volunteer: { to: teamAddress, title: "Volunteer sign-up" },
   school: { to: teamAddress, title: "Schools & Colleges registration" },
 } as const;
@@ -56,6 +53,19 @@ export async function POST(request: Request) {
     const result = await sendMail({ to: inbox.to(), subject: `Website: ${inbox.title} from ${who}`.slice(0, 160), text, html, replyTo });
     // Without email set up (local testing) the visitor is sent to WhatsApp instead.
     if (!result.sent) return Response.json({ ok: false, reason: "mail-off" });
+    // A short confirmation to the visitor (developer guide 3.7). Never stops the form if it fails.
+    if (replyTo) {
+      const thanks = `Thank you, ${who}. We have received your ${inbox.title.toLowerCase().replace("schools & colleges", "Schools & Colleges")} and our team will get back to you soon.`;
+      await sendMail({
+        to: replyTo,
+        subject: `We got it: your ${inbox.title} for Stallion Marathon`.slice(0, 160),
+        text: [thanks, "", "What you sent us:", ...lines.map(([k, v]) => `${k}: ${v}`), "", `Questions? Write to ${site.email} or WhatsApp ${site.whatsappDisplay}.`, "", "How's your horsepower?", "Team Stallion Marathon"].join("\n"),
+        html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#1e1146"><p>${esc(thanks)}</p><p style="color:#6b5a99;margin:16px 0 6px">What you sent us:</p><table cellpadding="6" style="border-collapse:collapse">${lines
+          .map(([k, v]) => `<tr><td style="color:#6b5a99;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`)
+          .join("")}</table><p>Questions? Write to <a href="mailto:${site.email}">${site.email}</a> or WhatsApp ${esc(site.whatsappDisplay)}.</p><p style="font-style:italic;color:#6b5a99">How's your horsepower?<br>Team Stallion Marathon</p></div>`,
+        replyTo: inbox.to(),
+      }).catch(() => {});
+    }
     return Response.json({ ok: true, inbox: inbox.to() });
   } catch (err) {
     await reportError({ source: "server", path: "/api/forms", message: `Could not email a ${kind} form: ${err instanceof Error ? err.message : err}` });

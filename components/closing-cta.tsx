@@ -6,7 +6,7 @@ import { bookHref, site } from "@/lib/content";
 
 /**
  * The document's final call to action, last before the footer: "Chapter I
- * starts now." edge to edge, the tagline, and the Book your run button.
+ * starts now." edge to edge, the tagline, and the Book Now button.
  */
 export function ClosingCta() {
   return (
@@ -20,7 +20,7 @@ export function ClosingCta() {
       <p className="display m-0 text-[clamp(28px,2.83vw,54px)] leading-[1.1] tracking-[-0.02em] text-gold">
         How&rsquo;s your horsepower?
       </p>
-      <ButtonLink href={bookHref}>Book your run, from ₹599</ButtonLink>
+      <ButtonLink href={bookHref}>Book Now</ButtonLink>
       <p className="m-0 text-base text-ink/70">
         Questions?{" "}
         <a href={`tel:+91${site.phone}`} className="underline underline-offset-4 hover:text-gold">
