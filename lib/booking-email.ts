@@ -23,7 +23,7 @@ export type PaidBooking = {
   /** Bib number for a single Race Day booking, once paid (groups: on each runner). */
   bib?: number;
   /** The first (or only) runner's tracker fields, the add-ons total and the GSTIN line. */
-  extras?: { distance?: string; shorts?: string; pickup?: string; health?: string; workshops?: string[]; addOn?: number };
+  extras?: { distance?: string; shorts?: string; pickup?: string; health?: string; workshops?: string[]; addOn?: number; attend?: string };
   addOns?: number;
   gstin?: string;
   /** Coupon used, and the rupees it took off the package prices in total. */
@@ -105,7 +105,7 @@ export function extraBits(x: Extras) {
   return [
     x.distance ? `runs ${x.distance}` : "",
     x.workshops?.length ? `workshops: ${x.workshops.join(", ")}` : "",
-    x.addOn ? `workshop add-on ${rupees(x.addOn)}` : "",
+    x.addOn ? `extra workshops ${rupees(x.addOn)}` : "",
     x.shorts ? `shorts ${x.shorts}` : "",
     x.pickup ? `pick-up: ${x.pickup}` : "",
     x.health ? `health check: ${x.health}` : "",
@@ -134,7 +134,7 @@ export function runnerEmail(b: PaidBooking) {
           ["Package price", rupees(b.pkg.price)],
           ...extraRows(b.extras),
         ] as [string, string][])),
-    ...(b.addOns ? ([["Workshop add-on", rupees(b.addOns)]] as [string, string][]) : []),
+    ...(b.addOns ? ([["Extra workshops", rupees(b.addOns)]] as [string, string][]) : []),
     ...(b.coupon ? ([[`Discount (${b.coupon.code})`, `- ${rupees(b.coupon.amount)}`]] as [string, string][]) : []),
     ["GST (18%)", rupees(b.gst)],
     ["Total paid", rupees(b.total)],
@@ -194,7 +194,7 @@ export function teamEmail(b: PaidBooking, to: string) {
     ...(group.length
       ? group
       : ([["Package", `${b.pkg.name} (${b.pkg.detail}), ${b.pkg.chapter === "virtual" ? "Virtual Run" : "Race Day"}`], ...extraRows(b.extras)] as [string, string][])),
-    ["Amount", `${rupees(b.total - b.gst)} + GST ${rupees(b.gst)} = ${rupees(b.total)}${b.addOns ? ` (includes workshop add-on ${rupees(b.addOns)})` : ""}`],
+    ["Amount", `${rupees(b.total - b.gst)} + GST ${rupees(b.gst)} = ${rupees(b.total)}${b.addOns ? ` (includes extra workshops ${rupees(b.addOns)})` : ""}`],
     ...(b.gstin ? ([["Company and GSTIN", b.gstin]] as [string, string][]) : []),
     ...(b.coupon ? ([["Coupon", `${b.coupon.code} (${b.coupon.label}): ${rupees(b.coupon.amount)} off`]] as [string, string][]) : []),
     [group.length ? "Booked by" : "Runner", b.runner],

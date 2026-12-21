@@ -15,7 +15,7 @@ const steps = ["Choose your package", "Add your name, phone and email", "Check t
 const more = [
   { href: "/virtual-run", title: "How the Virtual Run works", body: "Dates, proof of your run and delivery" },
   { href: "/official-run", title: "About Race Day", body: "Venue, distances and the stallion start" },
-  { href: "/prizes", title: "Prizes", body: "First, second and third in every distance" },
+  { href: "/prizes", title: "Prizes", body: "Race Day: first, second and third in every distance" },
   { href: "/faq", title: "Questions", body: "Booking, refunds, medals and more" },
 ];
 

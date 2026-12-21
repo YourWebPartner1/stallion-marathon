@@ -6,7 +6,7 @@ import { reportError } from "@/lib/monitor";
 import { receiptPdf } from "@/lib/receipt";
 import { groupPrice, type GroupRunner } from "@/lib/group";
 import { bibRangeFor, trackerPackage } from "@/lib/bibs";
-import { needs, pickableWorkshops } from "@/lib/package-logic";
+import { ADD_ON_PRICE, needs, pickableWorkshops } from "@/lib/package-logic";
 import { checkinUrl } from "@/lib/checkin";
 import { assignBib, loadGroup, markCouponUsed, saveBooking, type BookingRecord, orderRefunded } from "@/lib/store";
 
@@ -64,7 +64,7 @@ async function groupOf(orderId: string) {
   const prices = groupPrice(
     stored.runners.map((r) => r.pkgId),
     stored.coupon,
-    stored.runners.map((r) => Boolean(r.addOn)),
+    stored.runners.map((r) => r.addOn),
     stored.runners.map((r) => r.price),
   );
   if (!prices) return null;
@@ -84,6 +84,7 @@ async function groupOf(orderId: string) {
     pickup: r.pickup,
     health: r.health,
     workshops: r.workshops,
+    attend: r.attend,
     addOn: prices.lines[i].addOn || undefined,
   }));
   const coupon = stored.coupon && prices.discount > 0 ? { code: stored.coupon.code, label: stored.coupon.label, amount: prices.discount } : undefined;
@@ -153,7 +154,7 @@ function toBooking(order: CashfreeOrder, price: NonNullable<ReturnType<typeof pr
     // Listed runner by runner only for a group; a single booking with a coupon keeps the simple layout.
     runners: group && group.runners.length > 1 ? group.runners : undefined,
     coupon: group?.coupon,
-    extras: first ? { distance: first.distance, shorts: first.shorts, pickup: first.pickup, health: first.health, workshops: first.workshops, addOn: first.addOn } : undefined,
+    extras: first ? { distance: first.distance, shorts: first.shorts, pickup: first.pickup, health: first.health, workshops: first.workshops, addOn: first.addOn, attend: first.attend } : undefined,
     addOns: group?.addOns || undefined,
     gstin: group?.gstin,
     runner: tags.runner || c.customer_name || "",
@@ -264,7 +265,8 @@ export function toRecord(b: PaidBooking, at = b.paidIso): BookingRecord {
     pickup: b.extras?.pickup,
     health: b.extras?.health,
     workshops: workshopList(b.pkg, b.extras?.workshops),
-    addOn: b.extras?.addOn ? true : undefined,
+    addOn: b.extras?.addOn ? Math.round(b.extras.addOn / ADD_ON_PRICE) : undefined,
+    attend: b.extras?.attend,
     gstin: b.gstin,
     detailsDue: b.detailsDue || undefined,
     detailsAt: b.detailsAt,
@@ -315,7 +317,8 @@ export async function recordPaid(b: PaidBooking, paidAtIso?: string) {
         pickup: r.pickup,
         health: r.health,
         workshops: workshopList(r.pkg, r.workshops),
-        addOn: r.addOn ? true : undefined,
+        addOn: r.addOn ? Math.round(r.addOn / ADD_ON_PRICE) : undefined,
+        attend: r.attend,
       });
     }
   } catch (err) {

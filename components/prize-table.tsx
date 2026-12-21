@@ -4,6 +4,8 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { prizes } from "@/lib/prizes";
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+/** A Standard box for a Premium-only distance (33, 42 and 50 km). */
+const amount = (n: number | null) => (n === null ? <span className="text-base font-normal text-[#1e1146]/50">Premium only</span> : rupees(n));
 const GROUPS = [
   ["men", "Men"],
   ["women", "Women"],
@@ -53,9 +55,9 @@ export function PrizeTable() {
               <th scope="row" className={`${line} bg-[#f2b705] px-4 py-3.5 text-left text-[1.5rem] font-extrabold tabular-nums`}>
                 {p.km}K
               </th>
-              <td className={cell}>{rupees(p.men.standard)}</td>
+              <td className={cell}>{amount(p.men.standard)}</td>
               <td className={cell}>{rupees(p.men.premium)}</td>
-              <td className={cell}>{rupees(p.women.standard)}</td>
+              <td className={cell}>{amount(p.women.standard)}</td>
               <td className={cell}>{rupees(p.women.premium)}</td>
             </tr>
           ))}
@@ -107,7 +109,7 @@ export function PrizeTable() {
                     <th scope="row" className={`${line} bg-[#f2b705] px-3 py-3 text-left text-xl font-extrabold tabular-nums`}>
                       {p.km}K
                     </th>
-                    <td className={`${line} px-3 py-3 text-right text-lg font-semibold tabular-nums`}>{rupees(p[k].standard)}</td>
+                    <td className={`${line} px-3 py-3 text-right text-lg font-semibold tabular-nums`}>{amount(p[k].standard)}</td>
                     <td className={`${line} px-3 py-3 text-right text-lg font-semibold tabular-nums`}>{rupees(p[k].premium)}</td>
                   </tr>
                 ))}

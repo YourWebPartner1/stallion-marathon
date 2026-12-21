@@ -91,7 +91,7 @@ function Card({ card }: { card: PackageCard }) {
             </div>
           </fieldset>
         ) : (
-          <p className="m-0 flex min-h-11 items-center text-[0.95rem] font-semibold">Any race distance, 5 to 21 km</p>
+          <p className="m-0 flex min-h-11 items-center text-[0.95rem] font-semibold">Any race distance, 5 to 50 km</p>
         )}
         <div className="flex flex-1 flex-col gap-2.5 border-t border-[#3b1f8e]/20 pt-4">
           <p className="m-0 text-[0.95rem] font-semibold">What you get</p>

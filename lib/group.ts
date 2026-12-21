@@ -1,5 +1,5 @@
 import { discountFor, type CouponRule } from "@/lib/coupons";
-import { ADD_ON_PRICE, needs, hasPin } from "@/lib/package-logic";
+import { ADD_ON_PRICE, extraCount, hasPin } from "@/lib/package-logic";
 import { GST, priceOf, type Pkg } from "@/lib/packages";
 
 /**
@@ -35,6 +35,7 @@ export type GroupRunner = {
   health?: string;
   workshops?: string[];
   addOn?: number;
+  attend?: string;
   gst: number;
   total: number;
 };
@@ -44,7 +45,7 @@ export type GroupRunner = {
  * booking. The discount comes off each eligible runner's price; GST is 18% of
  * what remains, rounded per runner (as for single bookings).
  */
-export function groupPrice(pkgIds: string[], coupon?: CouponRule | null, addOns?: boolean[], locked?: (number | undefined)[]) {
+export function groupPrice(pkgIds: string[], coupon?: CouponRule | null, addOns?: (number | boolean | undefined)[], locked?: (number | undefined)[]) {
   const pkgs = pkgIds.map((id) => priceOf(id)?.pkg);
   if (pkgs.some((p) => !p)) return null;
   // `locked`: each runner's price when the order was made, so a price changed later never breaks that payment.
@@ -52,8 +53,8 @@ export function groupPrice(pkgIds: string[], coupon?: CouponRule | null, addOns?
     const pkg = locked?.[i] != null ? { ...current, price: locked[i]! } : current;
     const discount = discountFor(coupon, pkg);
     const net = pkg.price - discount;
-    // The workshop add-on (Basic only): its own price, not touched by coupons, with GST like everything else.
-    const addOn = addOns?.[i] && needs(pkg).addOn ? ADD_ON_PRICE : 0;
+    // Extra workshops (Race Day, ₹200 each): their own price, not touched by coupons, with GST like everything else.
+    const addOn = extraCount(pkg, addOns?.[i]) * ADD_ON_PRICE;
     const gst = Math.round((net + addOn) * GST);
     return { pkg, price: pkg.price, discount, net, addOn, gst, total: net + addOn + gst };
   });

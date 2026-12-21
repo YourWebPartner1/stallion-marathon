@@ -119,7 +119,7 @@ export async function receiptPdf(b: PaidBooking): Promise<Uint8Array> {
         y -= 12;
       }
       if (r.addOn) {
-        text("Workshop add-on", M + 10, y, 9);
+        text("Extra workshops", M + 10, y, 9);
         right(money(r.addOn), width - M - 10, y, 9);
         y -= 15;
       }
@@ -138,7 +138,7 @@ export async function receiptPdf(b: PaidBooking): Promise<Uint8Array> {
       y -= 16;
     }
     if (b.addOns) {
-      text("Workshop add-on", M + 10, y, 10);
+      text("Extra workshops", M + 10, y, 10);
       right(money(b.addOns), width - M - 10, y, 10);
       y -= 20;
     }

@@ -1,8 +1,43 @@
 "use client";
 
 import { ADULT_SIZES } from "@/lib/group";
-import { ADD_ON_PRICE, needs, pickableWorkshops, picksRequired, raceDistances, type RunnerExtras } from "@/lib/package-logic";
+import { ADD_ON_PRICE, attendOptions, extraCount, maxExtras, needs, pickableWorkshops, picksRequired, raceDistances, type RunnerExtras } from "@/lib/package-logic";
 import type { Pkg } from "@/lib/packages";
+
+/**
+ * Extra workshops at ₹200 + GST each (Maya, 21 December 2026): a small counter
+ * on the booking form. Which workshops is chosen later, at web check-in.
+ */
+export function ExtraWorkshops({ pkg, value, onChange, prefix = "" }: { pkg: Pkg; value: unknown; onChange: (n: number) => void; prefix?: string }) {
+  const n = needs(pkg);
+  const max = maxExtras(pkg);
+  if (!n.addOn || max < 1) return null;
+  const count = extraCount(pkg, value);
+  const free = n.picks === "all" ? 0 : n.picks;
+  const btn =
+    "flex size-11 cursor-pointer items-center justify-center border-2 border-[#3b1f8e] bg-white text-xl font-bold text-[#3b1f8e] disabled:cursor-not-allowed disabled:opacity-40";
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border border-[#3b1f8e]/25 px-4 py-3 sm:col-span-2">
+      <p className="m-0 text-base leading-[1.4]">
+        {prefix}Extra workshops: ₹{ADD_ON_PRICE} + GST each
+        <span className="block text-sm text-ink/60">
+          {free ? `${free === 1 ? "One workshop is" : `${free} workshops are`} free with your package.` : "Basic has no free workshop."} You choose which after booking.
+        </span>
+      </p>
+      <div className="flex items-center gap-2" role="group" aria-label={`${prefix}Extra workshops`}>
+        <button type="button" className={btn} disabled={count <= 0} onClick={() => onChange(count - 1)} aria-label="One fewer extra workshop">
+          −
+        </button>
+        <output aria-live="polite" className="min-w-8 text-center text-xl font-bold tabular-nums">
+          {count}
+        </output>
+        <button type="button" className={btn} disabled={count >= max} onClick={() => onChange(count + 1)} aria-label="One more extra workshop">
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /**
  * The booking fields from Maya's tracker that depend on the package: shorts
@@ -32,7 +67,7 @@ export function TrackerFields({
   lockAddOn?: boolean;
 }) {
   const n = needs(pkg);
-  const picks = picksRequired(pkg, Boolean(value.addOn));
+  const picks = picksRequired(pkg, value.addOn);
   const chosen = value.workshops ?? [];
   const label = "text-sm text-ink/70";
 
@@ -104,19 +139,34 @@ export function TrackerFields({
           />
         </div>
       )}
-      {n.addOn && !lockAddOn && (
-        <label className="flex items-start gap-3 text-base leading-[1.4] sm:col-span-2">
-          <input
-            type="checkbox"
-            checked={Boolean(value.addOn)}
-            onChange={(e) => onChange({ addOn: e.target.checked, workshops: e.target.checked ? chosen.slice(0, 1) : [] })}
-            className="mt-1 size-5 shrink-0 accent-[#3b1f8e]"
-          />
-          <span>
-            {prefix}Add a workshop for ₹{ADD_ON_PRICE} + GST
-            <span className="block text-sm text-ink/60">Basic does not include a workshop. Tick to add one and choose it below.</span>
-          </span>
-        </label>
+      {!lockAddOn && (
+        <ExtraWorkshops
+          pkg={pkg}
+          value={value.addOn}
+          prefix={prefix}
+          onChange={(count) => onChange({ addOn: count, workshops: chosen.slice(0, picksRequired(pkg, count)) })}
+        />
+      )}
+      {n.attend && (
+        <fieldset className="m-0 border-0 p-0 sm:col-span-2">
+          <legend className={`${label} mb-2 p-0`}>{prefix}How will you join your workshop?</legend>
+          <div className="flex flex-wrap gap-3">
+            {attendOptions.map((o) => (
+              <label key={o} className="flex min-h-11 cursor-pointer items-center gap-2 border border-[#3b1f8e]/40 px-4 text-base has-[:checked]:border-[#3b1f8e] has-[:checked]:bg-[#3b1f8e] has-[:checked]:text-[#f8f3fe]">
+                <input
+                  type="radio"
+                  name={`${idPrefix}attend`}
+                  value={o}
+                  required
+                  checked={value.attend === o}
+                  onChange={() => onChange({ attend: o })}
+                  className="size-4 accent-[#f2b705]"
+                />
+                {o}
+              </label>
+            ))}
+          </div>
+        </fieldset>
       )}
       {n.picks === "all" && <p className="m-0 text-sm text-ink/70 sm:col-span-2">{prefix}Includes every workshop, so there is nothing to choose.</p>}
       {picks > 0 && (

@@ -227,9 +227,9 @@ export function OfficialPackages() {
       <div className="flex flex-col gap-10">
         <header className="grid gap-y-4 border-b border-ink pb-10 lg:grid-cols-12 lg:gap-x-6">
           <div className="flex flex-col gap-3 lg:col-span-7">
-            <span className="label text-gold">Part B · Three tiers, six distances</span>
+            <span className="label text-gold">Part B · Three tiers, nine distances</span>
             <h2 className="display m-0 text-[clamp(40px,3.99vw,76px)] leading-none tracking-[-0.02em]">
-              5–21 km packages
+              5–50 km packages
             </h2>
           </div>
           <div className="flex flex-col items-start gap-4 self-end lg:col-span-5 lg:col-start-8 lg:items-end">
@@ -311,13 +311,17 @@ export function OfficialPackages() {
                         }`}
                       >
                         {/* Tapping a price opens the booking form with that package chosen. */}
+                        {row[t.key] === null ? (
+                          <span className="text-base font-normal text-ink/45">Premium only</span>
+                        ) : (
                         <Link
                           href={`/book?pkg=${t.key}-${row.km}#booking`}
-                          aria-label={`Book ${row.distance} ${t.key}, ${rupees(row[t.key])}`}
+                          aria-label={`Book ${row.distance} ${t.key}, ${rupees(row[t.key] as number)}`}
                           className="underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-gold focus-visible:decoration-gold"
                         >
-                          {rupees(row[t.key])}
+                          {rupees(row[t.key] as number)}
                         </Link>
+                        )}
                       </td>
                     );
                   })}

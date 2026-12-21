@@ -58,7 +58,10 @@ export type BookingRecord = {
   pickup?: string;
   health?: string;
   workshops?: string[];
-  addOn?: boolean;
+  /** Extra workshops bought (older bookings: true = one). */
+  addOn?: number | boolean;
+  /** Virtual Run: joins the workshop online or in person. */
+  attend?: string;
   gstin?: string;
   /** Quick booking: the runner still has to fill the "complete your details" page. */
   detailsDue?: boolean;
@@ -91,7 +94,8 @@ export type StoredGroup = {
     pickup?: string;
     health?: string;
     workshops?: string[];
-    addOn?: boolean;
+    addOn?: number | boolean;
+    attend?: string;
     /** The package price (before GST) when the order was made, so a later price change never breaks this payment. */
     price?: number;
   }[];

@@ -22,8 +22,8 @@ import {
   type ExtraRunner,
 } from "@/lib/group";
 import { packages, pkgFromQuery, priceOf, queryForPkg, runFromQuery, type Pkg } from "@/lib/packages";
-import { ADD_ON_PRICE, needs, type RunnerExtras } from "@/lib/package-logic";
-import { TrackerFields } from "@/components/tracker-fields";
+import { ADD_ON_PRICE, needs, picksRequired, type RunnerExtras } from "@/lib/package-logic";
+import { ExtraWorkshops, TrackerFields } from "@/components/tracker-fields";
 import { track } from "@/lib/analytics";
 
 /** A short booking reference, such as SM-4F7K2Q, for the team and the runner to quote. */
@@ -326,7 +326,8 @@ function trackerLines(x: RunnerExtras) {
     ...(x.shorts ? [`Shorts: ${x.shorts}`] : []),
     ...(x.pickup ? [`Pick-up and drop: ${x.pickup}`] : []),
     ...(x.health ? [`Health check: ${x.health}`] : []),
-    ...(x.addOn ? [`Workshop add-on: yes (₹${ADD_ON_PRICE} + GST)`] : []),
+    ...(x.addOn ? [`Extra workshops: ${x.addOn} (₹${ADD_ON_PRICE} + GST each)`] : []),
+    ...(x.attend ? [`Workshop: ${x.attend}`] : []),
     ...(x.workshops?.length ? [`Workshops: ${x.workshops.join(", ")}`] : []),
   ];
 }
@@ -562,10 +563,10 @@ export function BookingForm() {
   // Runner 1 plus every extra runner who has chosen a package.
   const runnerList = pkg
     ? [
-        { id: pkg.id, addOn: Boolean(mainX.addOn) },
+        { id: pkg.id, addOn: mainX.addOn ?? 0 },
         ...extras
           .filter((x) => packages.some((p) => p.id === x.pkg))
-          .map((x) => ({ id: x.pkg, addOn: Boolean(x.addOn) })),
+          .map((x) => ({ id: x.pkg, addOn: x.addOn ?? 0 })),
       ]
     : [];
   const pkgIds = runnerList.map((x) => x.id);
@@ -1286,27 +1287,12 @@ export function BookingForm() {
                 </Field>
                 {QUICK_BOOKING && (
                   <>
-                    {needs(pkg).addOn && (
-                      <label className="flex items-start gap-3 text-base leading-[1.4] sm:col-span-2">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(mainX.addOn)}
-                          onChange={(e) => setMainX((m) => ({ ...m, addOn: e.target.checked }))}
-                          className="mt-1 size-5 shrink-0 accent-[#3b1f8e]"
-                        />
-                        <span>
-                          Add a workshop for ₹{ADD_ON_PRICE} + GST
-                          <span className="block text-sm text-ink/60">
-                            Basic does not include a workshop. You choose which one after booking.
-                          </span>
-                        </span>
-                      </label>
-                    )}
+                    <ExtraWorkshops pkg={pkg} value={mainX.addOn} onChange={(count) => setMainX((m) => ({ ...m, addOn: count }))} />
                     <p className="m-0 border-l-4 border-[#f2b705] bg-[#3b1f8e]/[0.06] px-4 py-3 text-base leading-[1.45] sm:col-span-2">
                       That&rsquo;s all for now. After you book, we&rsquo;ll send you a link to add the rest
                       {pkg.kid ? " (your child's date of birth, T-shirt size and an emergency contact)" : " (date of birth, T-shirt size, emergency contact"}
                       {pkg.kid ? "" : pkg.address ? ", delivery address" : ""}
-                      {pkg.kid ? "" : needs(pkg).picks ? " and your workshop" : ""}
+                      {pkg.kid ? "" : picksRequired(pkg, mainX.addOn) > 1 ? ` and your ${picksRequired(pkg, mainX.addOn)} workshops` : picksRequired(pkg, mainX.addOn) ? " and your workshop" : ""}
                       {pkg.kid ? "" : ")"}. It takes about 2 minutes.
                     </p>
                   </>
@@ -1494,7 +1480,7 @@ export function BookingForm() {
                                 pickup: "",
                                 health: "",
                                 workshops: [],
-                                addOn: false,
+                                addOn: 0,
                               })
                             }
                             className={input}
@@ -1723,7 +1709,7 @@ export function BookingForm() {
                   )}
                   {addOnTotal > 0 && (
                     <div className="flex justify-between gap-4">
-                      <dt>Workshop add-on</dt>
+                      <dt>Extra workshops</dt>
                       <dd className="m-0 tabular-nums">{rupees(addOnTotal)}</dd>
                     </div>
                   )}

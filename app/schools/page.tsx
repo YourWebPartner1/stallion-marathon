@@ -261,7 +261,7 @@ export default function SchoolsPage() {
               ))}
               <div className="flex justify-between gap-4 bg-navy py-2.5">
                 <dt>Students 12 and over: {officialDistancePrices[0].distance} to {officialDistancePrices.at(-1)!.distance}</dt>
-                <dd className="m-0 whitespace-nowrap tabular-nums">from ₹{officialDistancePrices[0].basic.toLocaleString("en-IN")}</dd>
+                <dd className="m-0 whitespace-nowrap tabular-nums">from ₹{officialDistancePrices[0].basic!.toLocaleString("en-IN")}</dd>
               </div>
               <div className="flex justify-between gap-4 bg-navy py-2.5">
                 <dt>Virtual Run, any distance</dt>

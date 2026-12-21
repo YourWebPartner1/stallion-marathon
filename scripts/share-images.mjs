@@ -36,7 +36,7 @@ const PAGES = [
   { dir: "workshops", kicker: "Workshops", title: "Learn before you run.", line: "Heal after you finish · in Hyderabad" },
   { dir: "about", kicker: "About us", title: "Every race has a leader. Ours has a mane.", line: "What the Stallion Marathon is, and the causes it supports" },
   { dir: "categories", kicker: "Categories", title: "Choose your package.", line: "Virtual Run 1–7 February · Race Day 14 March 2027" },
-  { dir: "prizes", kicker: "Prizes", title: "First, second and third in every distance.", line: "Men and women · Standard and Premium" },
+  { dir: "prizes", kicker: "Race Day prizes · 14 March 2027", title: "Prizes worth up to ₹20,00,000.", line: "First, second and third in every distance · Men and women" },
   { dir: "ngos", kicker: "Participating NGOs", title: "Your entry carries them.", line: "A portion of our profits goes to animal care and NGO partners" },
   { dir: "faq", kicker: "Questions", title: "Everything about Stallion.", line: "Bookings, the virtual run, race day and refunds" },
   { dir: "contact", kicker: "Contact", title: "Talk to the team.", line: "+91 98666 31658 · support@stallionmarathon.com" },

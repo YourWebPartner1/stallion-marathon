@@ -7,6 +7,7 @@ import { validCheckinToken } from "@/lib/checkin";
 import { checkOrder } from "@/lib/confirm-booking";
 import { site } from "@/lib/content";
 import { priceOf } from "@/lib/packages";
+import { extraCount } from "@/lib/package-logic";
 import { loadGroup } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -90,7 +91,7 @@ async function Checkin({ order, token }: { order: string; token: string }) {
           Your place is booked{pkg.kid ? ` for ${first.name}` : `, ${first.name}`}. A few more details and you&rsquo;re all set. It takes about 2 minutes.
         </p>
       </div>
-      <CheckinForm order={order} token={token} pkgId={pkg.id} runner={first.name} addOn={Boolean(first.addOn)} bookingHref={bookingHref} />
+      <CheckinForm order={order} token={token} pkgId={pkg.id} runner={first.name} addOn={extraCount(pkg, first.addOn)} bookingHref={bookingHref} />
       {help}
     </div>
   );

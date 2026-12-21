@@ -76,7 +76,7 @@ export const officialRunEvent = {
       ...(bookingUrl ? { url: bookingUrl } : {}),
     })),
     ...officialDistancePrices.flatMap((d) =>
-      (["basic", "standard", "premium"] as const).map((tier) => ({
+      (["basic", "standard", "premium"] as const).filter((tier) => d[tier] !== null).map((tier) => ({
         "@type": "Offer",
         name: `${d.distance} ${tier[0].toUpperCase()}${tier.slice(1)}`,
         price: d[tier],

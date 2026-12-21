@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   const rawX = Array.isArray(body.extras) ? (body.extras as Record<string, unknown>[]) : [];
   const runnerPkgs = pkgIds.map((id) => priceOf(id)!.pkg);
   const runnerExtras = [readRunnerExtras(body), ...extras.map((_, i) => readRunnerExtras(rawX[i] ?? {}))].map((x, i) => relevantExtras(runnerPkgs[i], x));
-  const lines = groupPrice(pkgIds, rule, runnerExtras.map((x) => Boolean(x.addOn)))!.lines;
+  const lines = groupPrice(pkgIds, rule, runnerExtras.map((x) => x.addOn))!.lines;
   const fields = (i: number) => ({ ...runnerExtras[i], workshops: needs(runnerPkgs[i]).picks === "all" ? [...pickableWorkshops] : runnerExtras[i].workshops });
   const vip = needs(price.pkg).application;
   const schoolCode = schoolFromCookie(request.headers.get("cookie"));

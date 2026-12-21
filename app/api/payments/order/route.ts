@@ -109,7 +109,7 @@ export async function POST(request: Request) {
     if ("error" in checked) return Response.json({ error: `Coupon: ${checked.error}` }, { status: 400 });
     rule = checked.rule;
   }
-  const group = groupPrice(pkgIds, rule, runnerExtras.map((x) => Boolean(x.addOn)));
+  const group = groupPrice(pkgIds, rule, runnerExtras.map((x) => x.addOn));
   if (!group) return Response.json({ error: "Please choose a package." }, { status: 400 });
 
   // Came through a runner's invite page (/r/<code>)? Not counted when people invite themselves.

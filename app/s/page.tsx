@@ -41,7 +41,7 @@ async function SchoolLink({ code }: { code: string }) {
       </p>
       <ul className="m-0 flex flex-col gap-2 pl-5 text-lg">
         <li>Under 12: the Stud kids run on Race Day, 14 March 2027 ({kids}, + GST). A parent or guardian books for the child.</li>
-        <li>12 and over: Race Day 5 to 21 km from {fromPrice.race}, or the Virtual Run from anywhere in India, 1 to 7 February 2027, from {fromPrice.virtual}.</li>
+        <li>12 and over: Race Day 5 to 50 km from {fromPrice.race}, or the Virtual Run from anywhere in India, 1 to 7 February 2027, from {fromPrice.virtual}.</li>
         <li>Under 18: a parent or guardian gives permission when booking.</li>
       </ul>
       <div className="flex flex-wrap items-center gap-4">

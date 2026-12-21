@@ -9,8 +9,8 @@ import { listBookings, type BookingRecord, type Delivery, type RunResult } from 
  * the team approves or rejects each one; approved runners download a certificate.
  */
 export const RESULTS_OPEN = dates.virtualStart; // 1 February 2027, 00:00 India
-// [Maya to give the last date to send proof.] Until then the form stays open a week past the run, so nobody is shut out.
-export const RESULTS_CLOSE = "2027-02-14T23:59:59+05:30";
+// Maya, 21 December 2026: proof by 7 February, the last day of the run (until midnight, India time).
+export const RESULTS_CLOSE = "2027-02-07T23:59:59+05:30";
 
 /** Whether results can be sent now. A test machine is always open, so it can be tried. */
 export function resultsWindow(now = Date.now()): "before" | "open" | "closed" {

@@ -341,8 +341,8 @@ export const winnersGet = [
  * follow.
  */
 export const virtualApps = "Strava, Garmin Connect, Nike Run Club, Google Fit, Apple Fitness, Samsung Health or Adidas Running";
-/** The last moment to send proof. [Maya to give the new one: the old one, 26 January, is before the new run dates.] While null, no date is shown. */
-export const virtualSubmitBy: string | null = null;
+/** The last day to send proof (Maya, 21 December 2026: 7 February, the last day of the run). While null, no date is shown. */
+export const virtualSubmitBy: string | null = "7 February 2027";
 /** When the Virtual Run winners are announced, such as "14 February 2027". [Maya to give the new date.] */
 export const virtualWinnersOn: string | null = null;
 export const virtualWinnersLine = virtualWinnersOn ? `Winners are announced on ${virtualWinnersOn}.` : "The date winners are announced will be shared soon.";
@@ -420,8 +420,9 @@ export const studInclusions: { label: string; value: string | boolean }[] = [
 export type OfficialDistancePrice = {
   distance: string;
   km: number;
-  basic: number;
-  standard: number;
+  /** null: this distance is not sold in this tier (33, 42 and 50 km are Premium only). */
+  basic: number | null;
+  standard: number | null;
   premium: number;
 };
 
@@ -432,8 +433,18 @@ export const officialDistancePrices: OfficialDistancePrice[] = [
   { distance: "12 km", km: 12, basic: 1499, standard: 2199, premium: 2499 },
   { distance: "15 km", km: 15, basic: 1699, standard: 2399, premium: 2699 },
   { distance: "21 km", km: 21, basic: 1899, standard: 2599, premium: 2999 },
+  // Maya, 21 December 2026: 33, 42 and 50 km are Premium only, at the BookMyShow prices.
+  { distance: "33 km", km: 33, basic: null, standard: null, premium: 3299 },
+  { distance: "42 km", km: 42, basic: null, standard: null, premium: 3699 },
+  { distance: "50 km", km: 50, basic: null, standard: null, premium: 4199 },
 ];
-for (const d of officialDistancePrices) for (const t of ["basic", "standard", "premium"] as const) d[t] = savedPrices[`${t}-${d.km}`] ?? d[t];
+for (const d of officialDistancePrices) {
+  if (d.basic !== null) d.basic = savedPrices[`basic-${d.km}`] ?? d.basic;
+  if (d.standard !== null) d.standard = savedPrices[`standard-${d.km}`] ?? d.standard;
+  d.premium = savedPrices[`premium-${d.km}`] ?? d.premium;
+}
+/** Distances sold in every tier (5 to 21 km). */
+export const allTierDistances = officialDistancePrices.filter((d) => d.basic !== null && d.standard !== null);
 
 export type TierInclusionRow = {
   label: string;
@@ -555,7 +566,7 @@ const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 export const fromPrice = {
   virtual: inr(Math.min(...tiers.map((t) => t.price))),
   kids: inr(Math.min(...studPackages.map((p) => p.price))),
-  race: inr(Math.min(...officialDistancePrices.map((d) => d.basic))),
+  race: inr(Math.min(...allTierDistances.map((d) => d.basic!))),
   raceTop: inr(Math.max(...officialDistancePrices.map((d) => d.premium))),
   vip: inr(Math.max(...signaturePackages.map((p) => p.price))),
 };
@@ -567,12 +578,12 @@ export const raceFacts = [
   { label: "Venue", value: venue.address },
   { label: "Start time and flag-off", value: TBA },
   { label: "Expected participation", value: "Up to 30,000 runners" },
-  { label: "Distances and prices", value: `1–3 km Kids (from ${fromPrice.kids}) · 5–21 km (from ${fromPrice.race}) · VIP up to ${fromPrice.vip}` },
+  { label: "Distances and prices", value: `1–3 km Kids (from ${fromPrice.kids}) · 5–50 km (from ${fromPrice.race}) · VIP up to ${fromPrice.vip}` },
   { label: "Bookings", value: bookingChannelsText },
   { label: "Organiser", value: site.organiser },
 ];
 
-export const officialWorkshopNote = "Workshops are held separately from race day and can be booked as an add-on at checkout.";
+export const officialWorkshopNote = "Workshops are held separately from race day. Race Day packages include one free workshop (Clydesdale two, Mustang all); each extra one is ₹200 + GST, added when you book.";
 
 export type Workshop = {
   id: string;
@@ -700,11 +711,11 @@ export const faqDefaults: FaqGroup[] = [
       { q: "Do prices include GST?", a: "No. GST is added at 18%, or as applicable, on every package." },
       {
         q: "What distances and packages are available?",
-        a: `Stud kids fun runs (under 12) for ${studPackages.map((p) => `${p.distance} (${inr(p.price)})`).join(", ").replace(/, ([^,]*)$/, " and $1")}; 5, 8, 10, 12, 15 and 21 km in Basic, Standard and Premium tiers (${fromPrice.race} to ${fromPrice.raceTop}); plus Clydesdale (${sig("clydesdale")}), Mustang (${sig("mustang")}) and Black Stallion VIP (${fromPrice.vip}, limited to 20–30 spots).`,
+        a: `Stud kids fun runs (under 12) for ${studPackages.map((p) => `${p.distance} (${inr(p.price)})`).join(", ").replace(/, ([^,]*)$/, " and $1")}; 5, 8, 10, 12, 15 and 21 km in Basic, Standard and Premium, and 33, 42 and 50 km in Premium only (${fromPrice.race} to ${fromPrice.raceTop}); plus Clydesdale (${sig("clydesdale")}), Mustang (${sig("mustang")}) and Black Stallion VIP (${fromPrice.vip}, limited to 20–30 spots).`,
       },
       {
         q: "Are workshops held on race day?",
-        a: "No. Workshops are held separately from race day and can be booked as an add-on at checkout (or included in eligible packages).",
+        a: "No. Workshops are held separately from race day. Standard and Premium include one free workshop, Clydesdale two and Mustang all; Basic has none. Each extra workshop is ₹200 + GST, added when you book, and you choose which ones at check-in. Virtual Run runners get one free workshop and can join it online or in person.",
       },
     ],
   },

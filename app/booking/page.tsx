@@ -169,7 +169,7 @@ async function Status({ orderId }: { orderId: string }) {
         ] as [string, ReactNode][])),
     ["Chapter", b.pkg.chapter === "virtual" ? "Virtual Run · 1 to 7 February 2027 · anywhere in India" : `Race Day · ${venue.date} · ${venue.name}, Hyderabad`],
     [b.runners?.length ? "Packages" : "Package price", rupees(b.total - b.gst + (b.coupon?.amount ?? 0) - (b.addOns ?? 0))],
-    ...(b.addOns ? ([["Workshop add-on", rupees(b.addOns)]] as [string, ReactNode][]) : []),
+    ...(b.addOns ? ([["Extra workshops", rupees(b.addOns)]] as [string, ReactNode][]) : []),
     ...(b.coupon ? ([[`Discount (${b.coupon.code})`, `- ${rupees(b.coupon.amount)}`]] as [string, ReactNode][]) : []),
     ["GST (18%)", rupees(b.gst)],
     ["Total paid", <strong key="t">{rupees(b.total)}</strong>],

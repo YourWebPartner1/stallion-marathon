@@ -5,7 +5,7 @@ import { site } from "@/lib/content";
 import { ADULT_SIZES, GENDERS, KID_SIZES } from "@/lib/group";
 import { sendMail, teamAddress } from "@/lib/mail";
 import { reportError } from "@/lib/monitor";
-import { extrasProblem, hasPin, readRunnerExtras, relevantExtras } from "@/lib/package-logic";
+import { extraCount, extrasProblem, hasPin, readRunnerExtras, relevantExtras } from "@/lib/package-logic";
 import { priceOf } from "@/lib/packages";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { loadGroup, saveGroup } from "@/lib/store";
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
   const emergencyPhone = t("emergencyPhone", 20);
   if (emergency.length < 2 || emergencyPhone.replace(/\D/g, "").length < 8) return Response.json({ error: "Please add an emergency contact name and phone." }, { status: 400 });
   // Workshops and tracker fields; the workshop add-on was decided (and paid) at booking.
-  const extras = relevantExtras(pkg, { ...readRunnerExtras(body), addOn: first.addOn });
+  const extras = relevantExtras(pkg, { ...readRunnerExtras(body), addOn: extraCount(pkg, first.addOn) });
   const problem = extrasProblem(pkg, extras, ADULT_SIZES);
   if (problem) return Response.json({ error: `Please check ${problem}.` }, { status: 400 });
   if (extras.workshops?.length && !stored.detailsAt) {
@@ -85,6 +85,7 @@ export async function POST(request: Request) {
     pickup: extras.pickup,
     health: extras.health,
     workshops: extras.workshops,
+    attend: extras.attend,
   };
   stored.city = city;
   stored.emergency = `${emergency}, ${emergencyPhone}`;
@@ -110,6 +111,7 @@ export async function POST(request: Request) {
       ...(extras.pickup ? [["Pick-up and drop", extras.pickup]] : []),
       ...(extras.health ? [["Health check", extras.health]] : []),
       ...(extras.workshops?.length ? [["Workshops", extras.workshops.join(", ")]] : []),
+      ...(extras.attend ? [["Workshop: online or in person", extras.attend]] : []),
       ["Emergency contact", `${emergency}, ${emergencyPhone}`],
       ...(stored.extra ? [["Notes", stored.extra]] : []),
     ] as [string, string][];

@@ -46,13 +46,13 @@ export const packages: Pkg[] = [
     kid: true,
   })),
   ...(["basic", "standard", "premium"] as const).flatMap((tier) =>
-    officialDistancePrices.map((d) => ({
+    officialDistancePrices.flatMap((d) => (d[tier] === null ? [] : [{ ...d, price: d[tier] as number }])).map((d) => ({
       id: `${tier}-${d.km}`,
       chapter: "official" as const,
       group: `${tier[0].toUpperCase()}${tier.slice(1)}`,
       name: `${d.distance} ${tier[0].toUpperCase()}${tier.slice(1)}`,
       detail: tier === "basic" ? "Fun run, untimed" : "Timed, with finisher medal",
-      price: d[tier],
+      price: d.price,
       address: tier === "premium", // premium includes BIB delivery at home
       tshirt: true,
     })),
