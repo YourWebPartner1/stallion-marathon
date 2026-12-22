@@ -21,7 +21,7 @@ export function ExtraWorkshops({ pkg, value, onChange, prefix = "" }: { pkg: Pkg
       <p className="m-0 text-base leading-[1.4]">
         {prefix}Extra workshops: ₹{ADD_ON_PRICE} + GST each
         <span className="block text-sm text-ink/60">
-          {free ? `${free === 1 ? "One workshop is" : `${free} workshops are`} free with your package.` : "Basic has no free workshop."} You choose which after booking.
+          {free ? `${free === 1 ? "One workshop is" : `${free} workshops are`} free with your package.` : "Basic has no free workshop."} You choose which at web check-in.
         </span>
       </p>
       <div className="flex items-center gap-2" role="group" aria-label={`${prefix}Extra workshops`}>

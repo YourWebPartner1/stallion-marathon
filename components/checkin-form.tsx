@@ -29,7 +29,7 @@ function Field({ id, label, wide, optional, children }: { id: string; label: str
  * city, T-shirt, delivery address, the package's own extras (race distance,
  * shorts, pick-up, health check, workshops) and an emergency contact.
  */
-export function CheckinForm({ order, token, pkgId, runner, addOn, bookingHref }: { order: string; token: string; pkgId: string; runner: string; addOn: number; bookingHref: string }) {
+export function CheckinForm({ order, token, pkgId, runner, addOn, tshirt, bookingHref }: { order: string; token: string; pkgId: string; runner: string; addOn: number; tshirt: string; bookingHref: string }) {
   const pkg = packages.find((p) => p.id === pkgId)!;
   const [extras, setExtras] = useState<RunnerExtras>({ addOn });
   const [seats, setSeats] = useState<Record<string, number> | null>(null);
@@ -126,7 +126,8 @@ export function CheckinForm({ order, token, pkgId, runner, addOn, bookingHref }:
         </Field>
         {pkg.tshirt && (
           <Field id="tshirt" label="T-shirt size">
-            <select id="tshirt" name="tshirt" required defaultValue="" className={input}>
+            {/* Filled in with the size chosen when booking, if any. */}
+            <select id="tshirt" name="tshirt" required defaultValue={(pkg.kid ? KID_SIZES : ADULT_SIZES).includes(tshirt) ? tshirt : ""} className={input}>
               <option value="" disabled>
                 Choose a size
               </option>

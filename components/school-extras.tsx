@@ -49,11 +49,14 @@ export function SchoolStickyButton() {
   useEffect(() => {
     const hero = document.getElementById("schools-hero-cta");
     const form = document.getElementById("register");
+    const footer = document.querySelector("footer");
     const update = () => {
       const pastHero = !!hero && hero.getBoundingClientRect().bottom < 0;
       const f = form?.getBoundingClientRect();
       const atForm = !!f && f.top < window.innerHeight && f.bottom > 0;
-      setShow(pastHero && !atForm);
+      // Also step aside at the footer, so it never covers the last footer links.
+      const atFooter = !!footer && footer.getBoundingClientRect().top < window.innerHeight;
+      setShow(pastHero && !atForm && !atFooter);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });

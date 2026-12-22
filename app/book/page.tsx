@@ -30,8 +30,8 @@ export default function BookPage() {
           </h1>
           <p className="m-0 text-lg leading-[1.4] text-ink/80">
             {process.env.NEXT_PUBLIC_CASHFREE_MODE
-              ? "Three details, then pay. No account needed."
-              : "Three details, then send. Our team replies with a payment link. No account needed."}
+              ? "A few details, then pay. No account needed."
+              : "A few details, then send. Our team replies with a payment link. No account needed."}
           </p>
         </div>
         <BookingForm />

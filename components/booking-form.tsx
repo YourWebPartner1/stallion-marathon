@@ -612,7 +612,7 @@ export function BookingForm() {
       ...(pkg.tshirt && get("tshirt") ? [`T-shirt: ${get("tshirt")}`] : []),
       ...(pkg.address && withPin(get) ? [`Delivery address: ${withPin(get)}`] : []),
       ...(get("emergency") ? [`Emergency contact: ${get("emergency")} (${get("emergencyPhone")})`] : []),
-      ...(QUICK_BOOKING ? ["Other details: to be sent after booking"] : []),
+      ...(QUICK_BOOKING ? ["Other details: at web check-in"] : []),
       ...(get("organisation")
         ? [`Organisation or team: ${get("organisation")}`]
         : []),
@@ -1287,10 +1287,22 @@ export function BookingForm() {
                 </Field>
                 {QUICK_BOOKING && (
                   <>
+                    {pkg.tshirt && (
+                      <Field id="tshirt" label={pkg.kid ? "Child's T-shirt size" : "T-shirt size"}>
+                        <select id="tshirt" name="tshirt" required defaultValue="" className={input}>
+                          <option value="" disabled>
+                            Choose a size
+                          </option>
+                          {(pkg.kid ? KID_SIZES : ADULT_SIZES).map((s) => (
+                            <option key={s}>{s}</option>
+                          ))}
+                        </select>
+                      </Field>
+                    )}
                     <ExtraWorkshops pkg={pkg} value={mainX.addOn} onChange={(count) => setMainX((m) => ({ ...m, addOn: count }))} />
                     <p className="m-0 border-l-4 border-[#f2b705] bg-[#3b1f8e]/[0.06] px-4 py-3 text-base leading-[1.45] sm:col-span-2">
-                      That&rsquo;s all for now. After you book, we&rsquo;ll send you a link to add the rest
-                      {pkg.kid ? " (your child's date of birth, T-shirt size and an emergency contact)" : " (date of birth, T-shirt size, emergency contact"}
+                      That&rsquo;s all for now. We&rsquo;ll need the rest of your details at web check-in
+                      {pkg.kid ? " (your child's date of birth and an emergency contact)" : " (date of birth, emergency contact"}
                       {pkg.kid ? "" : pkg.address ? ", delivery address" : ""}
                       {pkg.kid ? "" : picksRequired(pkg, mainX.addOn) > 1 ? ` and your ${picksRequired(pkg, mainX.addOn)} workshops` : picksRequired(pkg, mainX.addOn) ? " and your workshop" : ""}
                       {pkg.kid ? "" : ")"}. It takes about 2 minutes.

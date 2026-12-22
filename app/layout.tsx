@@ -106,7 +106,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </noscript>
       </head>
       <body className="flex min-h-full flex-col">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([organization, website]) }} />
+        {/* One object, not a list: a script some Safari visitors have reads "@context" here and fails on a list. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@graph": [organization, website] }) }} />
         <ErrorListener />
         <SmoothScroll />
         <IntroLoader />
