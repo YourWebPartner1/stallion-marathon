@@ -94,7 +94,7 @@ export function WorkshopGrid({ workshops }: { workshops: Workshop[] }) {
               {f.label} {f.id === "all" ? count : String(count).padStart(2, "0")}
               <span
                 aria-hidden
-                className={`absolute inset-x-0 -bottom-[25px] h-[3px] origin-left bg-[#f2b705] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                className={`absolute inset-x-0 -bottom-[25px] h-[3px] max-[560px]:-bottom-[2px] origin-left bg-[#f2b705] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   on ? "scale-x-100" : "scale-x-0"
                 }`}
               />

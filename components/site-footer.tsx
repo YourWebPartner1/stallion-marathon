@@ -51,7 +51,7 @@ export function SiteFooter() {
           <Logo height={96} className="transition-transform group-hover:scale-[1.03]" />
         </Link>
         <motion.p
-          className="caps m-0 whitespace-nowrap text-[clamp(56px,8.4vw,210px)] leading-[0.9] tracking-[-0.01em] max-[760px]:text-[clamp(44px,13vw,96px)]"
+          className="caps m-0 whitespace-nowrap text-[clamp(56px,8.4vw,210px)] leading-[0.9] tracking-[-0.01em] max-[760px]:text-[clamp(32px,11.6vw,96px)]"
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, amount: 0.6 }}

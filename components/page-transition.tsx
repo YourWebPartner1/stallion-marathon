@@ -15,6 +15,8 @@ const SHEETS = [
 const EASE = "cubic-bezier(0.76, 0, 0.24, 1)";
 const COVER = { duration: 300, step: 28 };
 const LIFT = { duration: 360, step: 24 };
+// If the next page has not arrived by then (a stalled request), the browser opens it the ordinary way.
+const PATIENCE = 3000;
 
 /**
  * Page change: four coloured sheets sweep up over the page, the crest rises on
@@ -27,9 +29,11 @@ export function PageTransition() {
   const router = useRouter();
   const pathname = usePathname();
   const arrived = useRef<(() => void) | null>(null);
+  const watchdog = useRef(0);
 
   // The new page is on screen: let the waiting transition finish.
   useEffect(() => {
+    window.clearTimeout(watchdog.current);
     arrived.current?.();
     arrived.current = null;
   }, [pathname]);
@@ -61,16 +65,28 @@ export function PageTransition() {
         ],
         { duration: 240, delay: 140, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" },
       );
-      await Promise.all([...cover, rise].map((a) => a.finished));
+      // The timer covers a browser that pauses animations: the link must still open.
+      await Promise.race([Promise.all([...cover, rise].map((a) => a.finished)), new Promise((done) => window.setTimeout(done, 900))]);
 
-      const there = new Promise<void>((done) => {
-        arrived.current = done;
-        // Never leave the page covered if a navigation is slow or goes nowhere.
-        window.setTimeout(done, 4000);
+      const there = new Promise<boolean>((done) => {
+        arrived.current = () => done(true);
+        window.setTimeout(() => done(false), PATIENCE);
       });
       holdIntro();
       router.push(href);
-      await there;
+      if (!(await there)) {
+        // Coming back with the Back button can restore this page as it was: uncover it.
+        window.addEventListener("pageshow", (e) => {
+          if (!e.persisted) return;
+          [...cover, rise].forEach((a) => a.cancel());
+          el.style.display = "none";
+          el.style.pointerEvents = "none";
+          markIntroReady();
+          busy = false;
+        }, { once: true });
+        window.location.assign(href);
+        return;
+      }
       await new Promise((done) => window.setTimeout(done, 40));
 
       const lift = sheets.map((s, i) =>
@@ -98,10 +114,14 @@ export function PageTransition() {
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
       if (url.pathname === location.pathname) return;
+      const plain = () => {
+        window.clearTimeout(watchdog.current);
+        watchdog.current = window.setTimeout(() => window.location.assign(url.href), PATIENCE);
+      };
       // Book Now goes straight to the packages, and a package straight to its form (Maya, 20 December 2026).
-      if (/^\/(categories|book)$/.test(url.pathname) && a.classList.contains("book-btn")) return;
+      if (/^\/(categories|book)$/.test(url.pathname) && a.classList.contains("book-btn")) return plain();
       // Old addresses that redirect keep the same motion; the path check above only skips this page.
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return plain();
       e.preventDefault();
       if (!busy) run(url.pathname + url.search + url.hash);
     };
@@ -116,6 +136,7 @@ export function PageTransition() {
     document.addEventListener("touchstart", onPoint, { passive: true });
     document.addEventListener("click", onClick, true);
     return () => {
+      window.clearTimeout(watchdog.current);
       document.removeEventListener("pointerover", onPoint);
       document.removeEventListener("touchstart", onPoint);
       document.removeEventListener("click", onClick, true);

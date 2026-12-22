@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { ADMIN_COOKIE, isValidSession } from "@/lib/admin-auth";
 import { describe, todayIST, toRule, unusableReason } from "@/lib/coupons";
@@ -44,6 +45,7 @@ export default function CouponsPage({ searchParams }: { searchParams: Promise<Se
 }
 
 async function Coupons({ searchParams }: { searchParams: Promise<Search> }) {
+  await connection();
   const [jar, params] = await Promise.all([cookies(), searchParams]);
   if (!isValidSession(jar.get(ADMIN_COOKIE)?.value)) {
     return (

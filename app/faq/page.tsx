@@ -48,7 +48,7 @@ export default function FaqPage() {
                 <li key={g.group} className="border-b border-ink/20">
                   <a
                     href={`#${slug(g.group)}`}
-                    className="group flex items-baseline justify-between gap-4 py-3 text-[clamp(18px,1.26vw,24px)] tracking-[-0.01em]"
+                    className="group flex items-baseline justify-between gap-4 py-3 text-[clamp(18px,1.26vw,24px)] tracking-[-0.01em] max-[340px]:text-[16px]"
                   >
                     <Roll text={g.group} under="text-gold" />
                     <span className="text-sm tabular-nums text-ink/60">{String(g.items.length).padStart(2, "0")}</span>
