@@ -58,7 +58,7 @@ export function SiteHeader() {
       <header className="fixed inset-x-0 top-0 z-50 bg-[#1e1146]">
         <div className="flex items-center gap-2 px-[clamp(12px,2.2vw,48px)] pb-2 pt-10 max-[400px]:gap-1 sm:gap-4">
           <Link href="/" aria-label="Stallion Marathon, home" className="group mr-auto block shrink-0">
-            <Logo height={48} priority className="transition-transform group-hover:scale-[1.03] max-sm:h-[38px] max-sm:w-auto max-[400px]:!h-[30px]" />
+            <Logo height={62} priority className="-my-[7px] transition-transform group-hover:scale-[1.03] max-sm:my-0 max-sm:h-[40px] max-sm:w-auto max-[400px]:!h-[32px]" />
           </Link>
 
           <nav aria-label="Main" className="hidden xl:block">
