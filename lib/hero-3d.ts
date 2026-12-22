@@ -49,7 +49,7 @@ const FRAGMENT = /* glsl */ `
     if (!gl_FrontFacing) n = -n;
     float d = dot(n, normalize(L));
     float lit = band(0.42, d);
-    float body = smoothstep(-0.5, 0.05, d);
+    float body = smoothstep(-0.32, -0.06, d);
     vec3 col = mix(mix(uShade, uMid, body), uLight, lit);
     // a little form inside the lit band too
     col *= mix(0.94, 1.0, smoothstep(0.42, 0.85, d) + (1.0 - lit));
@@ -65,6 +65,8 @@ const FRAGMENT = /* glsl */ `
     float rim = band(0.72, edge) * band(0.1, dot(n, vec3(0.55, 0.3, 0.0)));
     col = mix(col, vec3(0.93, 0.86, 1.0), rim * 0.3);
     col = mix(col, vec3(0.42, 0.31, 0.84), smoothstep(0.2, 1.0, -n.y) * 0.22);
+    // a fine dark line where a form turns away, so every limb and muscle reads on its own
+    col = mix(col, uShade * 0.55, band(0.9, edge) * 0.75);
     col = mix(col, vec3(0.73, 0.65, 0.93), uHaze * (1.0 - smoothstep(uHazeZ.x, uHazeZ.y, vP.z)));
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
@@ -1061,12 +1063,12 @@ class View {
     cam.top = -top;
     cam.bottom = -(top + h / k);
     cam.updateProjectionMatrix();
-    const dpr = Math.min(window.devicePixelRatio || 1, w < 700 ? 1.75 : 1.5, this.maxDpr);
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, w < 700 ? 1 : 1.25), 2, this.maxDpr);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     this.studio.res.value.set(w, h);
     // About one drawing unit of ink, never thinner than a hairline or heavier than the drawn scene.
-    this.studio.px.value = Math.max(0.9, Math.min(1.5, k * 1.25));
+    this.studio.px.value = Math.max(1.15, Math.min(2.2, k * 1.7));
   }
 
   render(t: number) {
