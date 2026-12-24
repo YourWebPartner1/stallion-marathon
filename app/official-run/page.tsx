@@ -49,11 +49,11 @@ export default function OfficialRunPage() {
           title="Race Day prices at a glance"
           note="Prices exclude GST. Tap a price to book it; Black Stallion VIP is by application."
           items={[
-            ...studPackages.map((p) => ({ label: `Kids run ${p.distance}`, sub: "Stud · under 12", price: inr(p.price), href: `/book?pkg=stud-${p.km}#booking` })),
-            { label: "5–21 km Basic", sub: "Fun run, untimed", price: `from ${inr(officialDistancePrices[0].basic!)}`, href: "/book?pkg=basic-5#booking" },
-            { label: "5–21 km Standard", sub: "Timed, finisher medal", price: `from ${inr(officialDistancePrices[0].standard!)}`, href: "/book?pkg=standard-5#booking" },
-            { label: "5–50 km Premium", sub: "Timed, BIB home, more", price: `from ${inr(officialDistancePrices[0].premium)}`, href: "/book?pkg=premium-5#booking" },
-            ...signaturePackages.map((p) => ({ label: p.name, sub: p.id === "black-stallion-vip" ? "By application" : "All-inclusive", price: inr(p.price), href: `/book?pkg=${p.id}#booking`, cta: p.id === "black-stallion-vip" ? "Apply" : undefined })),
+            ...studPackages.map((p) => ({ label: `Kids run ${p.distance}`, sub: "Stud · under 12", price: inr(p.price), href: `/book/details?pkg=stud-${p.km}#booking` })),
+            { label: "5–21 km Basic", sub: "Fun run, untimed", price: `from ${inr(officialDistancePrices[0].basic!)}`, href: "/book/details?pkg=basic-5#booking" },
+            { label: "5–21 km Standard", sub: "Timed, finisher medal", price: `from ${inr(officialDistancePrices[0].standard!)}`, href: "/book/details?pkg=standard-5#booking" },
+            { label: "5–50 km Premium", sub: "Timed, BIB home, more", price: `from ${inr(officialDistancePrices[0].premium)}`, href: "/book/details?pkg=premium-5#booking" },
+            ...signaturePackages.map((p) => ({ label: p.name, sub: p.id === "black-stallion-vip" ? "By application" : "All-inclusive", price: inr(p.price), href: `/book/details?pkg=${p.id}#booking`, cta: p.id === "black-stallion-vip" ? "Apply" : undefined })),
           ]}
         />
         {/* Intro copy, word for word from the content document. */}

@@ -18,6 +18,7 @@ const quickLinks = [
   { href: "/official-run", label: "Race Day" },
   { href: "/prizes", label: "Prizes" },
   { href: "/volunteer", label: "Volunteers" },
+  { href: "/sponsorship", label: "Sponsorship" },
   { href: "/my-run", label: "My Run (booked runners)" },
   { href: "/wall", label: "Wall of Hoofprints" },
   { href: "/leaderboard", label: "Leaderboard" },

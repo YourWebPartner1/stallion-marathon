@@ -11,6 +11,9 @@ import { allow, clientIp } from "@/lib/rate-limit";
 const INBOX = {
   volunteer: { to: teamAddress, title: "Volunteer sign-up" },
   school: { to: teamAddress, title: "Schools & Colleges registration" },
+  workshop: { to: teamAddress, title: "Workshop seat request" },
+  adoption: { to: teamAddress, title: "Adoption drive sign-up" },
+  sponsor: { to: teamAddress, title: "Sponsorship quote request" },
 } as const;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);

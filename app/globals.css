@@ -905,3 +905,188 @@ input[type="number"]::-webkit-outer-spin-button {
     transition: none;
   }
 }
+
+/* The night behind the artwork on the Book Now pages. */
+.book-art {
+  background: radial-gradient(60% 90% at 50% 60%, #5a1290, #2a0030);
+}
+
+/*
+ * Race hero (components/hero.tsx). The race is drawn behind everything (.ph-canvas); .ph-stage is
+ * the gap the runners fill. Headline, race, dates and button share the first screen; the line
+ * under them follows on scroll.
+ */
+.ph {
+  --lime: #d9fb2e;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: 104px;
+  color: #fff;
+  text-align: center;
+  background: #28002f;
+}
+.ph p,
+.ph h1 {
+  margin: 0;
+}
+.ph-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.ph-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ph-head {
+  padding: 0 16px;
+  text-shadow: 0 2px 18px rgb(24 0 30 / 0.7);
+}
+.ph .ph-ask {
+  font-size: clamp(34px, min(10vw, 9.6svh), 104px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.ph-ask b {
+  display: inline-block;
+  color: var(--lime);
+  font-weight: inherit;
+}
+/* Gambarino draws the apostrophe as a slanted tick. */
+.ph-apos {
+  font-family: var(--font-display), Georgia, serif;
+}
+.ph .ph-title {
+  margin-top: 8px;
+  font-size: clamp(17px, min(4.6vw, 3.4svh), 32px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ph-stage {
+  position: relative;
+  height: clamp(210px, 100svh - 460px, 74vw);
+  margin-top: 8px;
+}
+.ph-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* Only if the race is not there in time. */
+  animation: ph-still 0.5s ease-out calc(var(--intro-wait) + 1.5s) both;
+}
+.ph[data-live] .ph-still {
+  visibility: hidden;
+}
+.ph-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px 18px;
+  text-shadow: 0 1px 10px rgb(24 0 30 / 0.85);
+}
+.ph-fact {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.ph-fact b {
+  display: block;
+  color: var(--lime);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.ph-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 10px 34px;
+  font-size: 20px;
+  font-weight: 700;
+  text-shadow: none;
+  white-space: nowrap;
+}
+.ph .ph-btn:focus-visible {
+  outline-color: #fff;
+}
+.ph-foot {
+  position: relative;
+  padding: 18px 20px 26px;
+  background: linear-gradient(#28002f, #1e1146);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.ph-run {
+  font-size: 19px;
+  font-weight: 700;
+}
+.ph-in {
+  animation: ph-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--intro-wait) + var(--d, 0s)) both;
+}
+@keyframes ph-in {
+  from {
+    opacity: 0;
+    translate: -40px 0;
+  }
+}
+@keyframes ph-still {
+  from {
+    opacity: 0;
+  }
+}
+@media (min-width: 900px) {
+  .ph {
+    --H: clamp(600px, 100svh, 66vw);
+    padding-top: calc(96px + var(--H) * 0.022);
+  }
+  .ph .ph-ask {
+    font-size: calc(var(--H) * 0.098);
+  }
+  .ph .ph-title {
+    margin-top: calc(var(--H) * 0.006);
+    font-size: calc(var(--H) * 0.034);
+  }
+  /* What is left of the screen under the header, the two lines above and the bar below. */
+  .ph-stage {
+    height: calc(var(--H) * 0.82 - 96px - 92px);
+    margin-top: 0;
+  }
+  .ph-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 92px;
+    padding: 0 4vw 12px;
+  }
+  .ph-fact:first-child {
+    text-align: left;
+  }
+  .ph-fact:last-child {
+    text-align: right;
+  }
+  .ph-fact {
+    font-size: 17px;
+  }
+  .ph-fact b {
+    font-size: 28px;
+  }
+  .ph-btn {
+    min-height: 64px;
+    padding: 10px 48px;
+    font-size: 23px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ph-in,
+  .ph-still {
+    animation: none;
+  }
+}

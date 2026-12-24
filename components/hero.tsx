@@ -1,47 +1,60 @@
 import type { CSSProperties } from "react";
-import { HeroScene } from "@/components/hero-scene";
+import Image from "next/image";
+import Link from "next/link";
+import { HeroArt } from "@/components/hero-art";
 import { bookHref } from "@/lib/content";
-import { ButtonLink } from "@/components/button-link";
 
-// Plain CSS entrances (globals.css .enter-fade): they start with the first paint, so the text
-// never waits for scripts. After that the headline, dates and button stay still.
-const enter = (delay: number) => ({ "--d": `${delay}s`, "--from": "16px" }) as CSSProperties;
+const d = (delay: number) => ({ "--d": `${delay}s` }) as CSSProperties;
 
 /**
- * The hero, in Maya's layout (20 December 2026): headline, dates, the running scene, then a
- * large centred Book Now, all on the first screen. The scene's height follows the screen's
- * (globals.css, .hs), so the button is always in view.
+ * The hero: headline, then the group from Maya's round logo racing from left to right,
+ * then the date, the booking button and the prize money. Words from the poster (December
+ * 2026), all real text. Styles: globals.css, "Race hero". The entrances are plain CSS, so the
+ * text never waits for scripts.
  */
 export function Hero() {
   return (
-    <section
-      aria-labelledby="hero-title"
-      className="relative overflow-hidden bg-[linear-gradient(180deg,#2c1670_0%,#4a2ba3_45%,#6439bd_100%)] px-4 pb-5 pt-[106px] text-[#f8f3fe] sm:pb-6 sm:pt-[108px]"
-    >
-      <div className="relative z-20 text-center">
-        <h1
-          id="hero-title"
-          className="display hero-enter enter-fade m-0 text-balance text-[clamp(31px,min(4.4vw,8.4svh),72px)] leading-[1.02] tracking-[-0.02em]"
-          style={enter(0)}
-        >
-          The first marathon led by a stallion
+    <section aria-labelledby="hero-title" className="ph">
+      <HeroArt />
+      <div className="ph-head">
+        <p className="ph-ask display ph-in" style={d(0)}>
+          How<span className="ph-apos">&rsquo;</span>s your <b>horse power?</b>
+        </p>
+        <h1 id="hero-title" className="ph-title ph-in" style={d(0.1)}>
+          <span className="sr-only">Stallion Ultra Marathon: </span>A marathon led by a stallion
         </h1>
-        <p className="hero-enter enter-fade m-0 mt-2.5 text-[clamp(16px,1.5vw,23px)] font-semibold leading-[1.35] text-[#f2b705]" style={enter(0.06)}>
-          <span className="block sm:inline-block">Virtual run 1–7 February 2027</span>
-          <span aria-hidden className="hidden sm:inline">
-            {" "}
-            ·{" "}
-          </span>{" "}
-          <span className="block sm:inline-block">Race day 14 March 2027</span>
+      </div>
+      <div className="ph-stage">
+        <Image
+          src="/hero/pack.webp"
+          alt="A rider on a galloping white stallion leads five runners, a white tiger, an elephant, a deer, an eagle and a tortoise, all racing the same way."
+          width={1400}
+          height={808}
+          sizes="(max-width: 899px) 100vw, 60vw"
+          priority
+          className="ph-still"
+        />
+      </div>
+      <div className="ph-bar">
+        <p className="ph-fact ph-in" style={d(0.2)}>
+          <b>14 March 2027</b>
+          Gachibowli Stadium, Hyderabad
+        </p>
+        <div className="ph-cta ph-in" style={d(0.15)}>
+          <Link href={bookHref} className="book-btn ph-btn">
+            Reserve your spot
+          </Link>
+        </div>
+        <p className="ph-fact ph-in" style={d(0.25)}>
+          <b>Up to &#8377;20,00,000</b>
+          Prize money &middot; 1 km &ndash; 50 km
         </p>
       </div>
-      <div className="relative z-10 mt-4">
-        <HeroScene />
-      </div>
-      <div className="relative z-20 mt-7 flex justify-center">
-        <ButtonLink href={bookHref} size="large" className="hero-book">
-          Book Now
-        </ButtonLink>
+      <div className="ph-foot">
+        <p className="ph-run">Run. Grow. Reconnect.</p>
+        <p>
+          Connecting work efficiency to animal care. A national awareness movement, with workshops before &amp; after race day.
+        </p>
       </div>
     </section>
   );

@@ -65,6 +65,11 @@ export const pages = [
   "/prizes",
   "/ngos",
   "/book",
+  "/book/workshops",
+  "/book/virtual-run",
+  "/book/marathon",
+  "/book/adoption-drive",
+  "/sponsorship",
   "/faq",
   "/contact",
   "/terms",
@@ -156,8 +161,8 @@ export const stallionVote: { names: string[]; closes: string } = { names: [], cl
 
 export const givingLine = "A portion of our profits goes to animal care and NGO partners";
 
-/** Where every "Book Now" button goes: straight to the packages (Maya, 20 December 2026). */
-export const bookHref = "/categories#packages";
+/** Where every "Book Now" button goes: the page with the four things to book (Maya, December 2026). */
+export const bookHref = "/book";
 
 export const dates = {
   virtualStart: "2027-02-01T00:00:00+05:30",
@@ -199,6 +204,7 @@ export const nav = [
   { href: "/prizes", label: "Prizes" },
   { href: "/workshops", label: "Workshops" },
   { href: "/ngos", label: "Participating NGOs" },
+  { href: "/sponsorship", label: "Sponsorship" },
 ] as const;
 
 export const legalLinks = [
@@ -217,7 +223,7 @@ export const deadlineLines = [
 
 export const pillars = [
   { title: "Run on your schedule", body: "The virtual run fits around meetings, anywhere in India." },
-  { title: "Learn, then recover", body: "14 free workshops, before and after." },
+  { title: "Learn, then recover", body: "21 free workshops, before and after." },
   { title: "Earn your place", body: "The fastest virtual runners win a premium Race Day place." },
   { title: "Run for something", body: "Profits support animal care, children’s schooling and the NGOs who do this work." },
 ];
@@ -599,15 +605,16 @@ export type Workshop = {
 
 /**
  * Nature Engagement & Citizen Science Programme by WildTales Foundation,
- * 14 to 20 March 2027 (proposal PDF; Maya said add it, 30 November 2026).
+ * first planned for 14 to 20 March 2027 (proposal PDF; Maya said add it, 30 November 2026).
  * Maya, 1 December 2026: held at Lemerian; ₹200 a person, free with a race
- * package. Timings and sign-up still to come.
+ * package. Maya, 24 December 2026: now 16 to 20 January 2027, with times, and
+ * ₹299 per workshop for people who are not running.
  */
 export const natureWeek = {
   title: "Nature Engagement & Citizen Science Programme",
   by: "WildTales Foundation",
   venue: "Lemerian, Banjara Hills, Hyderabad",
-  price: "₹200 + GST a person",
+  price: "₹299 per workshop",
   freeFor: "Free if you've booked a Stallion race package",
   intro:
     "Explore butterflies and their habitats on a guided walk, and use Merlin Bird ID to identify birds by sight and sound.",
@@ -625,24 +632,32 @@ export const natureWeek = {
   ],
   outcomes:
     "Learn how host plants support butterflies and practise recognising local birds.",
-  pending: "Session timings and sign-up details will be announced here soon.",
+  pending: "16 to 20 January 2027: birds at 7–9 am and 4–6 pm, butterflies at 9–11 am.",
 };
 
+/** The workshop plan in Maya's project PDF, in its order (24 December 2026). */
 export const workshops: Workshop[] = [
   { id: "w01", phase: "before", title: "How to Run", body: "Pace, breathing and form for your first or fastest run." },
   { id: "w02", phase: "before", title: "How to Golf", body: "A calm, skilful game you can take up at any age." },
   { id: "w03", phase: "before", title: "Diet for a Working Day", body: "Eat for energy when you sit at a desk all day." },
-  { id: "w13", phase: "before", title: "Snake Awareness Programme", body: "The different kinds of snakes and the habitats they live in.", by: "Kacche Raaste Nature Awareness Center" },
-  { id: "w14", phase: "before", title: "Reptile Interaction", body: "How reptiles react and where they live, from the largest plant-eating lizard to desert lizards.", by: "Kacche Raaste Nature Awareness Center" },
-  { id: "w04", phase: "after", title: "Physical Wellbeing", body: "Recover well and keep your body moving." },
-  { id: "w05", phase: "after", title: "Self-Defence", body: "Practical moves and awareness to stay safe." },
+  { id: "w18", phase: "before", title: "Butterflies and Us", body: "A guided walk among butterflies and their habitats, in Nature Week.", by: "WildTales Foundation" },
+  { id: "w19", phase: "before", title: "Birds with Merlin", body: "Identify birds by sight and sound with Merlin Bird ID, in Nature Week.", by: "WildTales Foundation" },
+  { id: "w15", phase: "after", title: "Heart Health", body: "Simple habits that look after your heart." },
+  { id: "w16", phase: "after", title: "Why Regular Health Checkups Are Important", body: "What a checkup can tell you, and why not to put it off." },
+  { id: "w17", phase: "after", title: "Introduction to Python", body: "A 20-hour class for people who are new to coding." },
   { id: "w06", phase: "after", title: "Beating Short Attention Span", body: "Focus habits that work in a distracted world." },
   { id: "w07", phase: "after", title: "Cognitive Intelligence", body: "Train how you think, decide and remember." },
   { id: "w08", phase: "after", title: "Psychological Wellbeing", body: "Tools for a steadier mind." },
-  { id: "w09", phase: "after", title: "How Gratitude Makes You a Millionaire", body: "Why gratitude shapes success and wealth." },
   { id: "w10", phase: "after", title: "How to Pitch and Sell", body: "Say what you do so people want it." },
-  { id: "w11", phase: "after", title: "Protecting Your Data from Cybercrime", body: "Simple steps to stay safe online." },
-  { id: "w12", phase: "after", title: "Handling Bullies", body: "Stay composed and stand up for yourself." },
+  { id: "w13", phase: "after", title: "Snake Awareness Programme", body: "The different kinds of snakes and the habitats they live in.", by: "Kacche Raaste Nature Awareness Center" },
+  { id: "w14", phase: "after", title: "Reptile Interaction", body: "How reptiles react and where they live, from the largest plant-eating lizard to desert lizards.", by: "Kacche Raaste Nature Awareness Center" },
+  { id: "w20", phase: "after", title: "Personal Hygiene", body: "Everyday habits that keep you and the people around you well." },
+  { id: "w21", phase: "after", title: "Save the Sparrow", body: "Why sparrows need our help, and what you can do.", by: "Animal Warriors Conservation Society" },
+  { id: "w22", phase: "after", title: "How to Meditate", body: "A simple way to sit, breathe and settle your mind." },
+  { id: "w05", phase: "after", title: "Self-Defence", body: "Practical moves and awareness to stay safe." },
+  { id: "w23", phase: "after", title: "How to Make Your LinkedIn Profile", body: "Build a profile that shows what you can do." },
+  { id: "w24", phase: "after", title: "How to Communicate Effectively", body: "Speak and write so people understand you." },
+  { id: "w04", phase: "after", title: "Physical Wellbeing", body: "Recover well and keep your body moving." },
 ];
 
 /** Redesign brief, scene 8: the four causes. A partner is shown once it is confirmed. */
@@ -725,9 +740,9 @@ export const faqDefaults: FaqGroup[] = [
   {
     group: "Workshops, schools and volunteers",
     items: [
-      { q: "Are the workshops free?", a: "Yes, for virtual run participants who can attend in Hyderabad." },
+      { q: "Are the workshops free?", a: "Yes, for virtual run participants who can attend in Hyderabad. If you are not running, our public workshops are ₹299 per workshop." },
       { q: "Can my school or college take part?", a: "Yes. Stallion for Schools & Colleges brings an animal care and wildlife workshop to your campus. Register on the Schools & Colleges page." },
-      { q: "Can I volunteer?", a: "Yes. Fill in the form on the Volunteers page." },
+      { q: "Can I volunteer?", a: "Yes. Fill in the form on the Volunteers page and send it to us on WhatsApp." },
     ],
   },
   {
@@ -766,4 +781,4 @@ export const workshopCount = {
 
 /** A small number in words, for sentences ("Fourteen free sessions"). */
 export const numberWord = (n: number) =>
-  ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"][n] ?? String(n);
+  ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one"][n] ?? String(n);

@@ -200,7 +200,7 @@ export function OfficialPackages() {
                   meta: ["Fun run", "Kids under 12"],
                   price: rupees(pkg.price),
                   // Opens the booking form with this run already chosen.
-                  href: `/book?pkg=stud-${pkg.km}#booking`,
+                  href: `/book/details?pkg=stud-${pkg.km}#booking`,
                 }}
               />
             </article>
@@ -316,7 +316,7 @@ export function OfficialPackages() {
                           <span className="text-base font-normal text-ink/45">Premium only</span>
                         ) : (
                         <Link
-                          href={`/book?pkg=${t.key}-${row.km}#booking`}
+                          href={`/book/details?pkg=${t.key}-${row.km}#booking`}
                           aria-label={`Book ${row.distance} ${t.key}, ${rupees(row[t.key] as number)}`}
                           className="underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-gold focus-visible:decoration-gold"
                         >
@@ -484,7 +484,7 @@ export function OfficialPackages() {
                 </div>
 
                 <Link
-                  href={`/book?pkg=${pkg.id}#booking`}
+                  href={`/book/details?pkg=${pkg.id}#booking`}
                   className={`cta group flex min-h-14 items-center justify-center gap-4 px-5 py-4 text-[1.1rem] transition-colors duration-300 bg-[#c6f432] text-[#1e1146] ${
                     dark ? "hover:bg-[#f8f3fe]" : "hover:bg-[#3b1f8e] hover:text-[#f8f3fe]"
                   }`}

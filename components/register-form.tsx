@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { site, volunteerRoles } from "@/lib/content";
+import { publicWorkshops } from "@/lib/book-slots";
+import { quoteOptions } from "@/lib/sponsorship";
 import { sendForm, type FormResult } from "@/lib/send-form";
 
 type Field = {
@@ -32,6 +34,37 @@ const forms = {
       { name: "note", label: "Anything you would like to help with", type: "textarea", optional: true, wide: true },
     ],
   },
+  // Maya, December 2026: the public workshops, the adoption drive and sponsorship quotes.
+  workshop: {
+    heading: "Workshop seat request",
+    submit: "Reserve my seat",
+    fields: [
+      { name: "name", label: "Full name", autoComplete: "name", wide: true },
+      ...contact,
+      { name: "session", label: "Session", type: "select", options: [...publicWorkshops.natureDays.flatMap((d) => publicWorkshops.slots.map((s) => `${d}, ${s.time}, ${s.title}`)), `${publicWorkshops.dates}, ${publicWorkshops.topic}`], wide: true },
+      { name: "people", label: "How many people?", type: "number", wide: true },
+    ],
+  },
+  adoption: {
+    heading: "Adoption drive sign-up",
+    submit: "I’m coming",
+    fields: [
+      { name: "name", label: "Full name", autoComplete: "name", wide: true },
+      ...contact,
+      { name: "note", label: "Which pet are you hoping to meet?", type: "textarea", optional: true, wide: true },
+    ],
+  },
+  sponsor: {
+    heading: "Sponsorship quote request",
+    submit: "Request a quote",
+    fields: [
+      { name: "name", label: "Full name", autoComplete: "name" },
+      { name: "company", label: "Company", autoComplete: "organization" },
+      ...contact,
+      { name: "option", label: "Sponsorship", type: "select", options: quoteOptions, wide: true },
+      { name: "note", label: "Anything you would like to tell us", type: "textarea", optional: true, wide: true },
+    ],
+  },
 } satisfies Record<string, { heading: string; submit: string; fields: Field[] }>;
 
 const inputClass =
@@ -39,7 +72,7 @@ const inputClass =
 
 /**
  * Each form goes to its team inbox by email (change brief, 30 November 2026):
- * support@. If email can't be
+ * support@. Volunteers go to WhatsApp instead (Maya, 24 December 2026). If email can't be
  * sent, the visitor's WhatsApp opens with the same details instead.
  */
 export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
@@ -140,7 +173,7 @@ export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
               .
             </>
           ) : (
-            "Your details go straight to our team, and we reply within 2 working days."
+            kind === "volunteer" ? "This opens WhatsApp with your details filled in. Press send there to finish." : "Your details go straight to our team, and we reply within 2 working days."
           )}
         </p>
       </div>

@@ -51,6 +51,14 @@ const nextConfig: NextConfig = {
       { source: "/challenges", destination: "/", permanent: false },
       { source: "/challenges/:path*", destination: "/", permanent: false },
       // The runner page became Categories, and Giving Back became About Us and Participating NGOs.
+      // The booking form moved to /book/details when /book became the page of things to book
+      // (December 2026). Links already sent out name a package, a run or an order.
+      ...["pkg", "run", "order"].map((key) => ({
+        source: "/book",
+        has: [{ type: "query" as const, key }],
+        destination: "/book/details",
+        permanent: false,
+      })),
       { source: "/runners", destination: "/categories", permanent: false },
       { source: "/giving-back", destination: "/about", permanent: false },
       // Volunteers live at /volunteer (Maya, 5 December 2026: "Volunteers" everywhere, not

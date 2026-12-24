@@ -44,7 +44,7 @@ const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 /** The recommendation for a set of answers: a package id, why, and a booking link with that package chosen. */
 function recommend(who: Who, where: Where, goal: Goal) {
   if (who === "kid") {
-    return { id: "stud-1", title: "Stud: the kids' fun run", why: "A 1, 2 or 3 km fun run on Race Day, made for children under 12.", href: "/book?run=kids&distance=1#booking" };
+    return { id: "stud-1", title: "Stud: the kids' fun run", why: "A 1, 2 or 3 km fun run on Race Day, made for children under 12.", href: "/book/details?run=kids&distance=1#booking" };
   }
   const km = who === "new" ? 5 : who === "some" ? 10 : 21;
   if (where === "india") {
@@ -54,7 +54,7 @@ function recommend(who: Who, where: Where, goal: Goal) {
       id,
       title: `Virtual Run: ${name}, ${km} km`,
       why: "Run it anywhere in India, any day from 1 to 7 February 2027. Your medal and goodie bag are shipped to you.",
-      href: `/book?run=virtual&distance=${km}#booking`,
+      href: `/book/details?run=virtual&distance=${km}#booking`,
     };
   }
   const tier = goal === "fun" ? "basic" : goal === "medal" ? "standard" : "premium";
@@ -69,7 +69,7 @@ function recommend(who: Who, where: Where, goal: Goal) {
     id: `${tier}-${km}`,
     title: `Race Day: ${km} km ${label}`,
     why: `${why} Sunday 14 March 2027 in Hyderabad.`,
-    href: `/book?run=race&distance=${km}&package=${tier}#booking`,
+    href: `/book/details?run=race&distance=${km}&package=${tier}#booking`,
   };
 }
 

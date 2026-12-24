@@ -16,20 +16,24 @@ export const ADD_ON_PRICE = 200;
 /** How a Virtual Run runner joins their workshop (Maya, 21 December 2026). */
 export const attendOptions = ["Online", "In person, Hyderabad"];
 
-/** The workshops runners pick from (the tracker's 12). */
+/** The workshops runners pick from: the new list (Maya, 24 December 2026), without the ones an NGO runs. */
 export const pickableWorkshops = [
   "How to Run",
   "How to Golf",
   "Diet for a Working Day",
-  "Physical Wellbeing",
-  "Self-Defence",
+  "Heart Health",
+  "Why Regular Health Checkups Are Important",
+  "Introduction to Python",
   "Beating Short Attention Span",
   "Cognitive Intelligence",
   "Psychological Wellbeing",
-  "How Gratitude Makes You a Millionaire",
   "How to Pitch and Sell",
-  "Protecting Your Data from Cybercrime",
-  "Handling Bullies",
+  "Personal Hygiene",
+  "How to Meditate",
+  "Self-Defence",
+  "How to Make Your LinkedIn Profile",
+  "How to Communicate Effectively",
+  "Physical Wellbeing",
 ];
 /** Seats per workshop. Maya (28 Nov 2026): the same for every workshop, 30 to 100 people, so the picker closes a workshop at 100. */
 export const WORKSHOP_CAPACITY = 100;

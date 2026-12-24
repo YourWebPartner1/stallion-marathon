@@ -40,7 +40,7 @@ export default function PrivacyPage() {
         {
           heading: "Forms and seat requests",
           body: [
-            "The volunteer and Schools & Colleges forms are emailed to our team inbox, and we email you a copy of what you sent. If email is not working, the form opens WhatsApp with your answers instead, which you send yourself. Workshop seat requests are sent on WhatsApp. This website does not store your form answers in a database. We use them only to contact you about what you asked for. WhatsApp's own privacy policy also applies when you use it.",
+            "The volunteer form opens WhatsApp with your answers, which you send to our team yourself. Our other forms, such as Schools & Colleges, public workshops and sponsorship, are emailed to our team inbox, and we email you a copy of what you sent. If email is not working, the form opens WhatsApp with your answers instead, which you send yourself. Seat requests from the runners' workshop cards are also sent on WhatsApp. This website does not store your form answers in a database. We use them only to contact you about what you asked for. WhatsApp's own privacy policy also applies when you use it.",
           ],
         },
         {

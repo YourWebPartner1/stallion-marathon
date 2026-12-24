@@ -74,7 +74,7 @@ async function Status({ orderId }: { orderId: string }) {
       <Panel tone="neutral" label="Booking" title="We could not find this booking">
         <p className="m-0 text-lg leading-[1.45] text-ink/80">Check the link in your email, or start a new booking.</p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/book#booking" className={btnPrimary}>
+          <Link href="/book/details#booking" className={btnPrimary}>
             Book your place
           </Link>
         </div>
@@ -97,14 +97,14 @@ async function Status({ orderId }: { orderId: string }) {
         </p>
         {status.startedAt && <WaitTimer since={status.startedAt} />}
         <AutoRefresh />
-        <PayAgain orderId={status.orderId} since={status.startedAt} retryHref={status.pkg ? `/book?pkg=${status.pkg.id}#booking` : "/book#booking"} />
+        <PayAgain orderId={status.orderId} since={status.startedAt} retryHref={status.pkg ? `/book/details?pkg=${status.pkg.id}#booking` : "/book/details#booking"} />
         <p className="m-0 text-sm text-ink/60">Order {status.orderId}</p>
       </Panel>
     );
   }
 
   if (status.state === "failed") {
-    const retry = status.pkg ? `/book?pkg=${status.pkg.id}#booking` : "/book#booking";
+    const retry = status.pkg ? `/book/details?pkg=${status.pkg.id}#booking` : "/book/details#booking";
     const later = `https://wa.me/91${site.whatsapp}?text=${encodeURIComponent(
       `Stallion Marathon: I tried to pay for booking ${status.ref}${status.pkg ? ` (${status.runners ? `${status.runners} runners` : status.pkg.name}, ${rupees(status.total)})` : ""} but it did not go through. Please help me complete it.`,
     )}`;

@@ -1,74 +1,39 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookPanel } from "@/components/book-panel";
-import { BookingForm } from "@/components/booking-form";
-import { FactLedger } from "@/components/official-run";
-import { bookingSteps, hasBookMyShow } from "@/lib/content";
+import { BookArt } from "@/components/book-art";
+import { bookSlots } from "@/lib/book-slots";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/book" },
   title: "Book Now",
-  description: "Book the Stallion Virtual Run (1 to 7 February 2027) or Race Day at Gachibowli Stadium on 14 March 2027. Choose your distance or package and send your booking.",
+  description: "Book your place: workshops for everyone and the Virtual Run, 1 to 7 February 2027, then Stallion Marathon and the pet adoption drive in Hyderabad on 14 March 2027.",
 };
 
-// Short labels for the five booking steps; the sentences are the confirmed wording.
-const stepLabels = ["Run", "Package", "Details", "Pay", "Confirm"];
-
-/**
- * Book Now: heading, the booking form (chapter, package, details, price with
- * GST), the panel with both booking channels, the booking steps and the terms.
- */
+/** Book Now (Maya, December 2026): the four things to book. Each opens its own page of details. */
 export default function BookPage() {
   return (
     <div className="theme-light bg-navy text-ink">
-      {/* Maya (5 December 2026): "the booking forms are amazing but I couldn't even find them".
-          The form now comes first, under a short title, instead of two screens down. */}
-      <section id="booking" aria-labelledby="booking-title" className="scroll-mt-28 px-[max(20px,2.78vw)] pb-16 pt-[116px] sm:pt-[124px]">
-        <div className="mb-5 flex flex-col gap-1.5">
-          <h1 id="booking-title" className="display m-0 text-[clamp(40px,4vw,68px)] leading-none tracking-[-0.02em]">
-            Book your place
-          </h1>
-          <p className="m-0 text-lg leading-[1.4] text-ink/80">
-            {process.env.NEXT_PUBLIC_CASHFREE_MODE
-              ? "A few details, then pay. No account needed."
-              : "A few details, then send. Our team replies with a payment link. No account needed."}
-          </p>
-        </div>
-        <BookingForm />
-      </section>
-
-      <section aria-label="Where to book" className="px-[max(20px,2.78vw)] py-16">
-        {/* Only worth showing once there is a second place to book. */}
-        {hasBookMyShow && <BookPanel />}
-      </section>
-
-      <section aria-label="How booking works" className="px-[max(20px,2.78vw)] py-16">
-        <FactLedger
-          title="How booking works"
-          aside={{ count: String(bookingSteps.length), caption: "Steps", link: { label: "Read the FAQ", href: "/faq" } }}
-          rows={bookingSteps.map((s, i) => ({ label: stepLabels[i] ?? `Step ${i + 1}`, value: s }))}
-        />
-      </section>
-
-      <section aria-label="Terms" className="px-[max(20px,2.78vw)] pb-[max(96px,8.33vw)] pt-16">
-        <div className="grid gap-y-6 border-y border-ink py-14 lg:grid-cols-12 lg:gap-x-6">
-          <p className="m-0 text-sm text-ink/60 lg:col-span-3">Before you book</p>
-          <p className="display m-0 text-[clamp(22px,1.68vw,32px)] leading-[1.3] lg:col-span-7">
-            By booking you accept the{" "}
-            <Link href="/waiver" className="underline decoration-gold underline-offset-4 hover:text-gold">
-              participant waiver
-            </Link>
-            ,{" "}
-            <Link href="/terms" className="underline decoration-gold underline-offset-4 hover:text-gold">
-              terms
-            </Link>{" "}
-            and{" "}
-            <Link href="/refund-policy" className="underline decoration-gold underline-offset-4 hover:text-gold">
-              refund policy
-            </Link>
-            . Tickets are non-refundable.
-          </p>
-        </div>
+      <section aria-labelledby="book-title" className="px-[max(20px,2.78vw)] pb-24 pt-[116px] sm:pt-[128px]">
+        <h1 id="book-title" className="display m-0 mb-7 text-[clamp(38px,3.6vw,60px)] leading-none tracking-[-0.02em]">
+          What would you like to book?
+        </h1>
+        <ul className="m-0 grid list-none gap-5 p-0 sm:grid-cols-2 xl:grid-cols-4">
+          {bookSlots.map((s) => (
+            <li key={s.id} className="relative flex flex-col border border-[#3b1f8e]/30 bg-white text-[#1e1146]">
+              <BookArt id={s.id} />
+              <p className="m-0 bg-[#3b1f8e] px-5 py-3 text-lg font-bold leading-tight text-[#f8f3fe]">{s.date}</p>
+              <div className="flex flex-1 flex-col gap-2 p-5">
+                <h2 className="m-0 text-[1.55rem] font-bold leading-tight tracking-[-0.01em]">{s.title}</h2>
+                <p className="m-0 text-base font-semibold">{s.who}</p>
+                <p className="m-0 flex-1 pb-3 text-base leading-[1.4]">{s.line}</p>
+                {/* The whole card opens it. */}
+                <Link href={`/book/${s.id}`} className="cta book-btn flex min-h-13 items-center justify-center px-4 text-center text-[1.02rem] before:absolute before:inset-0">
+                  {s.button}
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );

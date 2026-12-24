@@ -1,7 +1,7 @@
 import { track } from "@/lib/analytics";
 import { site } from "@/lib/content";
 
-export type FormKind = "volunteer" | "school";
+export type FormKind = "volunteer" | "school" | "workshop" | "adoption" | "sponsor";
 export type FormResult = { via: "email"; inbox: string } | { via: "whatsapp"; link: string };
 
 /**
@@ -10,7 +10,9 @@ export type FormResult = { via: "email"; inbox: string } | { via: "whatsapp"; li
  * details instead, so no request is ever lost.
  */
 export async function sendForm(kind: FormKind, heading: string, lines: [string, string][], website = ""): Promise<FormResult> {
-  if (kind !== "volunteer") track("group_enquiry_submit", { form: kind });
+  // Maya, 24 December 2026: volunteers sign up on WhatsApp, on this number, not by email.
+  if (kind === "volunteer") return openWhatsApp(site.phone, heading, lines);
+  track("group_enquiry_submit", { form: kind });
   try {
     const res = await fetch("/api/forms", {
       method: "POST",
@@ -22,8 +24,12 @@ export async function sendForm(kind: FormKind, heading: string, lines: [string, 
   } catch {
     // fall through to WhatsApp
   }
+  return openWhatsApp(site.whatsapp, heading, lines);
+}
+
+function openWhatsApp(number: string, heading: string, lines: [string, string][]): FormResult {
   const message = [`Stallion Marathon: ${heading.toLowerCase()}`, "", ...lines.map(([k, v]) => `${k}: ${v}`)].join("\n");
-  const link = `https://wa.me/91${site.whatsapp}?text=${encodeURIComponent(message)}`;
+  const link = `https://wa.me/91${number}?text=${encodeURIComponent(message)}`;
   const tab = window.open(link, "_blank");
   if (tab) tab.opener = null;
   return { via: "whatsapp", link };

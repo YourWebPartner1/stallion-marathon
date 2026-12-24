@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ButtonLink } from "@/components/button-link";
 import { PrizeTable } from "@/components/prize-table";
 import { bookHref } from "@/lib/content";
-import { otherPlaces } from "@/lib/prizes";
+import { otherPlaces, otherPlacesGift } from "@/lib/prizes";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/prizes" },
@@ -29,10 +29,12 @@ export default function PrizesPage() {
           <PrizeTable />
 
           <div className="grid gap-5 sm:grid-cols-2">
-            {["Second place", "Third place"].map((t) => (
-              <div key={t} className="flex flex-col gap-2 border border-[#3b1f8e]/30 bg-white p-6 text-[#1e1146]">
-                <h2 className="display m-0 text-[clamp(28px,2.4vw,42px)] leading-none">{t}</h2>
-                <p className="m-0 text-xl leading-[1.35]">{otherPlaces}</p>
+            {otherPlaces.map((p) => (
+              <div key={p.place} className="flex flex-col gap-2 border border-[#3b1f8e]/30 bg-white p-6 text-[#1e1146]">
+                <h2 className="display m-0 text-[clamp(28px,2.4vw,42px)] leading-none">{p.place}</h2>
+                <p className="m-0 text-[clamp(28px,2.4vw,40px)] font-bold leading-none tabular-nums text-[#3b1f8e]">₹{p.amount.toLocaleString("en-IN")}</p>
+                <p className="m-0 text-lg leading-[1.35]">In every distance, for men and women, in Standard and Premium.</p>
+                <p className="m-0 text-lg leading-[1.35]">Plus: {otherPlacesGift.charAt(0).toLowerCase() + otherPlacesGift.slice(1)}.</p>
               </div>
             ))}
           </div>

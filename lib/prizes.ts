@@ -22,4 +22,9 @@ export const prizes: PrizeRow[] = [
   { ...row(50, null, 100000, null, 120000), title: "Ultra Marathon" },
 ];
 
-export const otherPlaces = "A special edition medal and a gift hamper";
+/** Maya, 24 December 2026: the same prize money in every distance, Standard and Premium. */
+export const otherPlaces = [
+  { place: "Second place", amount: 8000 },
+  { place: "Third place", amount: 5000 },
+];
+export const otherPlacesGift = "A special edition medal and a gift hamper";

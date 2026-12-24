@@ -362,7 +362,7 @@ const DRAFT_FIELDS = [
 // The order coming back in the address (?order=) after a full-page payment, as some in-app browsers do.
 // Only on the booking form's own address: while the app moves between pages, the old address (/booking?order=) can still be showing.
 const readOrder = () =>
-  window.location.pathname === "/book"
+  window.location.pathname === "/book/details"
     ? (new URLSearchParams(window.location.search).get("order") ?? "")
     : "";
 
@@ -397,7 +397,7 @@ export function BookingForm() {
   const activeChapter = chapter || pkg?.chapter || runFromUrl || "";
   // Analytics (developer guide 3.6): what the visitor picks.
   useEffect(() => {
-    track("view_pricing", { page: "/book" });
+    track("view_pricing", { page: "/book/details" });
   }, []);
   useEffect(() => {
     if (activeChapter) track("select_run_type", { run_type: activeChapter === "virtual" ? "virtual" : "race_day" });
@@ -410,10 +410,10 @@ export function BookingForm() {
   }, [pkg]);
   // Keep the choice in the address, so a refresh or a shared link opens the same package (developer guide 4.2).
   useEffect(() => {
-    if (!pkg || pkg.hidden || window.location.pathname !== "/book") return;
+    if (!pkg || pkg.hidden || window.location.pathname !== "/book/details") return;
     const q = new URLSearchParams(window.location.search);
     if (q.get("order")) return;
-    const next = `/book?${queryForPkg(pkg)}${window.location.hash}`;
+    const next = `/book/details?${queryForPkg(pkg)}${window.location.hash}`;
     if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) window.history.replaceState(window.history.state, "", next);
   }, [pkg]);
   const [done, setDone] = useState<{
@@ -505,7 +505,7 @@ export function BookingForm() {
     const orderId = fromUrl || (checked ? "" : recall());
     if (!orderId) return;
     let live = true;
-    // An old-style return link (/book?order=...) goes straight to the booking page.
+    // An old-style return link (/book/details?order=...) goes straight to the booking page.
     if (fromUrl) {
       window.location.replace(`/booking?order=${encodeURIComponent(fromUrl)}`);
       return;

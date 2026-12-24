@@ -112,7 +112,7 @@ function Card({ card }: { card: PackageCard }) {
           )}
         </div>
         {card.places && <PlacesLeft group={card.places} always={card.options.length === 1} className="text-[#b42318]" />}
-        <Link href={`/book?pkg=${option.id}#booking`} className="cta book-btn flex min-h-14 items-center justify-center px-5 text-[1.1rem]">
+        <Link href={`/book/details?pkg=${option.id}#booking`} className="cta book-btn flex min-h-14 items-center justify-center px-5 text-[1.1rem]">
           {card.apply ? "Apply Now" : "Book Now"}
           <span className="sr-only">
             : {card.name}

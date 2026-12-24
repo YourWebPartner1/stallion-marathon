@@ -1,12 +1,12 @@
 import { officialDistancePrices, signaturePackages, studPackages, tiers } from "@/lib/content";
 
-/** Every bookable package, with a stable id so other pages can link straight to it (/book?pkg=id#booking). */
+/** Every bookable package, with a stable id so other pages can link straight to it (/book/details?pkg=id#booking). */
 export type Pkg = { id: string; chapter: "virtual" | "official"; group: string; name: string; detail: string; price: number; address: boolean; tshirt: boolean; kid?: boolean; hidden?: boolean };
 
 /**
  * A ₹1 package for testing real payments end to end (payment, emails, receipt).
  * It exists only while NEXT_PUBLIC_TEST_PACKAGE=on in Vercel, and even then it is
- * not listed: only the link /book?pkg=test-1 selects it. Switch it off after testing.
+ * not listed: only the link /book/details?pkg=test-1 selects it. Switch it off after testing.
  */
 export const TEST_PACKAGE_ON = process.env.NEXT_PUBLIC_TEST_PACKAGE === "on";
 const testPackage: Pkg = {
@@ -79,9 +79,9 @@ export function priceOf(id: string) {
 }
 
 /**
- * Booking links (developer guide 4.2): /book?run=virtual&distance=10,
- * /book?run=race&distance=10&package=premium, /book?run=kids&distance=2, or the
- * older /book?pkg=v-10. Returns the package id the address names, or "".
+ * Booking links (developer guide 4.2): /book/details?run=virtual&distance=10,
+ * /book/details?run=race&distance=10&package=premium, /book/details?run=kids&distance=2, or the
+ * older /book/details?pkg=v-10. Returns the package id the address names, or "".
  */
 export function pkgFromQuery(q: URLSearchParams): string {
   const direct = q.get("pkg") ?? "";

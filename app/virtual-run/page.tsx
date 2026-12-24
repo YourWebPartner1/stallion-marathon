@@ -42,7 +42,7 @@ export default function VirtualRunPage() {
             label: t.km === 50 ? "50 km · 2 days" : t.distance,
             sub: t.name,
             price: inr(t.price),
-            href: `/book?pkg=v-${t.km}#booking`,
+            href: `/book/details?pkg=v-${t.km}#booking`,
           }))}
         />
         {/* Intro copy, word for word from the content document. */}

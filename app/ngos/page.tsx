@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ButtonLink } from "@/components/button-link";
 import { VetScene } from "@/components/vet-scene";
+import { PawMemories } from "@/components/paw-memories";
 import { bookHref, causes, ngoPartners } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/ngos" },
   title: "Participating NGOs",
-  description: `The NGOs taking part in the Stallion Marathon: ${ngoPartners.map((n) => n.name).join(", ")}.`,
+  description: `The NGOs taking part in the Stallion Marathon: ${[...ngoPartners.map((n) => n.name), "Paw Memories"].join(", ")}.`,
 };
 
 /** Participating NGOs (Maya's change document, 20 December 2026). */
@@ -46,6 +47,8 @@ export default function NgosPage() {
           })}
         </ul>
       </section>
+
+      <PawMemories />
 
       <section aria-labelledby="care-title" className="theme-dark overflow-hidden px-[max(20px,2.78vw)] pb-[max(56px,5vw)] pt-[max(64px,5.87vw)]">
         <h2 id="care-title" className="display m-0 mb-12 max-w-[24ch] text-[clamp(36px,3.36vw,64px)] leading-[1.05] tracking-[-0.02em]">

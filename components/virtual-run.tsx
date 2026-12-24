@@ -200,7 +200,7 @@ export function PackageGrid() {
               meta: isTwoDay(t.km) ? [t.name, "25 km a day"] : [t.name, t.bestFor],
               price: price(t.name, t.price),
               // Opens the booking form with this distance already chosen.
-              href: `/book?pkg=v-${t.km}#booking`,
+              href: `/book/details?pkg=v-${t.km}#booking`,
             }}
           />
         </article>
