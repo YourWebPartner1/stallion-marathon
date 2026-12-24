@@ -91,7 +91,7 @@ async function Checkin({ order, token }: { order: string; token: string }) {
           Your place is booked{pkg.kid ? ` for ${first.name}` : `, ${first.name}`}. A few more details and you&rsquo;re all set. It takes about 2 minutes.
         </p>
       </div>
-      <CheckinForm order={order} token={token} pkgId={pkg.id} runner={first.name} addOn={extraCount(pkg, first.addOn)} tshirt={first.tshirt ?? ""} bookingHref={bookingHref} />
+      <CheckinForm order={order} token={token} pkgId={pkg.id} runner={first.name} addOn={extraCount(pkg, first.addOn)} workshops={first.workshops} tshirt={first.tshirt ?? ""} bookingHref={bookingHref} />
       {help}
     </div>
   );

@@ -31,7 +31,7 @@ export default function AboutPage() {
                 { label: "Virtual Run", value: "1–7 February 2027" },
                 { label: "Race Day", value: "14 March 2027" },
                 { label: "Where", value: venue.name },
-                { label: "Runners", value: venue.runners },
+                { label: "Size", value: venue.size },
               ]}
             />
           }

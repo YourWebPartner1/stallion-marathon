@@ -6,7 +6,7 @@ import { PublicWorkshopTimes } from "@/components/public-workshop-times";
 export const metadata: Metadata = {
   alternates: { canonical: "/book/workshops" },
   title: "Workshops for everyone, January and February 2027",
-  description: "Public workshops on birds, butterflies, animal care and personal hygiene in Hyderabad. ₹299 per workshop. No race booking needed.",
+  description: "Public workshops on birds, butterflies, snakes and reptiles in Hyderabad. ₹299 + GST for the first, ₹200 + GST for each extra one. No race booking needed.",
 };
 
 export default function BookWorkshopsPage() {

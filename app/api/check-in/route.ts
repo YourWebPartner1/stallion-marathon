@@ -67,8 +67,9 @@ export async function POST(request: Request) {
   const problem = extrasProblem(pkg, extras, ADULT_SIZES);
   if (problem) return Response.json({ error: `Please check ${problem}.` }, { status: 400 });
   if (extras.workshops?.length && !stored.detailsAt) {
+    // Workshops chosen while booking already hold this runner's seat.
     const left = await seatsLeft();
-    const full = extras.workshops.find((w) => (left[w] ?? 0) < 1);
+    const full = extras.workshops.find((w) => !first.workshops?.includes(w) && (left[w] ?? 0) < 1);
     if (full) return Response.json({ error: `The workshop "${full}" is full. Please choose another.` }, { status: 400 });
   }
 

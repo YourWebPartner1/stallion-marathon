@@ -314,7 +314,7 @@ export default function SchoolsPage() {
             </p>
           </div>
           <div className="lg:col-span-3 lg:col-start-10 lg:justify-self-end">
-            <ButtonLink href="/workshops#nature-week">See Nature Week</ButtonLink>
+            <ButtonLink href="/book/workshops">See Nature Week</ButtonLink>
           </div>
         </div>
       </section>

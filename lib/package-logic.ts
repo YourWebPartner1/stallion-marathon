@@ -1,4 +1,4 @@
-import { officialDistancePrices } from "@/lib/content";
+import { officialDistancePrices, workshops } from "@/lib/content";
 import type { Pkg } from "@/lib/packages";
 
 /**
@@ -16,25 +16,8 @@ export const ADD_ON_PRICE = 200;
 /** How a Virtual Run runner joins their workshop (Maya, 21 December 2026). */
 export const attendOptions = ["Online", "In person, Hyderabad"];
 
-/** The workshops runners pick from: the new list (Maya, 24 December 2026), without the ones an NGO runs. */
-export const pickableWorkshops = [
-  "How to Run",
-  "How to Golf",
-  "Diet for a Working Day",
-  "Heart Health",
-  "Why Regular Health Checkups Are Important",
-  "Introduction to Python",
-  "Beating Short Attention Span",
-  "Cognitive Intelligence",
-  "Psychological Wellbeing",
-  "How to Pitch and Sell",
-  "Personal Hygiene",
-  "How to Meditate",
-  "Self-Defence",
-  "How to Make Your LinkedIn Profile",
-  "How to Communicate Effectively",
-  "Physical Wellbeing",
-];
+/** The workshops runners pick from: the whole list on the Workshops page (Maya, 25 December 2026: "show that list while booking"). */
+export const pickableWorkshops = workshops.map((w) => w.title);
 /** Seats per workshop. Maya (28 Nov 2026): the same for every workshop, 30 to 100 people, so the picker closes a workshop at 100. */
 export const WORKSHOP_CAPACITY = 100;
 
@@ -107,7 +90,8 @@ export function relevantExtras(pkg: Pkg, x: RunnerExtras): RunnerExtras {
     shorts: n.shorts ? x.shorts : undefined,
     pickup: n.pickup ? x.pickup : undefined,
     health: n.health ? x.health : undefined,
-    workshops: picksRequired(pkg, addOn) > 0 ? x.workshops : undefined,
+    // Never more than the free ones plus the extra ones paid for.
+    workshops: picksRequired(pkg, addOn) > 0 ? x.workshops?.slice(0, picksRequired(pkg, addOn)) : undefined,
     addOn: addOn || undefined,
     attend: n.attend ? x.attend : undefined,
   };

@@ -23,7 +23,7 @@ import {
 } from "@/lib/group";
 import { packages, pkgFromQuery, priceOf, queryForPkg, runFromQuery, type Pkg } from "@/lib/packages";
 import { ADD_ON_PRICE, needs, picksRequired, type RunnerExtras } from "@/lib/package-logic";
-import { ExtraWorkshops, TrackerFields } from "@/components/tracker-fields";
+import { TrackerFields, WorkshopPicker } from "@/components/tracker-fields";
 import { track } from "@/lib/analytics";
 
 /** A short booking reference, such as SM-4F7K2Q, for the team and the runner to quote. */
@@ -586,6 +586,8 @@ export function BookingForm() {
   const gst = priced?.gst ?? 0;
   const total = priced?.total ?? 0;
   const runnerCount = 1 + extras.length;
+  // Free workshops not chosen yet; they are asked for at web check-in.
+  const workshopsDue = pkg ? picksRequired(pkg, mainX.addOn) - (mainX.workshops?.length ?? 0) : 0;
 
   function bookingLines(
     get: (k: string) => string,
@@ -1299,12 +1301,12 @@ export function BookingForm() {
                         </select>
                       </Field>
                     )}
-                    <ExtraWorkshops pkg={pkg} value={mainX.addOn} onChange={(count) => setMainX((m) => ({ ...m, addOn: count }))} />
+                    <WorkshopPicker pkg={pkg} value={mainX} onChange={(patch) => setMainX((m) => ({ ...m, ...patch }))} seats={seats} />
                     <p className="m-0 border-l-4 border-[#f2b705] bg-[#3b1f8e]/[0.06] px-4 py-3 text-base leading-[1.45] sm:col-span-2">
                       That&rsquo;s all for now. We&rsquo;ll need the rest of your details at web check-in
                       {pkg.kid ? " (your child's date of birth and an emergency contact)" : " (date of birth, emergency contact"}
                       {pkg.kid ? "" : pkg.address ? ", delivery address" : ""}
-                      {pkg.kid ? "" : picksRequired(pkg, mainX.addOn) > 1 ? ` and your ${picksRequired(pkg, mainX.addOn)} workshops` : picksRequired(pkg, mainX.addOn) ? " and your workshop" : ""}
+                      {pkg.kid || workshopsDue < 1 ? "" : workshopsDue > 1 ? ` and your ${workshopsDue} free workshops` : " and your free workshop"}
                       {pkg.kid ? "" : ")"}. It takes about 2 minutes.
                     </p>
                   </>

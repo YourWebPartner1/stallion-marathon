@@ -6,7 +6,7 @@ import { OfficialPackages, RacePanel } from "@/components/official-run";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { Roll } from "@/components/roll";
 import { StartLineArt } from "@/components/start-line-art";
-import { TBA, venue, workshopCount, bookingChannelsText, studPackages, officialDistancePrices, signaturePackages } from "@/lib/content";
+import { TBA, raceTime, venue, workshopCount, bookingChannelsText, studPackages, officialDistancePrices, signaturePackages } from "@/lib/content";
 import { ChessKnight } from "@/components/chess-knight";
 import { PriceStrip } from "@/components/price-strip";
 
@@ -38,8 +38,8 @@ export default function OfficialRunPage() {
               caption="Sunday 14 March 2027"
               rows={[
                 { label: "Venue", value: venue.name },
-                { label: "Runners", value: "Up to 30,000" },
-                { label: "Flag-off", value: TBA },
+                { label: "Size", value: venue.size },
+                { label: "Flag-off", value: raceTime },
                 { label: "Bookings", value: bookingChannelsText },
               ]}
             />

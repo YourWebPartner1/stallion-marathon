@@ -40,6 +40,66 @@ export function ExtraWorkshops({ pkg, value, onChange, prefix = "" }: { pkg: Pkg
 }
 
 /**
+ * The workshop list on the booking form (Maya, 25 December 2026: show the list
+ * while booking, so runners can add workshops to a marathon package). The free
+ * ones come first; each one after that adds ₹200 + GST. Choosing now is optional:
+ * free ones left over are chosen at web check-in.
+ */
+export function WorkshopPicker({ pkg, value, onChange, seats }: { pkg: Pkg; value: RunnerExtras; onChange: (patch: Partial<RunnerExtras>) => void; seats: Record<string, number> | null }) {
+  const n = needs(pkg);
+  if (n.picks === "all")
+    return <p className="m-0 border border-[#3b1f8e]/25 px-4 py-3 text-base leading-[1.4] sm:col-span-2">All {pickableWorkshops.length} workshops are included with your package.</p>;
+  const free = n.picks;
+  const limit = free + maxExtras(pkg);
+  if (limit < 1) return null;
+  const chosen = value.workshops ?? [];
+  const set = (list: string[]) => onChange({ workshops: list, addOn: Math.max(0, list.length - free) });
+  const extra = Math.max(0, chosen.length - free);
+  return (
+    <fieldset className="m-0 border-0 p-0 sm:col-span-2">
+      <legend className="mb-1 p-0 text-lg font-bold">{n.addOn ? "Add workshops" : "Choose your free workshop"}</legend>
+      <p className="m-0 mb-3 text-base leading-[1.4] text-ink/70">
+        {free > 0 && `${free} free with your package. `}
+        {n.addOn && `${free > 0 ? "Each extra one is" : "Each one is"} ₹${ADD_ON_PRICE} + GST.`}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {pickableWorkshops.map((w) => {
+          const at = chosen.indexOf(w);
+          const on = at >= 0;
+          const full = (seats?.[w] ?? 1) <= 0;
+          const disabled = !on && (full || (chosen.length >= limit && limit > 1));
+          return (
+            <label
+              key={w}
+              className={`flex min-h-11 cursor-pointer items-center gap-2 border-2 px-3 py-1.5 text-base leading-[1.2] transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#f2b705] ${on ? "border-[#3b1f8e] bg-[#3b1f8e] text-[#f8f3fe]" : "border-[#3b1f8e]/35 bg-white text-[#1e1146] hover:border-[#3b1f8e]"} ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
+            >
+              <input
+                type="checkbox"
+                checked={on}
+                disabled={disabled}
+                // With only one to choose, tapping another one swaps it.
+                onChange={() => set(on ? chosen.filter((x) => x !== w) : limit === 1 ? [w] : [...chosen, w])}
+                className="sr-only"
+              />
+              <span aria-hidden>{on ? "✓" : "+"}</span>
+              {w}
+              {full && !on ? <span className="text-sm">(full)</span> : on && <span className="text-sm font-bold text-[#f2b705]">{at < free ? "Free" : `₹${ADD_ON_PRICE}`}</span>}
+            </label>
+          );
+        })}
+      </div>
+      <p className="m-0 mt-3 text-base font-semibold" aria-live="polite">
+        {chosen.length === 0
+          ? free > 0
+            ? "You can also choose at web check-in."
+            : "None added."
+          : `${chosen.length} chosen${extra ? `: ₹${(extra * ADD_ON_PRICE).toLocaleString("en-IN")} + GST added` : ", free"}`}
+      </p>
+    </fieldset>
+  );
+}
+
+/**
  * The booking fields from Maya's tracker that depend on the package: shorts
  * (Mustang), pick-up and drop and the health-check slot (Clydesdale, Mustang,
  * VIP), the workshop add-on (Basic) and the workshop picker. Used for runner 1

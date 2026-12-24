@@ -24,7 +24,7 @@ export default function SponsorshipPage() {
         <PageHeading
           title="Sponsorship"
           statement={["Partner with a marathon", "led by a stallion."]}
-          aside={<CountLedger count="20,000+" caption="runners in Hyderabad" rows={[{ label: "Race day", value: "14 March 2027" }, { label: "Schools", value: "500" }, { label: "Colleges", value: "50" }, { label: "Volunteers", value: "Over 400" }]} />}
+          aside={<CountLedger count="14.03" caption="Sunday 14 March 2027, a big event for Hyderabad" rows={[{ label: "Schools", value: "500" }, { label: "Colleges", value: "50" }, { label: "Volunteers", value: "Over 400" }]} />}
         />
       </section>
 

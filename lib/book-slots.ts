@@ -1,4 +1,4 @@
-import { fromPrice, venue } from "@/lib/content";
+import { fromPrice, raceTime, venue } from "@/lib/content";
 
 /**
  * What Book Now opens (Maya, December 2026): four things to book, each with its own page of
@@ -27,14 +27,24 @@ export const publicWorkshops = {
   dates: "1–7 February 2027",
   natureDates: "16–20 January 2027",
   natureDays: ["16 January", "17 January", "18 January", "19 January", "20 January"],
-  price: "₹299",
+  /** Maya, 25 December 2026: for people who are not running, the first is 299 and each extra one 200. */
+  price: "₹299 + GST",
+  extraPrice: "₹200 + GST",
+  batch: "30 to 100 people in each batch",
   slots: [
     { time: "7–9 am", title: "Birds" },
     { time: "9–11 am", title: "Butterflies" },
     { time: "4–6 pm", title: "Birds" },
   ],
   by: "WildTales Foundation",
-  topic: "Animal care and personal hygiene",
+  /** Maya, 25 December 2026: 1 to 7 February is Kacche Raaste, three slots a day, 90 minutes each. */
+  febBy: "Kacche Raaste Nature Awareness Center",
+  febDays: ["1 February", "2 February", "3 February", "4 February", "5 February", "6 February", "7 February"],
+  febTopics: ["Snake Awareness Programme", "Reptile Interaction"],
+  febSlots: ["Morning", "Afternoon", "Evening"],
+  febLength: "90 minutes",
+  /** Maya, 25 December 2026: they hold one in the February week, and we confirm once someone books. */
+  paw: "Paw Memories workshop",
   where: "Lemerian Workin Café, with some at T‑Hub, Hyderabad",
 };
 
@@ -44,18 +54,22 @@ export const bookSlots: BookSlot[] = [
     title: "Workshops for everyone",
     who: "No race booking needed",
     date: "16–20 Jan and 1–7 Feb 2027",
-    line: "Birds and butterflies in January. Animal care and personal hygiene in February.",
+    line: "Birds and butterflies in January. Snakes, reptiles and Paw Memories in February.",
     button: "See workshops",
     highlights: [
       { label: "Birds and butterflies", value: publicWorkshops.natureDates },
-      { label: publicWorkshops.topic, value: publicWorkshops.dates },
-      { label: "Price", value: `${publicWorkshops.price} per workshop` },
+      { label: "Snakes and reptiles", value: publicWorkshops.dates },
+      { label: publicWorkshops.paw, value: publicWorkshops.dates },
+      { label: "Price", value: `${publicWorkshops.price} for the first workshop, ${publicWorkshops.extraPrice} for each extra one` },
+      { label: "Group size", value: publicWorkshops.batch },
       { label: "Where", value: publicWorkshops.where },
-      { label: "Who can come", value: "Everyone, including people who are not running" },
+      { label: "Who can come", value: "People who aren’t participating in the marathon" },
     ],
     about: [
-      { text: ["Public workshops on animal care and personal hygiene, in small batches. Most are at Lemerian Workin Café and some at T-Hub. Specialised NGOs run the day’s workshops."] },
+      { text: ["Workshops for people who aren’t participating in the marathon, in small batches, run by our NGO partners. Most are at Lemerian Workin Café and some at T-Hub."] },
       { title: "Birds and butterflies with WildTales Foundation", text: ["From 16 to 20 January, WildTales Foundation leads bird sessions at 7 to 9 am and 4 to 6 pm, and a butterfly session at 9 to 11 am."] },
+      { title: "Snakes and reptiles with Kacche Raaste", text: ["From 1 to 7 February, Kacche Raaste Nature Awareness Center runs the Snake Awareness Programme and Reptile Interaction. There are three slots a day: morning, afternoon and evening. Each is 90 minutes."] },
+      { title: "Paw Memories", text: ["Paw Memories, a pet cremation service in Hyderabad, holds a workshop between 1 and 7 February. Book your seat and we will send you a confirmation."] },
       { title: "Already running with us?", text: ["Runners have their own free workshops, before and after the race. See the Workshops page."] },
     ],
   },
@@ -87,7 +101,7 @@ export const bookSlots: BookSlot[] = [
     button: "See Race Day",
     highlights: [
       { label: "Date", value: venue.date },
-      { label: "Start time", value: "To be announced" },
+      { label: "Start time", value: raceTime },
       { label: "Where", value: "Gachibowli Stadium, Hyderabad" },
       { label: "Price", value: `${fromPrice.kids} to ${fromPrice.vip} + GST` },
     ],

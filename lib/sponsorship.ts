@@ -28,7 +28,7 @@ export const sponsorBeyond = [
 ];
 export const sponsorBenefits = [
   { label: "Visibility on the day", value: "Logos on the start and finish gantry, stage, expo tents and event materials. On the official T-shirt, logos appear on the upper half only, placed by tier." },
-  { label: "Reach", value: "20,000+ participants, over 400 volunteers and their families, plus students and staff across 500 schools and 50 colleges." },
+  { label: "Reach", value: "A big event: runners from across Hyderabad, over 400 volunteers and their families, plus students and staff across 500 schools and 50 colleges." },
   { label: "Purpose", value: "Association with animal care and wildlife conservation, delivered with named NGO partners, with a portion of profit committed to them." },
   { label: "Wellness platform", value: "A direct connection with health, wellness and education audiences through 25+ workshops on body, mind and spirit." },
   { label: "Hospitality and content", value: "VIP-section hospitality, plus photography, drone footage and an aftermovie carrying partner credits." },
@@ -36,7 +36,7 @@ export const sponsorBenefits = [
 ];
 export const sponsorReach = [
   { who: "Children and adults, through school, college and public outreach", reach: "More than 60,000", outcome: "Connects work efficiency with animal care and personal hygiene" },
-  { who: "Race and workshop participants", reach: "More than 20,000", outcome: "Builds body, mind and spirit, and makes them humbler, better citizens" },
+  { who: "Race and workshop participants", reach: "Runners of every age and level", outcome: "Builds body, mind and spirit, and makes them humbler, better citizens" },
   { who: "NGO partners", reach: "A portion of total combined profit", outcome: "Funds animal care and welfare programmes" },
   { who: "The wider community", reach: "A sound-mind, sound-body society", outcome: "Creates future volunteers and ambassadors for work efficiency and animal welfare" },
 ];

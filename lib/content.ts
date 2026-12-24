@@ -22,6 +22,8 @@ function priced<T extends { price: number }>(list: T[], id: (x: T) => string) {
 }
 
 export const TBA = "To be announced";
+/** Maya, 25 December 2026: the race start time is shared one week before the race. */
+export const raceTime = "Shared one week before the race";
 
 export const site = {
   name: "Stallion Marathon",
@@ -148,6 +150,7 @@ export const bookingCountShowsFrom = 200;
  * NGOs, but never show how much.
  */
 /**
+ * Maya, 25 December 2026: the NGOs asked not to show this. Keep it unset.
  * Rupees from every entry that go to the NGO partners (developer guide 4.6, 10.1).
  * [Maya to confirm.] While null, no "amount raised" figure shows anywhere.
  */
@@ -394,7 +397,8 @@ export const venue = {
   name: "Gachibowli Stadium",
   fullName: "GMC Balayogi Gachibowli Stadium",
   address: "GMC Balayogi Gachibowli Stadium, Gachibowli Sports Complex, Hyderabad",
-  runners: "Up to 30,000",
+  /** Maya, 25 December 2026: no exact number of runners anywhere, only that it is a big event. */
+  size: "A big event for Hyderabad",
   date: "Sunday 14 March 2027",
 };
 
@@ -585,8 +589,8 @@ export const raceFacts = [
   { label: "Event", value: "Stallion Marathon, Chapter I" },
   { label: "Date", value: "Sunday 14 March 2027" },
   { label: "Venue", value: venue.address },
-  { label: "Start time and flag-off", value: TBA },
-  { label: "Expected participation", value: "Up to 30,000 runners" },
+  { label: "Start time and flag-off", value: raceTime },
+  { label: "Size", value: "A big event for Hyderabad" },
   { label: "Distances and prices", value: `1–3 km Kids (from ${fromPrice.kids}) · 5–50 km (from ${fromPrice.race}) · VIP up to ${fromPrice.vip}` },
   { label: "Bookings", value: bookingChannelsText },
   { label: "Organiser", value: site.organiser },
@@ -614,7 +618,7 @@ export const natureWeek = {
   title: "Nature Engagement & Citizen Science Programme",
   by: "WildTales Foundation",
   venue: "Lemerian, Banjara Hills, Hyderabad",
-  price: "₹299 per workshop",
+  price: "₹299 + GST for the first workshop, ₹200 + GST for each extra one",
   freeFor: "Free if you've booked a Stallion race package",
   intro:
     "Explore butterflies and their habitats on a guided walk, and use Merlin Bird ID to identify birds by sight and sound.",
@@ -642,6 +646,8 @@ export const workshops: Workshop[] = [
   { id: "w03", phase: "before", title: "Diet for a Working Day", body: "Eat for energy when you sit at a desk all day." },
   { id: "w18", phase: "before", title: "Butterflies and Us", body: "A guided walk among butterflies and their habitats, in Nature Week.", by: "WildTales Foundation" },
   { id: "w19", phase: "before", title: "Birds with Merlin", body: "Identify birds by sight and sound with Merlin Bird ID, in Nature Week.", by: "WildTales Foundation" },
+  { id: "w13", phase: "before", title: "Snake Awareness Programme", body: "The different kinds of snakes and the habitats they live in.", by: "Kacche Raaste Nature Awareness Center" },
+  { id: "w14", phase: "before", title: "Reptile Interaction", body: "How reptiles react and where they live, from the largest plant-eating lizard to desert lizards.", by: "Kacche Raaste Nature Awareness Center" },
   { id: "w15", phase: "after", title: "Heart Health", body: "Simple habits that look after your heart." },
   { id: "w16", phase: "after", title: "Why Regular Health Checkups Are Important", body: "What a checkup can tell you, and why not to put it off." },
   { id: "w17", phase: "after", title: "Introduction to Python", body: "A 20-hour class for people who are new to coding." },
@@ -649,8 +655,6 @@ export const workshops: Workshop[] = [
   { id: "w07", phase: "after", title: "Cognitive Intelligence", body: "Train how you think, decide and remember." },
   { id: "w08", phase: "after", title: "Psychological Wellbeing", body: "Tools for a steadier mind." },
   { id: "w10", phase: "after", title: "How to Pitch and Sell", body: "Say what you do so people want it." },
-  { id: "w13", phase: "after", title: "Snake Awareness Programme", body: "The different kinds of snakes and the habitats they live in.", by: "Kacche Raaste Nature Awareness Center" },
-  { id: "w14", phase: "after", title: "Reptile Interaction", body: "How reptiles react and where they live, from the largest plant-eating lizard to desert lizards.", by: "Kacche Raaste Nature Awareness Center" },
   { id: "w20", phase: "after", title: "Personal Hygiene", body: "Everyday habits that keep you and the people around you well." },
   { id: "w21", phase: "after", title: "Save the Sparrow", body: "Why sparrows need our help, and what you can do.", by: "Animal Warriors Conservation Society" },
   { id: "w22", phase: "after", title: "How to Meditate", body: "A simple way to sit, breathe and settle your mind." },
@@ -715,8 +719,8 @@ export const faqDefaults: FaqGroup[] = [
   {
     group: "Race Day",
     items: [
-      { q: "Where and when is Race Day?", a: "Sunday 14 March 2027 at GMC Balayogi Gachibowli Stadium, Hyderabad. Start time to be announced." },
-      { q: "How many runners are expected?", a: "Up to 30,000." },
+      { q: "Where and when is Race Day?", a: "Sunday 14 March 2027 at GMC Balayogi Gachibowli Stadium, Hyderabad. We will share the start time one week before the race." },
+      { q: "How big is the event?", a: "It is going to be a big event, with runners of every age and level, from a 1 km kids’ run to 50 km." },
       { q: "Who can take part?", a: "Anyone from Hyderabad, Secunderabad, Cyberabad or anywhere in India can join the run." },
       {
         q: "Are there age limits?",
@@ -733,14 +737,14 @@ export const faqDefaults: FaqGroup[] = [
       },
       {
         q: "Are workshops held on race day?",
-        a: "No. Workshops are held separately from race day. Standard and Premium include one free workshop, Clydesdale two and Mustang all; Basic has none. Each extra workshop is ₹200 + GST, added when you book, and you choose which ones at check-in. Virtual Run runners get one free workshop and can join it online or in person.",
+        a: "No. Workshops are held separately from race day. Standard and Premium include one free workshop, Clydesdale two and Mustang all; Basic has none. Each extra workshop is ₹200 + GST, chosen from the list when you book. Virtual Run runners get one free workshop and can join it online or in person.",
       },
     ],
   },
   {
     group: "Workshops, schools and volunteers",
     items: [
-      { q: "Are the workshops free?", a: "Yes, for virtual run participants who can attend in Hyderabad. If you are not running, our public workshops are ₹299 per workshop." },
+      { q: "Are the workshops free?", a: "Yes, for virtual run participants who can attend in Hyderabad. If you aren’t participating in the marathon, our public workshops are ₹299 + GST for the first one and ₹200 + GST for each extra one." },
       { q: "Can my school or college take part?", a: "Yes. Stallion for Schools & Colleges brings an animal care and wildlife workshop to your campus. Register on the Schools & Colleges page." },
       { q: "Can I volunteer?", a: "Yes. Fill in the form on the Volunteers page and send it to us on WhatsApp." },
     ],

@@ -29,9 +29,9 @@ function Field({ id, label, wide, optional, children }: { id: string; label: str
  * city, T-shirt, delivery address, the package's own extras (race distance,
  * shorts, pick-up, health check, workshops) and an emergency contact.
  */
-export function CheckinForm({ order, token, pkgId, runner, addOn, tshirt, bookingHref }: { order: string; token: string; pkgId: string; runner: string; addOn: number; tshirt: string; bookingHref: string }) {
+export function CheckinForm({ order, token, pkgId, runner, addOn, workshops, tshirt, bookingHref }: { order: string; token: string; pkgId: string; runner: string; addOn: number; workshops?: string[]; tshirt: string; bookingHref: string }) {
   const pkg = packages.find((p) => p.id === pkgId)!;
-  const [extras, setExtras] = useState<RunnerExtras>({ addOn });
+  const [extras, setExtras] = useState<RunnerExtras>({ addOn, workshops });
   const [seats, setSeats] = useState<Record<string, number> | null>(null);
   const [dob, setDob] = useState("");
   const [busy, setBusy] = useState(false);

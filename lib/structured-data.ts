@@ -50,7 +50,7 @@ export const officialRunEvent = {
   name: site.fullName,
   url: `${site.url}/official-run`,
   image: `${site.url}/opengraph-image.png`,
-  description: "Hyderabad's race day starts behind a stallion. Up to 30,000 runners at Gachibowli Stadium.",
+  description: "Hyderabad's race day starts behind a stallion. A big running event for all of Hyderabad, at Gachibowli Stadium.",
   startDate: dates.raceDay.slice(0, 10),
   eventStatus: "https://schema.org/EventScheduled",
   eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",

@@ -33,10 +33,7 @@ export function WorkshopPhotos() {
           <h2 id="photos-title" className="display m-0 text-[clamp(34px,3.4vw,62px)] leading-[1.05] tracking-[-0.02em]">
             Meet the animals
           </h2>
-          <p className="m-0 max-w-xl text-lg leading-[1.45]">
-            Kacche Raaste Nature Awareness Center runs our Snake Awareness Programme and Reptile Interaction. Their park at Annaram, near Hyderabad, is home to parrots, lizards, turtles and more.
-          </p>
-          <p className="m-0 max-w-xl text-lg leading-[1.45]">School groups go there to see the animals up close and learn how to care for them. These photos and the video are from their visits.</p>
+          <p className="m-0 max-w-xl text-lg leading-[1.45]">School visits to Kacche Raaste, near Hyderabad.</p>
         </div>
         <video controls muted playsInline preload="none" poster="/workshops/pond-video.webp" width={832} height={464} aria-label="Children around a pond at Kacche Raaste, with their guide (7 seconds, no sound)" className="block h-auto w-full bg-ink/10 lg:col-span-6">
           <source src="/workshops/pond-video.mp4" type="video/mp4" />

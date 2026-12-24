@@ -41,7 +41,9 @@ const forms = {
     fields: [
       { name: "name", label: "Full name", autoComplete: "name", wide: true },
       ...contact,
-      { name: "session", label: "Session", type: "select", options: [...publicWorkshops.natureDays.flatMap((d) => publicWorkshops.slots.map((s) => `${d}, ${s.time}, ${s.title}`)), `${publicWorkshops.dates}, ${publicWorkshops.topic}`], wide: true },
+      { name: "session", label: "Session", type: "select", options: [...publicWorkshops.natureDays.flatMap((d) => publicWorkshops.slots.map((s) => `${d}, ${s.time}, ${s.title}`)), ...publicWorkshops.febTopics.flatMap((t) => publicWorkshops.febSlots.map((s) => `1–7 February, ${s.toLowerCase()}, ${t}`)), `1–7 February, ${publicWorkshops.paw}`], wide: true },
+      { name: "day", label: "Which day, for a February workshop?", type: "select", options: publicWorkshops.febDays, optional: true, wide: true },
+      { name: "extra", label: `Extra workshops, ${publicWorkshops.extraPrice} each`, type: "textarea", optional: true, wide: true },
       { name: "people", label: "How many people?", type: "number", wide: true },
     ],
   },
