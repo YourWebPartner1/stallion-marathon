@@ -1,6 +1,14 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useSyncExternalStore } from "react";
+import { motion } from "framer-motion";
+
+const CALM = "(prefers-reduced-motion: reduce)";
+const onCalm = (tell: () => void) => {
+  const m = window.matchMedia(CALM);
+  m.addEventListener("change", tell);
+  return () => m.removeEventListener("change", tell);
+};
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const GOLD = "#f2b705";
@@ -35,7 +43,8 @@ const shift = { x: n(Math.cos((MID * Math.PI) / 180) * OUT), y: n(Math.sin((MID 
  * first time it is seen; drawn for navy bands.
  */
 export function GivingPie({ className = "" }: { className?: string }) {
-  const still = useReducedMotion();
+  // The first picture is the same as the server's; the visitor's own setting follows at once.
+  const still = useSyncExternalStore(onCalm, () => window.matchMedia(CALM).matches, () => false);
   const show = (delay: number, duration = 0.9) => ({ duration: still ? 0 : duration, delay: still ? 0 : delay, ease });
 
   return (

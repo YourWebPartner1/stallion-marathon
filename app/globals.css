@@ -924,7 +924,7 @@ input[type="number"]::-webkit-outer-spin-button {
   padding-top: 104px;
   color: #fff;
   text-align: center;
-  background: #28002f;
+  background: #1a0429;
 }
 .ph p,
 .ph h1 {
@@ -992,6 +992,8 @@ input[type="number"]::-webkit-outer-spin-button {
   text-shadow: 0 1px 10px rgb(24 0 30 / 0.85);
 }
 .ph-fact {
+  /* Readable while the stallion passes behind. */
+  text-shadow: 0 0 3px #17021f, 0 0 8px #17021f, 0 0 18px #17021f;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.35;
@@ -1020,7 +1022,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .ph-foot {
   position: relative;
   padding: 18px 20px 26px;
-  background: linear-gradient(#28002f, #1e1146);
+  background: linear-gradient(#1a0429, #1e1146);
   font-size: 16px;
   line-height: 1.5;
 }

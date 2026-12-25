@@ -170,6 +170,8 @@ const grey = (c, m = [1.0, 0.98, 1.04]) => { const l = 0.32 * c[0] + 0.45 * c[1]
 
 // The front legs grow out of the shoulder without a seam.
 fade("horseNear", (x) => (x - at("d", 1180, 0)[0]) / 34);
+// The stallion's chest is round where the picture was cut square.
+fade("horse", (x, y) => (x < 1690 || y < 825 || x > 1850 ? 1 : (1 - Math.hypot((x - 1690) / 128, (y - 800) / 150)) * 24));
 fade("tigerNear", (x) => (x - at("b", 795, 0)[0]) / 30);
 { const [px, py] = at("e", 545, 722); fade("deerNear", (x, y) => (y > at("e", 0, 790)[1] ? 1 : (x - px + 22) / 24 + 0 * py)); }
 // The far one is round where it turns under the chest, and in its shade.
@@ -189,17 +191,25 @@ fade("tigerNear", (x) => (x - at("b", 795, 0)[0]) / 30);
   for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
     const X = L.x + x, Y = L.y + y, i = y * L.w + x, d = Math.hypot((X - hx) * 0.95, Y - hy), u = X - p.x, v = Y - p.y;
     if (u < 0 || v < 0 || u >= p.w || v >= p.h) continue;
-    const a = (L.a[i] / 255) * clamp((44 - d) / 5);
+    const a = (L.a[i] / 255) * clamp((46 - d) / 15);
     if (a <= 0) continue;
     // Without the stripe, which goes with the leg.
-    const px = [0, 1, 2].map((c) => L.rgb[i * 4 + c]), lime = clamp((Math.min(px[0], px[1]) - px[2] - 16) / 30), l = 0.62 * px[1];
+    const px = [0, 1, 2].map((c) => L.rgb[i * 4 + c]), lime = clamp((Math.min(px[0], px[1]) - px[2] - 16) / 30), l = 0.62 * px[1] + 0.2 * px[1] * lime;
     mixIn(p, v * p.w + u, px.map((c, n) => c * (1 - lime) + [1, 0.98, 1.08][n] * l * lime), a);
   }
   // Where the near leg hid the far one: legging grey.
   each(pieces.ladyFar, (i, x, y, q) => { const k = clamp((at("b", 0, 735)[1] - y) / 22); [104, 100, 112].forEach((c, n) => (q.rgb[i * 4 + n] = q.rgb[i * 4 + n] * (1 - k) + c * k)); });
 }
 // Shorts: the bodies end at the hip, each leg brings its own.
-const SHORTS = [66, 22, 98];
+const SHORTS = [48, 15, 76];
+// Darker than the track, so that they read against it; and the bare thigh at the front is covered.
+for (const [id, off] of [["man", 0], ["cap", 808]]) each(pieces[id], (i, x, y, p) => {
+  const k = clamp((y - at("a", 0, 1052)[1]) / 8) * (x > at("a", 372 + off, 0)[0] ? 1 : 0), [r, g, b] = [p.rgb[i * 4], p.rgb[i * 4 + 1], p.rgb[i * 4 + 2]];
+  if (!k) return;
+  const l = 0.4 * r + 0.3 * g + 0.3 * b, skin = r > b * 0.98 && g < r * 0.93 && y > at("a", 0, 1080)[1] ? 1 : 0, pale = Math.min(r, g, b) > 95 && y > at("a", 0, 1080)[1] ? 1 : 0;
+  const to = skin || pale ? SHORTS.map((c) => c * (0.7 + l / 400)) : purple(r, g, b) > 0.2 ? [r * 0.72, g * 0.8, b * 0.72] : [r, g, b];
+  to.forEach((c, n) => (p.rgb[i * 4 + n] = p.rgb[i * 4 + n] * (1 - k) + c * k));
+});
 each(pieces.green, (i, x, y, p) => { const k = clamp((y - at("c", 0, 684)[1]) / 10); if (k) SHORTS.forEach((c, n) => (p.rgb[i * 4 + n] = p.rgb[i * 4 + n] * (1 - k) + c * k)); });
 fade("green", (x, y) => (at("c", 0, 742)[1] - y) / 8);
 for (const [id, off] of [["man", 0], ["cap", 808]]) {
@@ -213,8 +223,10 @@ for (const [id, off] of [["man", 0], ["cap", 808]]) {
   each(pieces.manLeg, (i, x, y, p) => {
     const t = ((x - hx) * dx + (y - hy) * dy) / (L * L), n = ((x - hx) * dy - (y - hy) * dx) / L, k = clamp((0.6 - t) * 14);
     if (!k) return;
-    const lit = 0.62 + 0.5 * clamp(1 - Math.abs(n - 8) / 44) - 0.16 * clamp((t - 0.48) * 10);
-    [72, 21, 108].forEach((c, m) => (p.rgb[i * 4 + m] = p.rgb[i * 4 + m] * (1 - k) + c * lit * k));
+    // Folds, a light along the front, and the lime hem of the shirt.
+    const lit = 0.72 + 0.75 * Math.pow(clamp(1 - Math.abs(n - 10) / 34), 1.6) + 0.13 * Math.sin(t * 46 + n * 0.16) * clamp(t * 4) - 0.3 * clamp((Math.abs(n) - 26) / 16);
+    const hem = clamp(1 - Math.abs(t - 0.555) / 0.022);
+    SHORTS.forEach((c, m) => (p.rgb[i * 4 + m] = p.rgb[i * 4 + m] * (1 - k) + (c * lit * (1 - hem) + [168, 196, 24][m] * (0.55 + 0.45 * lit) * hem) * k));
   });
 }
 fade("manD", (x, y) => (at("c", 0, 850)[1] - y) / 12);
@@ -226,22 +238,51 @@ for (const id of ["man", "cap", "green", "manD"]) {
   pieces[id + "Far"] = { ...p, rgb: p.rgb.map((v, i) => (i % 4 === 3 ? v : v * 0.62)) };
   void hx; void hy;
 }
+{
+  // Both her legs are the straight one of the picture: the bent one tears when it stretches. Round at the hip.
+  const [fx, fy] = at("b", 1545, 670), [hx, hy] = at("b", 1540, 648), [kx, ky] = at("b", 1340, 808), dx = kx - hx, dy = ky - hy, L = Math.hypot(dx, dy);
+  copy("ladyFar", "ladyLeg", { from: [fx, fy], at: [hx, hy], tint: (c, x, y) => {
+    const t = ((x - hx) * dx + (y - hy) * dy) / (L * L), n = ((x - hx) * dy - (y - hy) * dx) / L;
+    const cloth = clamp((1.62 - t) * 9), up = c.map((v, m) => v * 1.12 + cloth * [30, 29, 34][m] * (0.4 + clamp(1 - Math.abs(n - 6) / 40)));
+    const s = clamp((9 - Math.abs(n - 2 + 10 * t)) / 3) * clamp((1.0 - t) * 5), l = (up[0] + up[1] + up[2]) / 330;
+    return up.map((v, m) => v * (1 - s) + [172, 204, 20][m] * Math.min(1.2, 0.45 + 0.6 * l) * s);
+  } });
+  for (const [id, cx, cy] of [["ladyLeg", hx, hy], ["ladyFar", fx, fy]]) fade(id, (x, y) => ((x - cx) * dx + (y - cy) * dy > 0 ? 1 : (34 - Math.hypot(x - cx, y - cy)) / 4));
+}
 pieces.ladyFar.rgb.forEach((v, i) => (pieces.ladyFar.rgb[i] = i % 4 === 3 ? v : v * 0.8));
 
 // Coats without the purple light of the picture.
-const calm = (id, inside) => each(pieces[id], (i, x, y, p) => { const k = inside(x, y); if (k > 0) grey([p.rgb[i * 4], p.rgb[i * 4 + 1], p.rgb[i * 4 + 2]]).forEach((c, n) => (p.rgb[i * 4 + n] = p.rgb[i * 4 + n] * (1 - k) + c * k)); });
+const HIDE = [1.02, 0.95, 1.13]; // the elephant's own grey
+const calm = (id, inside, m) => each(pieces[id], (i, x, y, p) => { const k = inside(x, y); if (k > 0) grey([p.rgb[i * 4], p.rgb[i * 4 + 1], p.rgb[i * 4 + 2]], m).forEach((c, n) => (p.rgb[i * 4 + n] = p.rgb[i * 4 + n] * (1 - k) + c * k)); });
 calm("horseHind", (x, y) => clamp((y - 1080) / 60) * 0.8);
 calm("horse", (x, y) => clamp((y - 1080) / 60) * 0.8 * (x < 1250 ? 1 : 0));
 calm("deerNear", () => 1);
 calm("deer", (x, y) => (y > at("c", 0, 440)[1] ? 1 : 0));
-calm("elephant", (x, y) => (y > at("a", 0, 600)[1] ? 1 : 0));
-// The deer's rump is hidden by a runner: round it, and give it the stallion's hind legs, smaller.
-each(pieces.deer, (i, x, y, p) => {
-  const [rx, ry] = at("c", 760, 560), k = clamp((rx - x) / 60);
-  if (!k) return;
-  const v = 150 - 52 * clamp((y - ry + 40) / 90) - 26 * clamp((rx - x - 40) / 90);
-  [v, v * 0.985, v * 1.05].forEach((c, n) => (p.rgb[i * 4 + n] = p.rgb[i * 4 + n] * (1 - k) + c * k));
-});
+calm("elephant", (x, y) => clamp((y - at("a", 0, 560)[1]) / 50), HIDE);
+// A scrap of the picture behind its ear.
+each(pieces.tiger, (i, x, y, p) => { if (x > 725 && y < 716 && p.rgb[i * 4] > p.rgb[i * 4 + 2] * 1.18) p.a[i] = 0; });
+// The deer's rump is hidden by a runner: give it the stallion's, smaller, in a clean round outline with a short tail.
+{
+  const D = pieces.deer, H0 = pieces.horse, box = [D.x, D.y, D.w, D.h];
+  const line = "M1100,596 C1060,594 1020,596 992,610 C982,603 970,600 958,604 C964,612 968,620 971,628 C958,648 956,672 968,692 C984,708 1040,712 1100,708 Z";
+  const shape = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${D.w}" height="${D.h}" viewBox="${box.join(" ")}"><rect x="${D.x}" y="${D.y}" width="100%" height="100%" fill="#000"/><path d="${line}" fill="#fff"/></svg>`)).blur(0.9).extractChannel(0).raw().toBuffer();
+  const deep = await soft(shape, D.w, D.h, 9);
+  // Every pixel, the empty ones too.
+  for (let i = 0; i < D.w * D.h; i++) {
+    const p = D, x = D.x + (i % D.w), y = D.y + ((i / D.w) | 0), k = clamp((1092 - x) / 34);
+    if (!k || y < 575) continue;
+    let v = 0, n = 0;
+    for (const ox of [-0.4, 0.4]) for (const oy of [-0.4, 0.4]) {
+      const X = Math.round(1390 + (x + ox - 1018) / 0.68) - H0.x, Y = Math.round(880 + (y + oy - 652) / 0.68) - H0.y, q = Y * H0.w + X;
+      if (X < 0 || Y < 0 || X >= H0.w || Y >= H0.h || H0.a[q] < 200) continue;
+      v += H0.rgb[q * 4 + 1]; n++;
+    }
+    const round = 0.5 + 0.5 * clamp((deep[i] / 255 - 0.45) / 0.45), low = 1 - 0.35 * clamp((y - 665) / 45);
+    v = Math.max(n ? v / n : 150, 165 - 125 * clamp((y - 628) / 50)) * 0.9 * round * low;
+    [v, v * 0.985, v * 1.05].forEach((c, m) => (p.rgb[i * 4 + m] = p.rgb[i * 4 + m] * (1 - k) + c * k));
+    p.a[i] = p.a[i] * (1 - k) + shape[i] * k;
+  }
+}
 {
   const [fx, fy] = at("d", 880, 880), [tx, ty] = at("c", 610, 640), tint = ([r, g, b]) => grey([r, g, b]).map((v) => Math.max(v * 0.92, 40));
   copy("horseHind", "deerLeg", { from: [fx, fy], at: [tx, ty], s: 0.56, tint });
@@ -250,37 +291,160 @@ each(pieces.deer, (i, x, y, p) => {
 
 { const [fx, fy] = at("e", 545, 722); copy("deerNear", "deerFore", { from: [fx, fy], at: [fx + 26, fy + 2], s: 0.97, tint: (c) => c.map((v) => v * 0.62) }); }
 
-// The elephant's legs run out behind the others: finish each as a column of its own skin, with toenails.
+// The runners' arms are lifted off, so that a swing never pulls at the waist: the near one lies over the body, the far one behind it.
 {
-  const E = pieces.elephant, skin = Float32Array.from(E.rgb), base = { ...E, rgb: skin };
-  fade("elephant", (x, y) => (at("a", 0, 985)[1] - y) / 30);
-  each(E, (i, x, y) => { if (x < at("a", 330, 0)[0] && y > at("a", 0, 900)[1]) E.a[i] *= clamp((at("a", 0, 950)[1] - y) / 26); });
-  const leg = (to, [ax, ay], [kx, ky], [bx, by], wa, wk, wb, dim) => {
-    for (let y = Math.floor(ay); y < by + 16; y++) for (let x = Math.floor(Math.min(ax, kx, bx) - 90); x < Math.max(ax, kx, bx) + 90; x++) {
-      const i = (y - to.y) * to.w + x - to.x;
-      if (x < to.x || x >= to.x + to.w || y < to.y || y >= to.y + to.h) continue;
-      const up = y < ky, v = up ? (y - ay) / (ky - ay) : (y - ky) / (by - ky), e = v * v * (3 - 2 * v), all = (y - ay) / (by - ay);
-      const cx = up ? ax + (kx - ax) * v : kx + (bx - kx) * v, hw = (up ? wa + (wk - wa) * e : wk + (wb - wk) * e) + 7 * clamp((all - 0.86) * 7);
-      const u = (x + 0.5 - cx) / hw, foot = by + 10 * Math.sqrt(Math.max(0, 1 - u * u)) - 4;
-      const a = clamp((1 - Math.abs(u)) * hw * 0.6) * clamp(foot - y) * clamp((y - ay) / 46);
-      if (a <= 0) continue;
-      const loop = ((y - ay) * 0.9) % 180, sx = at("a", 640, 0)[0] + u * 44 - base.x, sy = at("a", 0, 560)[1] + (loop < 90 ? loop : 180 - loop) - base.y, j = (Math.round(sy) * base.w + Math.round(sx)) * 4;
-      const k = dim * (1.02 - 0.58 * Math.pow(Math.abs(u - 0.12), 2.4)) * (1 - 0.2 * clamp((all - 0.6) * 2)), px = grey([skin[j], skin[j + 1], skin[j + 2]]).map((c) => c * k + 8 * dim);
-      for (const n of [0.1, 0.52, 0.86]) { const q = Math.hypot((u - n) / 0.19, (y - by + 7) / 9); if (q < 1) { const z = clamp((1 - q) * 3); [122, 113, 112].forEach((c, m) => (px[m] = px[m] * (1 - z) + c * dim * z)); } }
-      mixIn(to, i, px, a);
-    }
+  const pts = (s) => s.split(" ").map((q) => q.split(",").map(Number));
+  // Outline, shoulder and elbow of the near arm; the same for the far one, with the colour of its hidden top; and scraps to clear away.
+  const ARMS = {
+    man: ["320,600 395,588 432,594 440,625 420,640 398,634 380,641 372,650 366,700 366,735 312,735 316,640", [407, 612], [342, 635], "508,646 497,658 486,670 478,688 490,698 530,697 552,680 552,630 512,630 512,650", [494, 635], [500, 700], [116, 66, 44], "476,686 486,692 495,698 530,698 530,714 476,714"],
+    cap: ["800,601 828,602 832,635 815,640 800,638 790,634 775,637 762,650 760,690 761,730 725,730 728,640 748,619 775,613", [810, 620], [746, 635], "881,628 897,628 895,665 903,668 899,640 932,636 934,690 905,703 884,702 872,680 877,660", [880, 635], [885, 700], [140, 84, 58], "871,675 877,675 906,698 906,713 880,713 870,692"],
+    green: ["1000,586 1020,590 1026,610 1015,622 1000,618 985,626 968,637 984,662 996,678 990,688 975,690 926,645 936,626 980,600", [1005, 605], [945, 632], "1074,648 1066,655 1060,662 1058,675 1070,695 1090,687 1120,650 1120,618 1088,618 1090,650 1080,650", [1067, 620], [1071, 677], [130, 76, 52], "960,682 992,682 992,692 978,712 966,712"],
+    manD: ["1296,626 1325,620 1340,640 1335,660 1318,668 1300,664 1290,663 1276,672 1268,690 1263,728 1277,748 1277,757 1268,777 1230,777 1228,680 1238,655 1270,638", [1310, 642], [1247, 667], "1423,693 1405,697 1394,712 1397,730 1420,757 1434,753 1467,700 1467,643 1428,643 1430,690", [1410, 665], [1420, 735], [52, 10, 70], "1333,744 1358,713 1376,702 1386,712 1342,764"],
+    lady: ["960,776 980,780 985,805 975,825 950,826 935,827 896,839 872,870 863,890 866,934 810,934 810,890 843,830 878,809 905,797 930,784", [955, 800], [870, 830], "1042,838 1034,845 1022,862 1022,885 1030,900 1055,897 1092,840 1092,803 1050,803 1055,830 1048,842", [1030, 815], [1037, 890], [150, 92, 62], "1011,874 1014,851 1025,851 1031,892 1020,892"],
   };
-  const blank = (x, y, w, h) => ({ x, y, w, h, a: Buffer.alloc(w * h), rgb: new Float32Array(w * h * 4) });
-  grow("elephant", 900);
-  leg(E, [398, 560], [322, 690], [292, 856], 50, 41, 36, 0.92);
-  leg(E, [742, 590], [770, 690], [752, 862], 58, 40, 37, 1);
-  const F = (pieces.elephantFar = blank(300, 520, 640, 380));
-  leg(F, [440, 580], [462, 700], [440, 846], 58, 38, 34, 0.5);
-  leg(F, [778, 560], [826, 680], [838, 842], 50, 37, 34, 0.55);
+  for (const [id, [near, S, E, far, S2, E2, skin, scraps]] of Object.entries(ARMS)) {
+    const B = pieces[id], bx = [B.x, B.y, B.w, B.h], [mn, mf, ms] = await Promise.all([poly(pts(near), 0.8, 0, bx), poly(pts(far), 0.8, 0, bx), poly(pts(scraps), 0.8, 0, bx)]);
+    const A = { ...B, a: Buffer.alloc(B.w * B.h), rgb: Float32Array.from(B.rgb) }, F = { ...B, a: Buffer.alloc(B.w * B.h), rgb: Float32Array.from(B.rgb) };
+    const L = Math.hypot(E[0] - S[0], E[1] - S[1]), L2 = Math.hypot(E2[0] - S2[0], E2[1] - S2[1]);
+    for (let i = 0; i < B.w * B.h; i++) {
+      const x = B.x + (i % B.w), y = B.y + ((i / B.w) | 0), s = ((x - S[0]) * (E[0] - S[0]) + (y - S[1]) * (E[1] - S[1])) / L, n = mn[i] / 255, f = mf[i] / 255, was = B.a[i];
+      A.a[i] = was * n * (s > 0 ? 1 : clamp((19 - Math.hypot(x - S[0], y - S[1])) / 9));
+      F.a[i] = was * f;
+      // Shirt caught along the cut.
+      if (Math.min(B.rgb[i * 4], B.rgb[i * 4 + 1]) - B.rgb[i * 4 + 2] > 62 || (id === "cap" && x < 889 && y < 668)) skin.forEach((c, m) => (F.rgb[i * 4 + m] = c));
+      B.a[i] = was * (1 - n * clamp((s - 1) / 6)) * (1 - f) * (1 - ms[i] / 255);
+      // The top of the far arm, hidden by the chest.
+      const s2 = ((x - S2[0]) * (E2[0] - S2[0]) + (y - S2[1]) * (E2[1] - S2[1])) / L2, n2 = Math.abs((x - S2[0]) * (E2[1] - S2[1]) - (y - S2[1]) * (E2[0] - S2[0])) / L2;
+      const top = clamp((11 - (s2 < 0 ? Math.hypot(s2, n2) : n2)) / 3) * (s2 < L2 * 0.8 ? 1 : 0) * (1 - F.a[i] / 255);
+      if (top > 0) mixIn(F, i, [0, 1, 2].map((c) => (F.a[i] > 20 ? F.rgb[i * 4 + c] : skin[c])), top);
+    }
+    pieces[id + "Arm"] = A; pieces[id + "Front"] = F;
+  }
+  // Two hands are hidden in the picture: each gets one from the runner beside it.
+  const graft = (to, from, [cx, cy], [tx, ty], s, deg, y0) => {
+    const D0 = pieces[to], Q = pieces[from], k = (-deg * Math.PI) / 180, x0 = Math.min(D0.x, tx - 45), y1 = Math.max(D0.y + D0.h, ty + 45), D = blankOf(Math.floor(x0), D0.y, D0.x + D0.w - Math.floor(x0), Math.ceil(y1) - D0.y);
+    for (let y = 0; y < D0.h; y++) for (let x = 0; x < D0.w; x++) { const i = y * D0.w + x, j = y * D.w + x + D0.x - D.x; D.a[j] = D0.a[i]; for (let c = 0; c < 4; c++) D.rgb[j * 4 + c] = D0.rgb[i * 4 + c]; }
+    for (let i = 0; i < D.w * D.h; i++) {
+      const x = (D.x + (i % D.w) - tx) / s, y = (D.y + ((i / D.w) | 0) - ty) / s, X = cx + x * Math.cos(k) - y * Math.sin(k), Y = cy + x * Math.sin(k) + y * Math.cos(k), u = Math.round(X) - Q.x, v = Math.round(Y) - Q.y;
+      if (Math.hypot(X - cx, Y - cy) > 40 || u < 0 || v < 0 || u >= Q.w || v >= Q.h) continue;
+      const q = v * Q.w + u, a = (Q.a[q] / 255) * clamp((Y - y0) / 5);
+      if (a > 0) mixIn(D, i, [0, 1, 2].map((c) => Q.rgb[q * 4 + c]), a);
+    }
+    pieces[to] = D;
+  };
+  const blankOf = (x, y, w, h) => ({ x, y, w, h, a: Buffer.alloc(w * h), rgb: new Float32Array(w * h * 4) });
+  fade("capArm", (x, y) => (699 - y) / 4);
+  graft("capArm", "manArm", [345, 695], [745, 694], 1, 0, 688);
+  graft("greenArm", "ladyArm", [842, 886], [984, 677], 0.66, -42, 880);
+}
+
+// Specks and threads left over from cutting: whatever does not hang together with the rest goes.
+for (const id of ["man", "cap", "green", "manD", "lady"].flatMap((k) => [k, k + "Arm", k + "Front"])) {
+  const p = pieces[id], tag = new Int32Array(p.w * p.h), size = [0];
+  for (let i = 0; i < p.w * p.h; i++) {
+    if (tag[i] || p.a[i] < 90) continue;
+    const n = size.length, todo = [i]; tag[i] = n; size.push(0);
+    while (todo.length) { const j = todo.pop(); size[n]++; for (const k of [j - 1, j + 1, j - p.w, j + p.w]) if (k >= 0 && k < p.w * p.h && !tag[k] && p.a[k] >= 90) { tag[k] = n; todo.push(k); } }
+  }
+  const big = Math.max(...size), near = Buffer.alloc(p.w * p.h);
+  for (let i = 0; i < p.w * p.h; i++) if (size[tag[i]] > big * 0.06) for (let v = -2; v < 3; v++) for (let u = -2; u < 3; u++) near[Math.min(p.w * p.h - 1, Math.max(0, i + v * p.w + u))] = 1;
+  for (let i = 0; i < p.w * p.h; i++) if (!near[i]) p.a[i] = 0;
+}
+
+// The elephant. In the picture it climbs, one leg out, and its lower legs are hidden: here it stands level, on four
+// legs of its own, covered with the wrinkled skin of its shoulder.
+{
+  const E = pieces.elephant, base = { ...E, rgb: Float32Array.from(E.rgb), a: Buffer.from(E.a) };
+  const lum = (x, y) => { const X = Math.min(base.w - 2, Math.max(0, x - base.x)), Y = Math.min(base.h - 2, Math.max(0, y - base.y)), u = X | 0, v = Y | 0, p = X - u, q = Y - v, g = (a, b) => base.rgb[(b * base.w + a) * 4 + 1]; return (g(u, v) * (1 - p) + g(u + 1, v) * p) * (1 - q) + (g(u, v + 1) * (1 - p) + g(u + 1, v + 1) * p) * q; };
+  // The skin of the shoulder, unrolled: only its folds, without light and shade. 100 across, 150 along.
+  const TW = 100, TH = 150, raw = new Float32Array(TW * TH), folds = new Float32Array(TW * TH);
+  { const [ax, ay] = [662, 432], [bx, by] = [722, 570], L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L;
+    for (let v = 0; v < TH; v++) for (let u = 0; u < TW; u++) { const n = (u - 50) * 0.98; raw[v * TW + u] = lum(ax + dx * v + dy * n, ay + dy * v - dx * n); } }
+  for (let v = 0; v < TH; v++) for (let u = 0; u < TW; u++) {
+    let m = 0, c = 0;
+    for (let q = -14; q <= 14; q += 2) for (let p = -14; p <= 14; p += 2) { const U = u + p, V = v + q; if (U < 0 || V < 0 || U >= TW || V >= TH) continue; m += raw[V * TW + U]; c++; }
+    folds[v * TW + u] = Math.min(1.5, Math.max(0.42, (raw[v * TW + u] + 14) / (m / c + 14)));
+  }
+  // Laid end over end, each length melting into the next, every other one the other way round.
+  const RUN = 72, MELT = 26;
+  const row = (u, v) => { const U = Math.min(TW - 2, Math.max(0, u)), V = Math.min(TH - 2, Math.max(0, v)), a = U | 0, b = V | 0, p = U - a, q = V - b; return (folds[b * TW + a] * (1 - p) + folds[b * TW + a + 1] * p) * (1 - q) + (folds[(b + 1) * TW + a] * (1 - p) + folds[(b + 1) * TW + a + 1] * p) * q; };
+  const fold = (u, along) => { const n = Math.floor(along / RUN), v = along - n * RUN, at0 = (m) => (m % 2 ? 99 - u : u), k = clamp(v / MELT); return row(at0(n), v + 4) * k + row(at0(n - 1), v + RUN + 4) * (1 - k); };
+  const skin = (l) => HIDE.map((c) => c * l);
+
+  // Level: turned a little about its middle.
+  const TURN = (7 * Math.PI) / 180, [mx0, my0] = [760, 480], B = { x: 200, y: 170, w: 920, h: 560, a: Buffer.alloc(920 * 560), rgb: new Float32Array(920 * 560 * 4) };
+  for (let j = 0; j < B.w * B.h; j++) {
+    const x = B.x + (j % B.w) - mx0, y = B.y + ((j / B.w) | 0) - my0, X = mx0 + x * Math.cos(TURN) + y * Math.sin(TURN) - base.x, Y = my0 - x * Math.sin(TURN) + y * Math.cos(TURN) - base.y, u = Math.floor(X), v = Math.floor(Y), p = X - u, q = Y - v;
+    if (u < 0 || v < 0 || u > base.w - 2 || v > base.h - 2) continue;
+    const g = (b, n, c) => (b[(v * base.w + u) * n + c] * (1 - p) + b[(v * base.w + u + 1) * n + c] * p) * (1 - q) + (b[((v + 1) * base.w + u) * n + c] * (1 - p) + b[((v + 1) * base.w + u + 1) * n + c] * p) * q;
+    B.a[j] = g(base.a, 1, 0); for (let c = 0; c < 3; c++) B.rgb[j * 4 + c] = g(base.rgb, 4, c);
+  }
+  // The belly, the chest and the back of the thigh in one line; what hangs below it goes. The raised leg and the smudge where a runner stood are skin again.
+  const line = "M200,170 H1120 V540 H806 C796,574 780,606 750,622 C700,640 560,652 470,640 C440,636 410,628 392,604 C372,574 338,566 319,532 L200,640 Z";
+  const flank = "M446,488 C500,470 560,520 606,520 C640,505 690,560 730,560 C750,556 770,560 778,590 V720 H380 C400,640 410,540 446,488 Z";
+  const draw = async (d, blur) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${B.w}" height="${B.h}" viewBox="${B.x} ${B.y} ${B.w} ${B.h}"><rect x="${B.x}" y="${B.y}" width="100%" height="100%" fill="#000"/><path d="${d}" fill="#fff"/></svg>`)).blur(blur).extractChannel(0).raw().toBuffer();
+  const [mline, mflank] = await Promise.all([draw(line, 1.2), draw(flank, 13)]);
+  for (let j = 0; j < B.w * B.h; j++) {
+    const x = B.x + (j % B.w), y = B.y + ((j / B.w) | 0), k = mflank[j] / 255;
+    if (k > 0.01) {
+      const round = 1 - 0.62 * clamp((y - 520) / 125), l = 92 * round * Math.pow(fold(50 + 46 * Math.sin(x / 47), (x - 300) * 0.55 + y * 0.8), 0.45);
+      skin(l).forEach((c, m) => (B.rgb[j * 4 + m] = B.rgb[j * 4 + m] * (1 - k) + c * k));
+      if (mline[j] > 0 && x > 400 && x < 776 && y > 500) B.a[j] = Math.max(B.a[j], 255 * clamp((k - 0.25) * 3));
+    }
+    B.a[j] = (B.a[j] * mline[j]) / 255;
+  }
+  pieces.elephant = B;
+
+  // A leg: a round column between the given points, [y, middle, half width], with a flat foot, nails and rings of folds at the joints.
+  const leg = (to, prof, rings, tone, y0, y1, seed) => {
+    const p = { x: 200 + 0, y: 400, w: 640, h: 480 }; Object.assign(p, { a: Buffer.alloc(p.w * p.h), rgb: new Float32Array(p.w * p.h * 4) });
+    const read = (y, c) => { let i = 0; while (i < prof.length - 2 && y > prof[i + 1][0]) i++; const P0 = prof[Math.max(0, i - 1)], P1 = prof[i], P2 = prof[i + 1], P3 = prof[Math.min(prof.length - 1, i + 2)], h = P2[0] - P1[0], t = clamp((y - P1[0]) / h), m1 = P2[0] === P0[0] ? 0 : ((P2[c] - P0[c]) / (P2[0] - P0[0])) * h, m2 = P3[0] === P1[0] ? 0 : ((P3[c] - P1[c]) / (P3[0] - P1[0])) * h; return P1[c] * (2 * t ** 3 - 3 * t * t + 1) + m1 * (t ** 3 - 2 * t * t + t) + P2[c] * (3 * t * t - 2 * t ** 3) + m2 * (t ** 3 - t * t); };
+    const end = prof[prof.length - 1][0];
+    for (let j = 0; j < p.w * p.h; j++) {
+      const x = p.x + (j % p.w) + 0.5, y = p.y + ((j / p.w) | 0) + 0.5;
+      if (y < prof[0][0] || y > end + 8) continue;
+      const cy = Math.min(y, end), hw = read(cy, 2), u = (x - read(cy, 1)) / hw;
+      if (Math.abs(u) > 1.05) continue;
+      const sole = end + 6 * Math.sqrt(Math.max(0, 1 - u * u)) - 2, edge = clamp((1 - Math.abs(u)) * hw * 0.8 + 0.2) * clamp(sole - y + 0.5);
+      if (edge <= 0) continue;
+      const round = Math.sqrt(Math.max(0, 1 - Math.min(1, u * u))), f = Math.pow(fold(50 + 44 * Math.sin(u * 1.35), (y - prof[0][0]) * 0.92 + seed + 5 * u * u), y > prof[0][0] + 190 ? 0.72 : 0.9);
+      let l = tone * (0.2 + 0.86 * Math.pow(clamp(round * 0.92 + u * 0.2), 1.15)) * f;
+      // Light from behind, along the back edge, as on its body.
+      l += 34 * clamp((-u - 0.72) / 0.2) * clamp((1 - Math.abs(u)) * 12);
+      for (const r of rings) { const d = y - r - 7 * (1 - u * u), w = Math.abs(d); l *= 1 - 0.42 * clamp(1 - w / 2.4) * clamp(round * 2); l *= 1 + 0.13 * clamp(1 - Math.abs(d - 5) / 4); }
+      l *= 1 - 0.3 * clamp((y - end + 14) / 14);
+      let px = skin(l);
+      for (const [n, wd] of [[0.0, 0.17], [0.42, 0.17], [0.76, 0.13]]) { const q = Math.hypot((u - n) / wd, (y - end + 6) / 8.5); if (y < end + 1 && q < 1.25) { const z = clamp((1 - q) * 5), rim = clamp((1.25 - q) * 5) * 0.45; px = px.map((c) => c * (1 - rim)); const g = 118 + 42 * clamp((end - y) / 12) - 30 * Math.abs(u); [g, g * 0.95, g * 0.94].forEach((c, m) => (px[m] = px[m] * (1 - z) + c * z)); } }
+      for (let m = 0; m < 3; m++) p.rgb[j * 4 + m] = px[m];
+      p.a[j] = Math.round(255 * edge * clamp((y - y0) / (y1 - y0)));
+    }
+    pieces[to] = p;
+  };
+  leg("elephantFore", [[470, 678, 78], [540, 684, 70], [610, 692, 56], [660, 698, 48], [720, 696, 41], [790, 692, 39], [835, 693, 43], [866, 696, 47]], [655, 668, 782, 796, 809], 116, 520, 600, 0);
+  leg("elephantHind", [[430, 398, 84], [520, 402, 80], [590, 408, 64], [650, 412, 50], [710, 402, 41], [780, 392, 38], [830, 392, 42], [866, 396, 46]], [648, 662, 776, 790, 804], 116, 500, 590, 70);
+  // On the far side the same two, in its shade.
+  for (const id of ["elephantFore", "elephantHind"]) { const p = pieces[id]; pieces[id + "Far"] = { ...p, x: p.x + 46, y: p.y - 8, rgb: p.rgb.map((v, i) => (i % 4 === 3 ? v : v * 0.55)) }; }
+}
+
+// The stallion's chest, hidden in the picture by its raised legs: closed in one round line down to the girth, in its own coat.
+{
+  const p = pieces.horse, was = { ...p, rgb: Float32Array.from(p.rgb), a: Buffer.from(p.a) };
+  const draw = (d, blur) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${p.w}" height="${p.h}" viewBox="${p.x} ${p.y} ${p.w} ${p.h}"><rect x="${p.x}" y="${p.y}" width="100%" height="100%" fill="#000"/><path d="${d}" fill="#fff"/></svg>`)).blur(blur).extractChannel(0).raw().toBuffer();
+  const line = "M1690,800 L1798,800 C1806,838 1798,880 1768,912 C1742,940 1706,956 1672,956 L1672,860 Z";
+  const [chest, deep] = await Promise.all([draw(line, 1), draw(line, 13)]);
+  for (let i = 0; i < p.w * p.h; i++) {
+    if (!chest[i]) continue;
+    const x = p.x + (i % p.w), y = p.y + ((i / p.w) | 0), have = was.a[i] / 255, k = (chest[i] / 255) * (1 - have * clamp((900 - y) / 30));
+    if (k <= 0) continue;
+    // The coat of its flank, darker towards the belly.
+    const q = (Math.round(y - 72) - p.y) * p.w + Math.round(x - 352) - p.x, coat = was.a[q] > 200 ? was.rgb[q * 4 + 1] : 170;
+    const l = (70 + coat * 0.6) * (0.62 + 0.38 * clamp((deep[i] / 255 - 0.3) / 0.5)) * (1 - 0.36 * clamp((y - 860) / 95));
+    mixIn(p, i, [l, l * 0.985, l * 1.05], k);
+  }
 }
 
 // Same pieces, back to front, for whoever puts them together.
-const ORDER = ["eagle", "elephantFar", "elephant", "deerFar", "deerLeg", "deerFore", "deer", "deerNear", "manDFar", "manDLeg", "manD", "greenFar", "greenLeg", "green", "manFar", "manLeg", "man", "capFar", "capLeg", "cap", "tigerFar", "tiger", "tigerNear", "turtle", "ladyFar", "lady", "ladyLeg", "horseHind", "horseFore", "horse", "horseNear"];
+const ORDER = ["eagle", "elephantForeFar", "elephantHindFar", "elephant", "elephantHind", "elephantFore", "deerFar", "deerLeg", "deerFore", "deer", "deerNear", "manDFront", "manDFar", "manDLeg", "manD", "manDArm", "greenFront", "greenFar", "greenLeg", "green", "greenArm", "manFront", "manFar", "manLeg", "man", "manArm", "capFront", "capFar", "capLeg", "cap", "capArm", "tigerFar", "tiger", "tigerNear", "turtle", "ladyFront", "ladyFar", "ladyLeg", "lady", "ladyArm", "horseHind", "horseFore", "horse", "horseNear"];
 
 export { pieces, P, Z, W, H, copy, fade, each, clamp, rgb, ORDER };
 if (process.argv[2] === "look") {
@@ -306,7 +470,7 @@ if (!process.argv[2]) {
   // The whole group, for when nothing can move.
   await (await whole()).resize(1400).webp({ quality: 80 }).toFile("public/hero/pack.webp");
   // Far legs of the runners are the near ones, darkened when drawn.
-  for (const id of Object.keys(pieces)) if (/^(man|cap|green|manD)Far$/.test(id)) delete pieces[id];
+  for (const id of Object.keys(pieces)) if (/^(man|cap|green|manD|elephantFore|elephantHind)Far$/.test(id)) delete pieces[id];
   const PAD = 6, SHEET = 2048, info = {}, sky = new Array(SHEET).fill(0), list = Object.entries(pieces);
   for (const [, p] of list) {
     let x0 = p.w, y0 = p.h, x1 = 0, y1 = 0;
