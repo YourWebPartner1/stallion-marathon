@@ -40,6 +40,5 @@ export const sponsorReach = [
   { who: "NGO partners", reach: "A portion of total combined profit", outcome: "Funds animal care and welfare programmes" },
   { who: "The wider community", reach: "A sound-mind, sound-body society", outcome: "Creates future volunteers and ambassadors for work efficiency and animal welfare" },
 ];
-export const sponsorContact = { name: "Shaikh Arbaaz Ali", role: "Managing Director, Lemerian Workin Pvt Ltd", phone: "9160601406", phoneDisplay: "+91 91606 01406" };
 /** What a quote can be for: the choices in the form. */
 export const quoteOptions = [...sponsorTiers.map((t) => t.name), ...sponsorStalls.map((s) => `Bib collection day stall, ${s}`), ...sponsorBeyond.map((b) => b.name), "Not sure yet"];

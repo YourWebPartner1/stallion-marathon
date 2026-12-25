@@ -4,7 +4,7 @@ import { CountLedger, PageHeading } from "@/components/page-heading";
 import { QuoteLink } from "@/components/quote-link";
 import { RegisterForm } from "@/components/register-form";
 import { site } from "@/lib/content";
-import { sponsorBenefits, sponsorBeyond, sponsorContact, sponsorGlance, sponsorReach, sponsorStalls, sponsorTiers } from "@/lib/sponsorship";
+import { sponsorBenefits, sponsorBeyond, sponsorGlance, sponsorReach, sponsorStalls, sponsorTiers } from "@/lib/sponsorship";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/sponsorship" },
@@ -147,11 +147,7 @@ export default function SponsorshipPage() {
         <FormBand id="quote-title" eyebrow="Sponsorship" title="Request a quote" body="Tell us what interests you, and we’ll send you a quote.">
           <RegisterForm kind="sponsor" />
           <p className="m-0 mt-8 border-t border-ink/20 pt-6 text-lg leading-[1.5]">
-            To discuss a partnership, contact {sponsorContact.name}, {sponsorContact.role}, on{" "}
-            <a href={`tel:+91${sponsorContact.phone}`} className="whitespace-nowrap font-semibold underline underline-offset-4">
-              {sponsorContact.phoneDisplay}
-            </a>{" "}
-            or{" "}
+            To discuss a partnership, write to{" "}
             <a href={`mailto:${site.email}`} className="font-semibold underline underline-offset-4">
               {site.email}
             </a>
