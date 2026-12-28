@@ -169,10 +169,36 @@ const at = (k, x, y) => Z(k, `${x},${y}`)[0];
 const grey = (c, m = [1.0, 0.98, 1.04]) => { const l = 0.32 * c[0] + 0.45 * c[1] + 0.23 * c[2]; return m.map((v) => v * l); };
 
 // The front legs grow out of the shoulder without a seam.
-fade("horseNear", (x) => (x - at("d", 1180, 0)[0]) / 34);
+fade("horseNear", (x, y) => (y > at("d", 0, 895)[1] ? 1 : (x - at("d", 1180, 0)[0]) / 34));
 // The stallion's chest is round where the picture was cut square.
 fade("horse", (x, y) => (x < 1690 || y < 825 || x > 1850 ? 1 : (1 - Math.hypot((x - 1690) / 128, (y - 800) / 150)) * 24));
 fade("tigerNear", (x) => (x - at("b", 795, 0)[0]) / 30);
+{
+  // The tiger's two front paws lie together in the picture: only the near one stays, and the far leg is a darker copy of it.
+  const p = pieces.tigerNear, one = await poly(Z("o", "270,398 320,406 333,419 348,427 363,436 370,446 369,457 361,464 350,482 270,482"), 1.2, 1, [p.x, p.y, p.w, p.h]);
+  for (let i = 0; i < p.w * p.h; i++) p.a[i] *= one[i] / 255;
+  copy("tigerNear", "tigerFore", { from: [590, 857], at: [622, 852], s: 0.96, tint: (c) => c.map((v) => v * 0.7) });
+}
+{
+  // The stallion's near fore leg in two, each round at the knee, so that it can straighten without tearing.
+  const [s, k, f, h] = [[1250, 785], [1505, 795], [1370, 945], [1215, 1020]].map(([x, y]) => at("d", x, y));
+  const off = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)); return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); };
+  // The chest it hid: the flank's own muscles, in shade under the strap and towards its round edge.
+  const chest = pieces.horse, cover = pieces.horseNear, coat = Float32Array.from(chest.rgb);
+  each(chest, (i, x, y) => {
+    const u = x - cover.x, v = y - cover.y, k = u < 0 || v < 0 || u >= cover.w || v >= cover.h || x < 1672 ? 0 : clamp(cover.a[v * cover.w + u] / 255) * clamp((x - 1672) / 24);
+    if (!k) return;
+    const q = ((y - 25 - chest.y) * chest.w + (x - 345 - chest.x)) * 4, l = 0.32 * coat[q] + 0.45 * coat[q + 1] + 0.23 * coat[q + 2];
+    const under = 1 - 0.5 * clamp(1 - (y - 878) / 26) * clamp((x - 1700) / 50), round = 1 - 0.55 * clamp((Math.hypot((x - 1690) / 128, (y - 800) / 150) - 0.62) / 0.38);
+    [1, 0.98, 1.05].forEach((m, c) => (chest.rgb[i * 4 + c] = chest.rgb[i * 4 + c] * (1 - k) + Math.max(l, 70) * m * 0.92 * under * round * k));
+  });
+  const n = pieces.horseNear, shin = (pieces.horseShin = { ...n, rgb: n.rgb.slice(), a: Buffer.from(n.a) });
+  each(n, (i, x, y) => {
+    const up = off(x, y, s, k), low = Math.min(off(x, y, k, f), off(x, y, f, h)), knee = Math.hypot(x - k[0], y - k[1]), a = n.a[i];
+    n.a[i] = a * Math.max(clamp((low - up) / 4 + 0.5), clamp((28 - knee) / 3));
+    shin.a[i] = a * Math.max(clamp((up - low) / 4 + 0.5) * clamp((x - 1600) / 4), clamp((25 - knee) / 4));
+  });
+}
 { const [px, py] = at("e", 545, 722); fade("deerNear", (x, y) => (y > at("e", 0, 790)[1] ? 1 : (x - px + 22) / 24 + 0 * py)); }
 // The far one is round where it turns under the chest, and in its shade.
 {
@@ -224,10 +250,18 @@ for (const [id, off] of [["man", 0], ["cap", 808]]) {
     const t = ((x - hx) * dx + (y - hy) * dy) / (L * L), n = ((x - hx) * dy - (y - hy) * dx) / L, k = clamp((0.6 - t) * 14);
     if (!k) return;
     // Folds, a light along the front, and the lime hem of the shirt.
-    const lit = 0.72 + 0.75 * Math.pow(clamp(1 - Math.abs(n - 10) / 34), 1.6) + 0.13 * Math.sin(t * 46 + n * 0.16) * clamp(t * 4) - 0.3 * clamp((Math.abs(n) - 26) / 16);
+    const lit = 0.42 + 1.15 * Math.pow(clamp(1 - Math.abs(n - 13) / 24), 2) + 0.24 * Math.pow(Math.abs(Math.sin(t * 13 + n * 0.09)), 3) * clamp(t * 4) - 0.24 * clamp((Math.abs(n) - 24) / 14);
     const hem = clamp(1 - Math.abs(t - 0.555) / 0.022);
     SHORTS.forEach((c, m) => (p.rgb[i * 4 + m] = p.rgb[i * 4 + m] * (1 - k) + (c * lit * (1 - hem) + [168, 196, 24][m] * (0.55 + 0.45 * lit) * hem) * k));
   });
+}
+{
+  // Dark scraps of the picture along the leg, behind the knee.
+  const p = pieces.manLeg, scrap = (x, y) => (x > 300 && x < 346 && y > 768 && y < 812);
+  for (let n = 0; n < 14; n++) {
+    const was = Buffer.from(p.a);
+    for (let i = p.w; i < p.w * (p.h - 1); i++) if (was[i] && scrap(p.x + (i % p.w), p.y + ((i / p.w) | 0)) && Math.max(p.rgb[i * 4], p.rgb[i * 4 + 1], p.rgb[i * 4 + 2]) < 70 && Math.min(was[i - 1], was[i + 1], was[i - p.w], was[i + p.w]) < 60) p.a[i] = 0;
+  }
 }
 fade("manD", (x, y) => (at("c", 0, 850)[1] - y) / 12);
 const [mx, my] = at("b", 478, 215), hips = { man: at("b", 478, 215), cap: at("a", 1290, 1098), green: at("c", 622, 712), manD: at("c", 1228, 822) };
@@ -443,8 +477,34 @@ for (const id of ["man", "cap", "green", "manD", "lady"].flatMap((k) => [k, k + 
   }
 }
 
+// Between its tail and its back a bit of the runner's thigh showed: that goes, and the coat there is its own grey.
+{
+  const p = pieces.horse, thigh = Buffer.alloc(p.w * p.h);
+  each(p, (i, x, y) => { if (x > 1335 && x < 1425 && y > 770 && y < 830 && p.rgb[i * 4] - p.rgb[i * 4 + 2] > 12) thigh[i] = 255; });
+  const near = await soft(thigh, p.w, p.h, 1.6);
+  each(p, (i, x, y) => {
+    if (x < 1325 || x > 1435 || y < 760 || y > 840 || !near[i]) return;
+    p.a[i] *= 1 - clamp((near[i] / 255 - 0.12) / 0.3);
+    grey([p.rgb[i * 4], p.rgb[i * 4 + 1], p.rgb[i * 4 + 2]]).forEach((c, n) => (p.rgb[i * 4 + n] = c));
+  });
+}
+
+// The logo draws a hard bright line round everyone. It is taken back towards the colour just inside it, and the cut is a little softer.
+for (const p of Object.values(pieces)) {
+  const { w, h } = p, n = w * h, inner = await soft(p.a, w, h, 2.6), wide = await soft(p.a, w, h, 5);
+  const body = [0, 1, 2].map(() => Buffer.alloc(n)), much = Buffer.alloc(n);
+  for (let i = 0; i < n; i++) { const k = p.a[i] > 200 ? clamp((wide[i] / 255 - 0.72) / 0.2) : 0; much[i] = 255 * k; for (let c = 0; c < 3; c++) body[c][i] = clamp(p.rgb[i * 4 + c] / 255) * 255 * k; }
+  const [r, g, b, m] = await Promise.all([...body, much].map((v) => soft(v, w, h, 5)));
+  for (let i = 0; i < n; i++) {
+    if (!p.a[i] || m[i] < 12) continue;
+    const at = [r, g, b].map((v) => (v[i] * 255) / m[i]), l = (c) => 0.3 * c[0] + 0.55 * c[1] + 0.15 * c[2], have = l([p.rgb[i * 4], p.rgb[i * 4 + 1], p.rgb[i * 4 + 2]]);
+    const edge = clamp((0.97 - inner[i] / 255) / 0.3), k = edge * clamp((have - l(at) - 4) / 40) * 0.7 * clamp(m[i] / 60);
+    for (let c = 0; c < 3; c++) p.rgb[i * 4 + c] += (at[c] - p.rgb[i * 4 + c]) * k;
+  }
+}
+
 // Same pieces, back to front, for whoever puts them together.
-const ORDER = ["eagle", "elephantForeFar", "elephantHindFar", "elephant", "elephantHind", "elephantFore", "deerFar", "deerLeg", "deerFore", "deer", "deerNear", "manDFront", "manDFar", "manDLeg", "manD", "manDArm", "greenFront", "greenFar", "greenLeg", "green", "greenArm", "manFront", "manFar", "manLeg", "man", "manArm", "capFront", "capFar", "capLeg", "cap", "capArm", "tigerFar", "tiger", "tigerNear", "turtle", "ladyFront", "ladyFar", "ladyLeg", "lady", "ladyArm", "horseHind", "horseFore", "horse", "horseNear"];
+const ORDER = ["eagle", "elephantForeFar", "elephantHindFar", "elephant", "elephantHind", "elephantFore", "deerFar", "deerLeg", "deerFore", "deer", "deerNear", "manDFront", "manDFar", "manDLeg", "manD", "manDArm", "greenFront", "greenFar", "greenLeg", "green", "greenArm", "manFront", "manFar", "manLeg", "man", "manArm", "capFront", "capFar", "capLeg", "cap", "capArm", "tigerFar", "tigerFore", "tiger", "tigerNear", "turtle", "ladyFront", "ladyFar", "ladyLeg", "lady", "ladyArm", "horseHind", "horseFore", "horse", "horseShin", "horseNear"];
 
 export { pieces, P, Z, W, H, copy, fade, each, clamp, rgb, ORDER };
 if (process.argv[2] === "look") {

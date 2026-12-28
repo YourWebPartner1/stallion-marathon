@@ -33,6 +33,12 @@ const legAt = (hip: P, s = 1): Limb => ({ p: LEG.map((q): P => [hip[0] + (q[0] -
 const HIND = [d(850, 860), d(625, 1010), d(505, 1150), d(440, 1230)];
 const deerHind = (hip: P, s: number): Limb => ({ p: HIND.map((q): P => [hip[0] + (q[0] - d(880, 880)[0]) * s, hip[1] + (q[1] - d(880, 880)[1]) * s]) });
 
+/** The stallion's near fore leg: shoulder, knee, fetlock, hoof; and its two halves. */
+const NEAR = [d(1250, 785), d(1505, 795), d(1370, 945), d(1215, 1020)];
+const along = (p: P, q: P, k: number): P => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
+const upper = ([s, k]: P[]): P[] => [s, along(s, k, 0.4), along(s, k, 0.8), along(s, k, 1.2)];
+const lower = ([, k, f, h]: P[]): P[] => [k, along(k, f, 0.5), f, h];
+
 const DEER = [e(545, 722), e(682, 738), e(565, 852), e(488, 912)];
 
 const LIMBS: Partial<Record<Piece, Limb[]>> = {
@@ -55,13 +61,16 @@ const LIMBS: Partial<Record<Piece, Limb[]>> = {
   horse: [
     { p: [d(620, 790), d(415, 985), d(285, 1160), d(215, 1225)], r: [70, 40, 32, 34], from: 0.12 },
   ],
-  horseNear: [{ p: [d(1250, 785), d(1505, 795), d(1370, 945), d(1215, 1020)] }],
+  // In two, down to the knee and from it, so that it bends like a hinge.
+  horseNear: [{ p: upper(NEAR) }],
+  horseShin: [{ p: lower(NEAR) }],
   horseFore: [{ p: [d(1480, 720), d(1610, 750), d(1700, 890), d(1595, 1015)] }],
   horseHind: [{ p: HIND }],
   tiger: [
     { p: [b(530, 480), b(400, 600), b(285, 660), b(215, 725)], r: [56, 34, 28, 32], from: 0.2 },
   ],
   tigerNear: [{ p: [b(860, 475), b(1030, 490), b(1110, 545), b(1150, 600)] }],
+  tigerFore: [{ p: [b(860, 475), b(1030, 490), b(1110, 545), b(1150, 600)].map(([x, y]): P => [622 + (x - 590) * 0.96, 852 + (y - 857) * 0.96]) }],
   tigerFar: [{ p: [b(680, 520), b(505, 630), b(395, 720), b(360, 765)] }],
   deerNear: [{ p: DEER }],
   deerFore: [{ p: DEER.map(([x, y]): P => [x + 26, y + 2]) }],
@@ -159,6 +168,8 @@ function stride(p: P[], s: number, up: number): P[] {
 }
 // A gallop: fore legs reach, land, sweep back, fold; hind legs swing under, land, drive, trail.
 const FORE = [[8, 40, 78, 96, 74, 34, 6, 0], [34, 52, 84, 116, 168, 176, 134, 72], [58, 74, 96, 134, 206, 214, 168, 104]];
+// The tiger's paws fold under without curling up, and are set down flat.
+const PAW = [[10, 42, 78, 98, 84, 48, 16, 4], [26, 48, 84, 112, 136, 120, 74, 36], [36, 46, 66, 116, 168, 158, 104, 54]];
 // The stallion's far fore leg, which is short in the picture, folds less.
 const EASY = [[22, 46, 78, 96, 82, 54, 30, 20], [40, 56, 84, 112, 144, 144, 112, 66], [58, 74, 96, 128, 176, 180, 142, 94]];
 const BACK = [[88, 104, 126, 142, 140, 118, 92, 80], [96, 112, 126, 138, 164, 172, 142, 108], [66, 96, 124, 146, 184, 176, 132, 86]];
@@ -166,7 +177,7 @@ const BACK = [[88, 104, 126, 142, 140, 118, 92, 80], [96, 112, 126, 138, 164, 17
 /** How fast each one's legs go: so that a foot on the ground goes back as fast as the ground does. */
 const BEAT = { person: 8.4, horse: 9.2, tiger: 10.4, deer: 8.8, elephant: 9.6, turtle: 8.5 };
 /** Everyone's own moment in the stride. */
-const LAG: Record<string, number> = { man: 0, lady: 1.3, cap: 2.6, green: 4.1, manD: 5.3 };
+const LAG: Record<string, number> = { man: 0, cap: 1.26, lady: 2.51, green: 3.77, manD: 5.03 };
 
 /** The ground under each figure: a leg that would go through it is pressed together instead. */
 const GROUND: Record<string, number> = { horse: 1170, tiger: 1036, deer: 815 };
@@ -178,14 +189,16 @@ const stand = (q: P[], floor: number): P[] => {
 export type Pose = { q: P[][]; dim: number };
 /** The pose of piece `id` at time `t`. `far` is the leg on the other side of a runner. */
 export function gait(id: Piece, t: number, far = false): Pose {
-  const pose = move(id, t, far), who = id.replace(/(Leg|Far|Hind|Fore|Near|Arm|Front)$/, ""), floor = GROUND[who];
+  const pose = move(id, t, far), who = id.replace(/(Leg|Far|Hind|Fore|Near|Shin|Arm|Front)$/, ""), floor = GROUND[who];
   // Arms are left alone.
   if (floor && !/(Arm|Front)$/.test(id)) pose.q = pose.q.map((q) => stand(q, floor - body(who, t).up));
+  if (id === "horseNear") pose.q = pose.q.map(upper);
+  if (id === "horseShin") pose.q = pose.q.map(lower);
   return pose;
 }
 function move(id: Piece, t: number, far: boolean): Pose {
   const limbs = LIMBS[id] ?? [];
-  const who = id.replace(/(Leg|Far|Hind|Fore|Near|Arm|Front)$/, "");
+  const who = id.replace(/(Leg|Far|Hind|Fore|Near|Shin|Arm|Front)$/, "");
   if (who in LAG) {
     const s = t * BEAT.person + LAG[who];
     if (id === who) return { q: [], dim: 0 };
@@ -206,7 +219,7 @@ function move(id: Piece, t: number, far: boolean): Pose {
   const H = BEAT.horse, T = BEAT.tiger, D = BEAT.deer, E = BEAT.elephant * t;
   switch (id) {
     case "horse": return { q: [run(H, -2.6, BACK, limbs[0].p)], dim: 0 };
-    case "horseNear": return { q: [run(H, 0, FORE, limbs[0].p)], dim: 0 };
+    case "horseNear": case "horseShin": return { q: [run(H, 0, FORE, NEAR)], dim: 0 };
     case "horseFore": {
       // It comes out from behind the chest, a little longer than the picture shows it.
       const q = run(H, 0.75, EASY, limbs[0].p), [x, y] = q[0];
@@ -214,7 +227,8 @@ function move(id: Piece, t: number, far: boolean): Pose {
     }
     case "horseHind": return { q: [run(H, -1.95, BACK, limbs[0].p)], dim: 0.12 };
     case "tiger": return { q: [run(T, -2.7, BACK, limbs[0].p)], dim: 0 };
-    case "tigerNear": return { q: [run(T, 0.2, FORE, limbs[0].p)], dim: 0 };
+    case "tigerNear": return { q: [run(T, 0.2, PAW, limbs[0].p)], dim: 0 };
+    case "tigerFore": return { q: [run(T, 0.95, PAW, limbs[0].p)], dim: 0 };
     case "tigerFar": return { q: [run(T, -2.2, BACK, limbs[0].p)], dim: 0.15 };
     case "deerNear": return { q: [run(D, 0.4, FORE, limbs[0].p)], dim: 0 };
     case "deerFore": return { q: [run(D, 1.1, FORE, limbs[0].p)], dim: 0 };

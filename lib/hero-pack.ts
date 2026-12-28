@@ -32,10 +32,10 @@ const PACK: Who[] = [
   { id: "green", parts: ["greenFront", "~greenLeg", "greenLeg", "green", "greenArm"], foot: [1010, 895, 80], depth: 0.42 },
   { id: "man", parts: ["manFront", "~manLeg", "manLeg", "man", "manArm"], foot: [395, 945, 90], depth: 0.45 },
   { id: "cap", parts: ["capFront", "~capLeg", "capLeg", "cap", "capArm"], foot: [800, 945, 90], depth: 0.5 },
-  { id: "tiger", parts: ["tigerFar", "tiger", "tigerNear"], foot: [520, 1030, 230], depth: 0.65 },
+  { id: "tiger", parts: ["tigerFar", "tigerFore", "tiger", "tigerNear"], foot: [520, 1030, 230], depth: 0.65 },
   { id: "turtle", parts: ["turtle"], foot: [520, 1160, 190], depth: 0.8 },
   { id: "lady", parts: ["ladyFront", "ladyFar", "ladyLeg", "lady", "ladyArm"], foot: [890, 1166, 110], depth: 0.85 },
-  { id: "horse", parts: ["horseHind", "horseFore", "horse", "horseNear"], foot: [1500, 1166, 330], depth: 1 },
+  { id: "horse", parts: ["horseHind", "horseFore", "horse", "horseShin", "horseNear"], foot: [1500, 1166, 330], depth: 1 },
 ];
 /*
  * Made one scene at a time, each agreed before the next.
@@ -111,7 +111,7 @@ void main(){
   /* the stadium at night: floodlights and a full stand, going past */
   float X=(v.x+run*.16)/1500.,tid=floor(X),fx=(fract(X)-.5)*1500.,up=v.y;
   /* they come on one after another, from the left */
-  float when=uOpen-.45-.42*(((v.x-fx)-uCam)/1500.+1.4),lampOn=smoothstep(0.,.1,when)*(1.-.55*smoothstep(.1,.16,when)*smoothstep(.3,.2,when));
+  float when=uOpen+.12-.2*(((v.x-fx)-uCam)/1500.+1.4),lampOn=smoothstep(0.,.1,when)*(1.-.55*smoothstep(.1,.16,when)*smoothstep(.3,.2,when));
   vec2 lamp=vec2(fx,(up-205.)*1.15);
   float near=exp(-length(lamp)/150.)*lampOn,wide=exp(-length(lamp)/520.)*lampOn;
   col+=vec3(.62,.42,.95)*near*.34*clear+vec3(.24,.09,.42)*wide*.3;
@@ -234,7 +234,7 @@ void main(){
   vec3 L=normalize(vec3(-ph*1.25,.85,.55));float power=exp(-ph*ph*2.2),l=lum(c)/max(c.a,.01);
   float day=max(dot(N,L),0.),edge=clamp(length(n)*.8,0.,1.);
   vec3 t=c.rgb*(.66+.34*(1.-power)*.6+.62*day*(.35+.65*power));
-  t+=c.a*(.25+.75*l)*edge*(vec3(.95,.86,1.)*pow(day,2.)*power*.75+vec3(.62,.95,.05)*max(dot(N,normalize(vec3(.95,.15,.1))),0.)*.34*step(uGlow,.01)+vec3(.6,.12,1.)*max(dot(N,normalize(vec3(-.7,-.75,.05))),0.)*.6);
+  t+=c.a*(.25+.75*l)*edge*(vec3(.95,.86,1.)*pow(day,2.)*power*.42+vec3(.62,.95,.05)*max(dot(N,normalize(vec3(.95,.15,.1))),0.)*.2*step(uGlow,.01)+vec3(.6,.12,1.)*max(dot(N,normalize(vec3(-.7,-.75,.05))),0.)*.4);
   o=vec4(min(t+c.a*uGlow*vec3(.1,.03,.16),vec3(c.a)),c.a);
 }`;
 /* Everyone on the page; in the close shots nothing runs over the headline. */
@@ -444,7 +444,7 @@ export async function loadHeroPack(root: HTMLElement, canvas: HTMLCanvasElement,
       if (frozen) return { l, x: PLACE[l.id][0], y: PLACE[l.id][1], size: PLACE[l.id][2], on: true };
       const [x, y, size] = CAST[l.id] ?? [0, 0, 0];
       // Out of the dark from behind, fast and then easing into the pace of the camera.
-      const from = Math.pow(1 - clamp(clock / 3.6), 2.6) * (half + 1300);
+      const from = Math.pow(1 - clamp((clock + 0.25) / 2.9), 2.6) * (half + 1300);
       const person = PEOPLE.has(l.id);
       // As the stallion comes forward the others drop behind it, all by the same, so the gaps between them stay.
       const drop = l.id === "horse" ? 0 : 720 * smooth(clamp((clock - CHARGE + 0.4) / 3.4));
@@ -502,8 +502,8 @@ export async function loadHeroPack(root: HTMLElement, canvas: HTMLCanvasElement,
   }
   const paint = () => {
     const at = race(), view = w / 2 / unit, down = 1 - smooth(clamp((clock - SCENE + 1) / 0.8));
-    const lit = frozen ? 1 : smooth(clamp((clock - 0.35) / 1.3)) * down, on = frozen ? 1 : smooth(clamp((clock - 1.2) / 1.2)) * down;
-    const since = clock > CHARGE + 1 ? (clock - CHARGE - 1) * 0.4 : clock > LEAD + 1.7 ? (clock - LEAD - 1.7) * 0.45 : clock > NEXT + 2.2 ? clock - NEXT - 2.2 : clock - 1.5;
+    const lit = frozen ? 1 : smooth(clamp((clock + 0.1) / 0.75)) * down, on = frozen ? 1 : smooth(clamp((clock - 0.3) / 1)) * down;
+    const since = clock > CHARGE + 1 ? (clock - CHARGE - 1) * 0.4 : clock > LEAD + 1.7 ? (clock - LEAD - 1.7) * 0.45 : clock > NEXT + 2.2 ? clock - NEXT - 2.2 : clock - 0.7;
     const common = (s: { p: WebGLProgram; u: (n: string) => WebGLUniformLocation | null }) => {
       gl.useProgram(s.p);
       gl.uniform2f(s.u("uRes"), w, h);
