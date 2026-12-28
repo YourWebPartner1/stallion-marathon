@@ -170,7 +170,7 @@ void main(){
 /* One piece on its net. w: how much each limb holds this knot; m: which way and how far it waves, and how late. */
 const LAYER_V = `${HEAD}
 in vec2 a;in vec4 w;in vec3 m;out vec2 q;
-uniform vec2 uShift,uFrom,uP[16],uQ[16],uMid;uniform vec3 uNear;uniform float uSize,uTurn,uWave,uMirror,uRide;uniform vec3 uArch;uniform vec4 uNod;
+uniform vec2 uShift,uFrom,uP[16],uQ[16],uMid;uniform vec3 uNear;uniform float uSize,uTurn,uWave,uMirror;uniform vec2 uRide;uniform vec3 uArch;uniform vec4 uNod;
 vec2 bone(int i,vec2 v,out float s){
   vec2 d=uP[i+1]-uP[i],e=uQ[i+1]-uQ[i];float L=dot(d,d);s=dot(v-uP[i],d)/L;
   float n=dot(v-uP[i],vec2(-d.y,d.x))/sqrt(L);
@@ -189,7 +189,7 @@ void main(){
   v+=m.xy*(sin(uT*uWave-m.z)+.35*sin(uT*uWave*1.9-m.z*1.7+1.));
   /* the back bends, the head or the shoulders turn, the rider gives in the saddle */
   vec2 b=a;
-  if(uRide!=0.){vec2 e=(b-vec2(1625.,625.))/vec2(215.,250.);v+=vec2(-uRide*.35,uRide)*smoothstep(1.,.45,length(e))*smoothstep(900.,780.,b.y);}
+  v+=uRide*smoothstep(780.,630.,b.y)*smoothstep(1880.,1755.,b.x);
   if(uNod.z!=0.){
     float k=uNod.w>.5?smoothstep(uNod.y-4.,uNod.y-105.,b.y):smoothstep(-70.,95.,b.x-uNod.x)*smoothstep(150.,30.,b.y-uNod.y);
     float g=uNod.z*k*.0174533;vec2 h=v-uNod.xy;v=uNod.xy+vec2(h.x*cos(g)-h.y*sin(g),h.x*sin(g)+h.y*cos(g));
@@ -535,7 +535,7 @@ export async function loadHeroPack(root: HTMLElement, canvas: HTMLCanvasElement,
 
     const here = all.filter((f) => f.on && Math.abs((f.l.foot?.[0] ?? 1390) + f.x - cam.x) < view + 700 * f.size);
     const cast = (f: (typeof here)[number], mirror: boolean) => {
-      const { l } = f, b = body(l.id, t), foot = l.foot ?? [1390, 330, 0];
+      const { l } = f, calm = 1 - 0.5 * (f.near ?? 0), b = body(l.id, t, calm), foot = l.foot ?? [1390, 330, 0];
       gl.uniform1f(layer.u("uMirror"), mirror ? 1 : 0);
       gl.uniform2f(layer.u("uFrom"), foot[0], foot[1]);
       gl.uniform2f(layer.u("uShift"), f.x, f.y + (mirror ? -b.up * 0.4 : b.up) * f.size);
@@ -545,10 +545,10 @@ export async function loadHeroPack(root: HTMLElement, canvas: HTMLCanvasElement,
       gl.uniform2f(layer.u("uMid"), b.mid[0], b.mid[1]);
       gl.uniform1f(layer.u("uWave"), WAVE[l.id] ?? 8.4);
       gl.uniform1f(layer.u("uFade"), 1);
-      const give = flex(l.id, t);
+      const give = flex(l.id, t, calm);
       gl.uniform3f(layer.u("uArch"), ...give.arch);
       gl.uniform4f(layer.u("uNod"), ...give.nod);
-      gl.uniform1f(layer.u("uRide"), give.ride);
+      gl.uniform2f(layer.u("uRide"), give.ride[0], give.ride[1]);
       for (const part of l.parts) {
         const far = part[0] === "~", id = (far ? part.slice(1) : part) as Piece, net = nets.get(id)!, pose = gait(id, t, far), piece = sheet.pieces[id];
         pose.q.forEach((q, k) => now.set(q.flat(), k * 8));

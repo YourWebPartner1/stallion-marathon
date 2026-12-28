@@ -234,11 +234,11 @@ function move(id: Piece, t: number, far: boolean): Pose {
   return { q: [], dim: 0 };
 }
 
-/** How the whole figure goes up and down and rocks (degrees, about its middle). */
-export function body(who: string, t: number): { up: number; rock: number; mid: P } {
+/** How the whole figure goes up and down and rocks (degrees, about its middle). `calm`: how much of it is left, up close. */
+export function body(who: string, t: number, calm = 1): { up: number; rock: number; mid: P } {
   // Lowest as the feet take the weight, highest in the air between; heads stay level.
   if (who in LAG) { const s = t * BEAT.person + LAG[who]; return { up: 6.6 * cos(2 * (s - 1.14)), rock: 0, mid: [0, 0] }; }
-  if (who === "horse") { const s = t * BEAT.horse; return { up: 13 * cos(s - 1.97), rock: 2.3 * cos(s - 0.4), mid: d(1300, 600) }; }
+  if (who === "horse") { const s = t * BEAT.horse; return { up: 13 * calm * cos(s - 1.97), rock: 2.3 * calm * cos(s - 0.4), mid: d(1300, 600) }; }
   if (who === "tiger") { const s = t * BEAT.tiger; return { up: 14 * cos(s - 2.4), rock: 2.4 * cos(s - 0.61), mid: b(950, 400) }; }
   if (who === "deer") { const s = t * BEAT.deer; return { up: 17 * cos(s - 1.7), rock: 2.6 * cos(s - 0.13), mid: [1200, 560] }; }
   if (who === "elephant") { const s = t * BEAT.elephant; return { up: 5 * cos(2 * s), rock: 0.35 * sin(2 * s), mid: a(1200, 600) }; }
@@ -249,17 +249,24 @@ export function body(who: string, t: number): { up: number; rock: number; mid: P
 /**
  * How the body itself gives with each stride. `arch`: the back bends, by so many pixels, about the
  * middle x over so many pixels to each side. `nod`: what lies past the pivot turns by so many degrees:
- * ahead of it (head and neck) or above it (a runner's chest and shoulders). `ride`: the rider's seat.
+ * ahead of it (head and neck) or above it (a runner's chest and shoulders). `ride`: the rider's head and
+ * shoulders, across and down: they take up most of the horse's movement, so the face stays steady.
  */
-export type Flex = { arch: [number, number, number]; nod: [number, number, number, number]; ride: number };
+/** The rider's face. */
+const HEAD: P = [1705, 575];
+export type Flex = { arch: [number, number, number]; nod: [number, number, number, number]; ride: P };
 const HIP: Record<string, P> = { man: b(478, 215), cap: a(1290, 1098), green: c(622, 712), manD: c(1228, 822), lady: b(1540, 612) };
-export function flex(who: string, t: number): Flex {
-  const none: Flex = { arch: [0, 1, 0], nod: [0, 0, 0, 0], ride: 0 };
+export function flex(who: string, t: number, calm = 1): Flex {
+  const none: Flex = { arch: [0, 1, 0], nod: [0, 0, 0, 0], ride: [0, 0] };
   if (who in HIP) { const s = t * BEAT.person + LAG[who]; return { ...none, nod: [...HIP[who], 1.4 + 0.5 * cos(s + 0.5), 1] }; }
   // Behind the shoulders the back works; the head only follows a little.
-  if (who === "horse") { const s = t * BEAT.horse; return { arch: [1560, 520, 9 * sin(s + 0.5)], nod: [1730, 790, 1.1 * sin(s + 2.7), 0], ride: 6 * sin(s + 2.4) }; }
-  if (who === "tiger") { const s = t * BEAT.tiger; return { arch: [560, 270, 15 * sin(s + 0.5)], nod: [625, 760, 1.6 * sin(s + 2.8), 0], ride: 0 }; }
-  if (who === "deer") { const s = t * BEAT.deer; return { arch: [1110, 170, 7 * sin(s + 0.5)], nod: [1190, 600, 1.2 * sin(s + 2.7), 0], ride: 0 }; }
+  if (who === "horse") {
+    const s = t * BEAT.horse, arch = 9 * calm * sin(s + 0.5), { up, rock, mid } = body(who, t, calm);
+    const [x, y] = [HEAD[0] - mid[0], HEAD[1] - mid[1]], turn = (rock * Math.PI) / 180, k = (HEAD[0] - 1560) / 520;
+    return { arch: [1560, 520, arch], nod: [1860, 790, 1.1 * calm * sin(s + 2.7), 0], ride: [0.7 * (y * turn + k * Math.abs(arch) * 0.35), -0.7 * (up + x * turn + arch * (k * k - 0.35))] };
+  }
+  if (who === "tiger") { const s = t * BEAT.tiger; return { arch: [560, 270, 15 * sin(s + 0.5)], nod: [625, 760, 1.6 * sin(s + 2.8), 0], ride: [0, 0] }; }
+  if (who === "deer") { const s = t * BEAT.deer; return { arch: [1110, 170, 7 * sin(s + 0.5)], nod: [1190, 600, 1.2 * sin(s + 2.7), 0], ride: [0, 0] }; }
   if (who === "elephant") { const s = t * BEAT.elephant; return { ...none, nod: [775, 455, 1.3 * sin(s + 0.6), 0] }; }
   if (who === "turtle") return { ...none, nod: [650, 1060, 2 * sin(t * 2.5), 0] };
   return none;
@@ -299,7 +306,7 @@ export function flow(id: Piece, x: number, y: number): [number, number, number] 
   let out: [number, number, number] = [0, 0, 0], most = 0;
   for (const { root, tip, r, by } of LOOSE[id] ?? []) {
     const dx = tip[0] - root[0], dy = tip[1] - root[1], L = Math.hypot(dx, dy), s = ((x - root[0]) * dx + (y - root[1]) * dy) / (L * L), n = Math.abs((x - root[0]) * dy - (y - root[1]) * dx) / L;
-    const k = Math.pow(clamp(s), 1.35) * smooth(r * 1.25, r * 0.8, n) * smooth(1.5, 1.25, s) * by;
+    const k = Math.pow(clamp(s), 1.35) * smooth(r * 1.25, r * 0.8, n) * smooth(1.5, 1.25, s) * by * (id === "horse" && root[0] > 1700 ? smooth(1755, 1830, x) : 1);
     if (k > most) { most = k; out = id === "eagle" ? [k * 0.12 * Math.sign(-dx), k, 0] : [(-dy / L) * k, (dx / L) * k, s * 3.4]; }
   }
   return out;
