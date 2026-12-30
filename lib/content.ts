@@ -675,7 +675,7 @@ export const workshopGroups = [
 export const causes = [
   { id: "animal-care", title: "Animal care", body: "Food, medicine and rescue for animals who can’t ask for help.", partner: "Animal Warriors Conservation Society" },
   { id: "nature", title: "Nature", body: "Teaching children to love the wild while it’s still here.", partner: "Kacche Raaste Nature Awareness Center" },
-  { id: "cemetery", title: "The animal cemetery", body: "A resting place with dignity for the companions who gave us everything.", partner: null },
+  { id: "cemetery", title: "The animal cemetery", body: "A resting place with dignity for the companions who gave us everything.", partner: "Paw Memories" },
 ] as { id: string; title: string; body: string; partner: string | null }[];
 
 export const deraPillars = [
