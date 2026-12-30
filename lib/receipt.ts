@@ -197,7 +197,7 @@ export async function receiptPdf(b: PaidBooking): Promise<Uint8Array> {
   const foot = [
     "This is a payment receipt. For a GST invoice in your company's name, write to us with your company name and GSTIN.",
     `Tickets are non-refundable, as set out in our refund policy at ${site.url.replace(/^https?:\/\//, "")}/refund-policy.`,
-    `Questions? ${site.email} · WhatsApp ${site.whatsappDisplay} · calls ${site.phoneDisplay}`,
+    `Questions? ${site.email} · WhatsApp or call ${site.phoneDisplay}`,
   ];
   let fy = 70;
   page.drawLine({ start: { x: M, y: fy + 26 }, end: { x: width - M, y: fy + 26 }, thickness: 1, color: LINE });

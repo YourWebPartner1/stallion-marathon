@@ -31,7 +31,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
             Try again
           </button>
           <p style={{ marginTop: 20, fontSize: 14, color: "#6b5a99" }}>
-            Paid already? Your booking is safe. Write to support@stallionmarathon.com or WhatsApp +91 70757 01406.{digest ? ` Reference: ${digest}` : ""}
+            Paid already? Your booking is safe. Write to support@stallionmarathon.com or WhatsApp +91 98666 31658.{digest ? ` Reference: ${digest}` : ""}
           </p>
         </main>
       </body>

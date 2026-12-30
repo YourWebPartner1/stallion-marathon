@@ -25,7 +25,6 @@ import {
 const ROOT = resolve(import.meta.dirname, "..");
 const URL_TEXT = "stallionmarathon.com/schools";
 const PHONE = "+91 98666 31658";
-const WHATSAPP = "+91 70757 01406";
 const EMAIL = "support@stallionmarathon.com";
 const asset = (p) => pathToFileURL(join(ROOT, "public", p)).href;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -78,7 +77,7 @@ const header = (title) => `
 const foot = (n) => `<div class="foot"><span>Organised by Lemerian Workin Pvt Ltd, Banjara Hills, Hyderabad</span><span>${URL_TEXT} · ${PHONE}${n ? ` · ${n}` : ""}</span></div>`;
 
 const brief = `<!doctype html><html><head><meta charset="utf-8"><style>${style}</style></head><body>
-  <section class="page">
+  <section class="page" style="padding-top:6mm">
     ${header("Bring Stallion to your campus")}
     <p class="serif" style="font-size:12.5pt;line-height:1.4;margin-top:6mm">
       Our team and partner NGOs come to your school or college and run a hands-on workshop on animal care, wildlife and
@@ -99,7 +98,7 @@ const brief = `<!doctype html><html><head><meta charset="utf-8"><style>${style}<
     ${foot("1 of 2")}
   </section>
 
-  <section class="page">
+  <section class="page" style="padding-top:6mm">
     <h2 style="margin-top:0">Workshop topics</h2>
     <p>Led by partner NGOs working in animal care and wildlife conservation. The coordinator picks one when registering.
       Each workshop is 60 to 90 minutes, followed by a quiz round of about 30 minutes, for groups of 30 to 200 students.</p>
@@ -133,9 +132,9 @@ const brief = `<!doctype html><html><head><meta charset="utf-8"><style>${style}<
       ${schoolFaqs.slice(0, 4).map((f) => `<div><p style="font-weight:600">${esc(f.q)}</p><p>${esc(f.a.replace("through this page", "through our website"))}</p></div>`).join("")}
     </div>
 
-    <div class="band" style="margin:6mm 0 0">
+    <div class="band" style="margin:5mm 0 0;padding:5mm 8mm">
       <p class="serif" style="font-size:16pt">Register your institution in about 3 minutes</p>
-      <p style="margin-top:1.5mm;font-size:11pt"><span class="gold">${URL_TEXT}</span> · Phone ${PHONE} · WhatsApp ${WHATSAPP} · ${EMAIL}</p>
+      <p style="margin-top:1.5mm;font-size:11pt"><span class="gold">${URL_TEXT}</span> · Call or WhatsApp ${PHONE} · ${EMAIL}</p>
     </div>
     ${foot("2 of 2")}
   </section>
@@ -167,7 +166,7 @@ const flyer = `<!doctype html><html><head><meta charset="utf-8"><style>${style}
       <p class="label">For your teacher, principal or student coordinator</p>
       <p class="serif" style="font-size:19pt;margin-top:2mm;color:#3b1f8e">Your school or college can book a session for ${schoolFee}.</p>
       <p style="font-size:12pt;margin-top:3mm">Register in about 3 minutes at <b>${URL_TEXT}</b></p>
-      <p style="font-size:12pt;margin-top:1mm">Questions? Phone ${PHONE} · WhatsApp ${WHATSAPP} · ${EMAIL}</p>
+      <p style="font-size:12pt;margin-top:1mm">Questions? Call or WhatsApp ${PHONE} · ${EMAIL}</p>
     </div>
     <p class="serif" style="font-size:16pt;color:#f2b705;margin-top:10mm;font-style:italic">How&rsquo;s your horsepower?</p>
     ${foot("")}

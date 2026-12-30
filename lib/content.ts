@@ -35,9 +35,9 @@ export const site = {
   legalName: "Lemerian Workin Pvt. Ltd.",
   phone: "9866631658",
   phoneDisplay: "+91 98666 31658",
-  // Calls only on the number above; WhatsApp messages and the website forms go here (Maya, 28 November 2026).
-  whatsapp: "7075701406",
-  whatsappDisplay: "+91 70757 01406",
+  // WhatsApp messages come to the same number as calls (Maya, 30 December 2026: the café's number is taken out).
+  whatsapp: "9866631658",
+  whatsappDisplay: "+91 98666 31658",
   email: "support@stallionmarathon.com" as string | null,
   // Item #14 (28 November 2026): when the team answers calls and messages.
   officeHours: "8:00 AM to 11:30 PM",

@@ -370,7 +370,7 @@ export default function SchoolsPage() {
           </h2>
           <div className="flex flex-col gap-2 self-end text-lg lg:col-span-5 lg:col-start-8">
             <p className="m-0">
-              Phone:{" "}
+              Call:{" "}
               <a href={`tel:+91${site.phone}`} className="underline underline-offset-4 hover:text-gold">
                 {site.phoneDisplay}
               </a>

@@ -83,7 +83,7 @@ export function shell(preheader: string, body: string) {
 <tr><td style="background:#3b1f8e;padding:24px 28px;color:#f8f3fe"><div style="font-size:12px;letter-spacing:3px;color:#f2b705">STALLION MARATHON</div><div style="font-size:13px;margin-top:4px;color:#f8f3fe;opacity:.8">${esc(site.tagline)}</div></td></tr>
 <tr><td style="padding:28px">${body}</td></tr>
 <tr><td style="background:#1e1146;padding:20px 28px;color:#f8f3fe;font-size:12px;line-height:1.5">
-Questions? Reply to this email or write to <a href="mailto:${site.email}" style="color:#c6f432">${site.email}</a>. WhatsApp ${site.whatsappDisplay}, calls ${site.phoneDisplay}.<br>
+Questions? Reply to this email or write to <a href="mailto:${site.email}" style="color:#c6f432">${site.email}</a>. WhatsApp or call ${site.phoneDisplay}.<br>
 ${esc(site.legalName)} · <a href="${site.url}" style="color:#c6f432">${site.url.replace(/^https?:\/\//, "")}</a>
 </td></tr></table></td></tr></table></body></html>`;
 }
