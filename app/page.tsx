@@ -124,8 +124,8 @@ function GivingBackStrip() {
             <span className="block text-[#f2b705]">Your entry carries them.</span>
           </h2>
           <p className="m-0 max-w-xl text-lg leading-[1.45] text-[#f8f3fe]/80">
-            A portion of Stallion&rsquo;s profits goes to animal care, children&rsquo;s schooling and the NGOs who do this work
-            every day. Every booking, every kilometre.
+            A portion of Stallion&rsquo;s profits goes to animal care and the NGOs who do this work every
+            day. Every booking, every kilometre.
           </p>
           <Link href="/ngos" className="group inline-flex w-fit items-baseline gap-2 text-xl leading-[1.2] tracking-[-0.01em]">
             <Roll text="Meet the participating NGOs" under="text-[#f2b705]" />

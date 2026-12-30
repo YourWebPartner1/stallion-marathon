@@ -228,7 +228,7 @@ export const pillars = [
   { title: "Run on your schedule", body: "The virtual run fits around meetings, anywhere in India." },
   { title: "Learn, then recover", body: "21 free workshops, before and after." },
   { title: "Earn your place", body: "The fastest virtual runners win a premium Race Day place." },
-  { title: "Run for something", body: "Profits support animal care, children’s schooling and the NGOs who do this work." },
+  { title: "Run for something", body: "Profits support animal care and the NGOs who do this work." },
 ];
 
 /**
@@ -671,10 +671,9 @@ export const workshopGroups = [
   { title: "Work and learning", ids: ["w17", "w06", "w07", "w10", "w23", "w24"] },
 ].map((g) => ({ title: g.title, items: g.ids.map((id) => workshops.find((w) => w.id === id)!) }));
 
-/** Redesign brief, scene 8: the four causes. A partner is shown once it is confirmed. */
+/** Redesign brief, scene 8: the causes. A partner is shown once it is confirmed. Children's schooling was taken off on 30 December 2026 (Maya: no children's NGO found). */
 export const causes = [
   { id: "animal-care", title: "Animal care", body: "Food, medicine and rescue for animals who can’t ask for help.", partner: "Animal Warriors Conservation Society" },
-  { id: "schooling", title: "Children’s schooling", body: "A school year, a uniform, a reason to keep going.", partner: null },
   { id: "nature", title: "Nature", body: "Teaching children to love the wild while it’s still here.", partner: "Kacche Raaste Nature Awareness Center" },
   { id: "cemetery", title: "The animal cemetery", body: "A resting place with dignity for the companions who gave us everything.", partner: null },
 ] as { id: string; title: string; body: string; partner: string | null }[];

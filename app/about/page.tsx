@@ -10,7 +10,7 @@ import { bookHref, causes, venue } from "@/lib/content";
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
   title: "About Us",
-  description: "What the Stallion Marathon is, and the causes it supports: animal care, children's schooling, nature and the animal cemetery.",
+  description: "What the Stallion Marathon is, and the causes it supports: animal care, nature and the animal cemetery.",
 };
 
 const PAINT = ["#f2b705", "#c99400", "#ab71e3", "#3b1f8e"];
@@ -71,8 +71,8 @@ export default function AboutPage() {
           <div className="flex flex-col gap-5 lg:col-span-5 lg:col-start-8">
             <p className="m-0 text-sm text-ink/70">Run for something</p>
             <p className="display m-0 text-[clamp(26px,2.31vw,44px)] leading-[1.2] tracking-[-0.01em]">
-              A portion of Stallion&rsquo;s profits goes to animal care, children&rsquo;s schooling and the NGOs who do this
-              work every day. Every booking, every kilometre.
+              A portion of Stallion&rsquo;s profits goes to animal care and the NGOs who do this work every
+              day. Every booking, every kilometre.
             </p>
           </div>
         </div>
@@ -88,7 +88,7 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <ul className="m-0 grid list-none gap-px bg-[#3b1f8e] p-px sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="m-0 grid list-none gap-px bg-[#3b1f8e] p-px md:grid-cols-3">
           {causes.map((p, i) => (
             <li
               key={p.id}
