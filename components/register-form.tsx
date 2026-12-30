@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import Link from "next/link";
 import { site, volunteerRoles } from "@/lib/content";
-import { publicWorkshops } from "@/lib/book-slots";
+import { publicWorkshops, seatPrice } from "@/lib/book-slots";
+import { loadCheckout, MODE, ONLINE } from "@/lib/checkout-client";
 import { quoteOptions } from "@/lib/sponsorship";
 import { sendForm, type FormResult } from "@/lib/send-form";
 
@@ -69,6 +71,10 @@ const forms = {
   },
 } satisfies Record<string, { heading: string; submit: string; fields: Field[] }>;
 
+const SEAT_DRAFT = "sm-seat-draft";
+const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+const headCount = (v: unknown) => Math.min(publicWorkshops.peopleMax, Math.max(1, Math.floor(Number(v)) || 1));
+
 const inputClass =
   "mt-2 block w-full rounded-none border border-ink/30 bg-transparent px-4 py-3 text-base leading-[1.3] text-ink focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-gold";
 
@@ -82,12 +88,62 @@ export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
   const [result, setResult] = useState<FormResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
+  // Workshop seats are paid online once the payment keys are in; until then the form sends a request.
+  const pays = kind === "workshop" && ONLINE;
+  const [people, setPeople] = useState(1);
+  const [error, setError] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+  const cost = seatPrice(picked.length, people);
+
+  // Back from a payment that did not go through: the details are still filled in.
+  useEffect(() => {
+    if (!pays || !formRef.current) return;
+    try {
+      const d = JSON.parse(sessionStorage.getItem(SEAT_DRAFT) ?? "null") as Record<string, string | string[]> | null;
+      if (!d) return;
+      for (const [k, v] of Object.entries(d)) {
+        const el = formRef.current.elements.namedItem(k);
+        if (typeof v === "string" && (el instanceof HTMLInputElement || el instanceof HTMLSelectElement)) el.value = v;
+      }
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the saved details exist only in the browser
+      if (Array.isArray(d.session)) setPicked(d.session);
+      setPeople(headCount(d.people));
+    } catch {}
+  }, [pays]);
+
+  async function pay(data: FormData) {
+    setBusy(true);
+    setError("");
+    const get = (k: string) => String(data.get(k) ?? "").trim();
+    const details = { day: get("day"), time: get("time"), people: get("people"), name: get("name"), phone: get("phone"), email: get("email") };
+    try {
+      sessionStorage.setItem(SEAT_DRAFT, JSON.stringify({ ...details, session: picked }));
+    } catch {}
+    try {
+      const res = await fetch("/api/payments/workshop", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...details, workshops: picked, website: get("website") }) });
+      const order = (await res.json().catch(() => ({}))) as { orderId?: string; sessionId?: string; mode?: string; error?: string };
+      if (!res.ok || !order.orderId || !order.sessionId) throw new Error(order.error ?? "Could not start the payment. Please try again.");
+      if (!(await loadCheckout()) || !window.Cashfree) throw new Error("The payment page could not load. Check your connection and try again.");
+      // On the website: Cashfree's own page, which comes back to /booking. On a test machine (http) it opens over this page.
+      const https = window.location.protocol === "https:";
+      const out = await window.Cashfree({ mode: order.mode === "production" ? "production" : MODE }).checkout({ paymentSessionId: order.sessionId, redirectTarget: https ? "_self" : "_modal" });
+      if (https) return;
+      const check = (await fetch("/api/payments/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: order.orderId }) }).then((r) => r.json()).catch(() => ({}))) as { ok?: boolean; attempted?: boolean };
+      if (!check.ok && !check.attempted && out.error) throw new Error("Payment not completed. Please try again.");
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load, so the server asks Cashfree afresh
+      window.location.assign(`/booking?order=${encodeURIComponent(order.orderId)}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not start the payment. Please try again.");
+      setBusy(false);
+    }
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
     const el = e.currentTarget;
     const data = new FormData(el);
+    if (pays) return pay(data);
     const lines = form.fields.flatMap((f): [string, string][] => {
       const v = f.type === "choices" ? data.getAll(f.name).join(", ") : String(data.get(f.name) ?? "").trim();
       if (f.type === "checkbox") return v ? [[f.name === "agree" ? "Agreed to be contacted and to the terms" : f.label, "Yes"]] : [];
@@ -104,7 +160,7 @@ export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
   }
 
   return (
-    <form onSubmit={onSubmit} aria-label={form.heading} className="relative grid gap-x-6 gap-y-6 sm:grid-cols-2">
+    <form ref={formRef} onSubmit={onSubmit} aria-label={form.heading} className="relative grid gap-x-6 gap-y-6 sm:grid-cols-2">
       {/* Left empty by people; robots fill it in. */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-px w-px opacity-0" />
       {form.fields.map((f) => {
@@ -171,7 +227,7 @@ export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
                 {...common}
                 type={f.type ?? "text"}
                 maxLength={120}
-                {...(f.type === "number" ? { min: 1, inputMode: "numeric" as const } : {})}
+                {...(f.type === "number" ? { min: 1, inputMode: "numeric" as const, ...(kind === "workshop" ? { max: publicWorkshops.peopleMax, onChange: (e: ChangeEvent<HTMLInputElement>) => setPeople(headCount(e.target.value)) } : {}) } : {})}
                 {...(f.type === "tel"
                   ? { inputMode: "tel" as const, pattern: "[0-9+ \\(\\)\\-]{8,18}", title: "A phone number, digits only" }
                   : {})}
@@ -188,10 +244,32 @@ export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
           disabled={busy}
           className="label w-full cursor-pointer border-0 bg-[#3b1f8e] px-6 py-5 text-[#f8f3fe] transition-colors duration-300 hover:bg-[#f2b705] hover:text-[#1e1146] disabled:cursor-wait disabled:opacity-70 sm:w-fit sm:px-10"
         >
-          {busy ? "Sending…" : form.submit}
+          {pays ? (busy ? "Opening secure payment…" : picked.length ? `Pay ${rupees(cost.total)} now` : "Pay now") : busy ? "Sending…" : form.submit}
         </button>
+        {error && (
+          <p role="alert" className="m-0 border-l-4 border-[#b42318] pl-3 text-base font-semibold leading-[1.4]">
+            {error}
+          </p>
+        )}
         <p className="m-0 max-w-xl text-sm leading-[1.4] text-ink/70" aria-live="polite">
-          {result?.via === "email" ? (
+          {pays ? (
+            <>
+              {picked.length > 0 && (
+                <span className="mb-2 block text-base text-ink">
+                  {rupees(cost.price)} + GST {rupees(cost.gst)} for {people} {people === 1 ? "person" : "people"}.
+                </span>
+              )}
+              Secure payment by Cashfree: UPI, cards and net banking. By paying you accept our{" "}
+              <Link href="/terms" className="underline underline-offset-4">
+                terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/refund-policy" className="underline underline-offset-4">
+                refund policy
+              </Link>
+              . We will send you the exact time and place.
+            </>
+          ) : result?.via === "email" ? (
             <span className="text-base text-ink">Thank you, it&rsquo;s sent. Our team will reply within 2 working days from {result.inbox}.</span>
           ) : result?.via === "whatsapp" ? (
             <>

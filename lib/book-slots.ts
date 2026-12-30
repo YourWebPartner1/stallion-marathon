@@ -1,4 +1,5 @@
 import { fromPrice, raceTime, venue } from "@/lib/content";
+import { GST } from "@/lib/packages";
 
 /**
  * What Book Now opens (Maya, December 2026): four things to book, each with its own page of
@@ -31,6 +32,9 @@ export const publicWorkshops = {
   price: "₹299 + GST",
   extraPrice: "₹200 + GST",
   batch: "30 to 100 people in each batch",
+  /** Seats in one workshop at one time, and the most people in one online booking. */
+  batchMax: 100,
+  peopleMax: 20,
   /** Maya, 25 December 2026: Kacche Raaste, three slots a day, 90 minutes each. */
   febBy: "Kacche Raaste Nature Awareness Center",
   febDays: ["1 February", "2 February", "3 February", "4 February", "5 February", "6 February", "7 February"],
@@ -41,6 +45,13 @@ export const publicWorkshops = {
   paw: "Paw Memories workshop",
   list: ["Snake Awareness Programme", "Reptile Interaction", "Paw Memories workshop"],
 };
+
+/** Price, GST and total in rupees, worked out the same way on the page and the server. */
+export function seatPrice(workshops: number, people: number) {
+  const price = workshops > 0 ? (publicWorkshops.first + publicWorkshops.extra * (workshops - 1)) * people : 0;
+  const gst = Math.round(price * GST);
+  return { price, gst, total: price + gst };
+}
 
 export const bookSlots: BookSlot[] = [
   {

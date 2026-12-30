@@ -173,6 +173,7 @@ type FileDb = {
   referrers?: Record<string, Referrer>;
   votes?: Record<string, number>;
   schools?: Record<string, School>;
+  seats?: Record<string, SeatRecord>;
 };
 const FILE = join(tmpdir(), "stallion-bookings.json");
 async function readDb(): Promise<FileDb> {
@@ -767,4 +768,64 @@ export async function listSchools(): Promise<School[]> {
     return vals.filter((v): v is string => Boolean(v)).map((v) => JSON.parse(v));
   }
   return Object.values((await readDb()).schools ?? {}).sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/** Workshop seats booked by people who are not running, paid online (see lib/seats.ts). Prices in rupees. */
+export type SeatRecord = {
+  orderId: string;
+  ref: string;
+  status: "started" | "paid" | "refunded";
+  at: string;
+  workshops: string[];
+  day: string;
+  time: string;
+  people: number;
+  name: string;
+  phone: string;
+  email: string;
+  price: number;
+  gst: number;
+  total: number;
+  paidIso?: string;
+  paidAt?: string;
+  method?: string;
+  paymentId?: string;
+  bankRef?: string;
+  refunded?: number;
+};
+
+export async function saveSeat(s: SeatRecord) {
+  if (storeIsLive()) {
+    // Listed for the team only once paid; a payment that was never finished is dropped after 30 days.
+    await redis(
+      s.status === "started"
+        ? [["SET", `seat:${s.orderId}`, JSON.stringify(s), "EX", 60 * 60 * 24 * 30]]
+        : [["SET", `seat:${s.orderId}`, JSON.stringify(s)], ["ZADD", "seats", Date.parse(s.at), s.orderId]],
+    );
+    return;
+  }
+  const db = await readDb();
+  db.seats = { ...(db.seats ?? {}), [s.orderId]: s };
+  await writeDb(db);
+}
+
+export async function getSeat(orderId: string): Promise<SeatRecord | null> {
+  if (storeIsLive()) {
+    const [v] = (await redis([["GET", `seat:${orderId}`]])) as [string | null];
+    return v ? JSON.parse(v) : null;
+  }
+  return (await readDb()).seats?.[orderId] ?? null;
+}
+
+/** Paid (and refunded) workshop seats, newest first. */
+export async function listSeats(): Promise<SeatRecord[]> {
+  if (storeIsLive()) {
+    const [ids] = (await redis([["ZRANGE", "seats", 0, -1, "REV"]])) as [string[]];
+    if (!ids.length) return [];
+    const [vals] = (await redis([["MGET", ...ids.map((id) => `seat:${id}`)]])) as [(string | null)[]];
+    return vals.filter((v): v is string => Boolean(v)).map((v) => JSON.parse(v));
+  }
+  return Object.values((await readDb()).seats ?? {})
+    .filter((s) => s.status !== "started")
+    .sort((a, b) => b.at.localeCompare(a.at));
 }

@@ -71,6 +71,9 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
           <Link href="/admin/coupons" className="label inline-flex border border-ink/40 px-5 py-3 text-[0.8rem] text-ink no-underline hover:bg-ink hover:text-navy">
             Coupons
           </Link>
+          <Link href="/admin/workshops" className="label inline-flex border border-ink/40 px-5 py-3 text-[0.8rem] text-ink no-underline hover:bg-ink hover:text-navy">
+            Workshop seats
+          </Link>
           <Link href="/admin/results" className="label inline-flex border border-ink/40 px-5 py-3 text-[0.8rem] text-ink no-underline hover:bg-ink hover:text-navy">
             Virtual results
           </Link>

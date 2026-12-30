@@ -156,6 +156,7 @@ export function ClearBookingDraft() {
     try {
       sessionStorage.removeItem("sm-pending-payment");
       sessionStorage.removeItem("sm-booking-draft");
+      sessionStorage.removeItem("sm-seat-draft");
     } catch {}
   }, []);
   return null;

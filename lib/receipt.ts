@@ -89,8 +89,9 @@ export async function receiptPdf(b: PaidBooking): Promise<Uint8Array> {
   const left = b.runners?.length
     ? [b.guardian || b.runner, `Booking for ${b.runners.length} runners`, b.email, b.phone].filter(Boolean)
     : [b.guardian ? `${b.guardian} (parent or guardian)` : b.runner, ...(b.guardian ? [`Runner: ${b.runner}`] : []), b.email, b.phone].filter(Boolean);
-  const event =
-    b.pkg.chapter === "virtual"
+  const event = b.event
+    ? b.event
+    : b.pkg.chapter === "virtual"
       ? ["Stallion Marathon, Virtual Run", "1 to 7 February 2027", "Anywhere in India"]
       : ["Stallion Marathon, Chapter I", venue.date, `${venue.name}, Hyderabad`];
   for (let i = 0; i < Math.max(left.length, event.length); i++) {

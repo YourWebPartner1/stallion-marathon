@@ -1,7 +1,8 @@
 import { bibRangeFor, trackerPackage } from "@/lib/bibs";
 import { cashfree, cashfreeKeys, type CashfreeOrder } from "@/lib/cashfree";
 import { priceOf } from "@/lib/packages";
-import { dropBibClaim, listBookings, markOrderRefunded, releaseBib, saveBooking } from "@/lib/store";
+import { isSeatOrder } from "@/lib/seats";
+import { dropBibClaim, getSeat, listBookings, markOrderRefunded, releaseBib, saveBooking, saveSeat } from "@/lib/store";
 
 type CashfreeRefund = { refund_status?: string; refund_amount?: number };
 
@@ -33,6 +34,14 @@ export async function syncRefund(orderId: string): Promise<"full" | "partial" | 
   const at = await refundedAtCashfree(order);
   if (!at) return "no-keys";
   if (at.amount <= 0) return "none";
+  if (isSeatOrder(order)) {
+    const seat = await getSeat(order);
+    if (!seat || seat.status === "started") return "no-booking";
+    const all = at.amount >= at.orderAmount - 0.5;
+    if (all) await markOrderRefunded(order);
+    await saveSeat({ ...seat, status: all ? "refunded" : seat.status, refunded: at.amount });
+    return all ? "full" : "partial";
+  }
   const rows = (await listBookings()).filter((b) => b.orderId === order || b.order === order || b.orderId.startsWith(`${order}#`));
   if (!rows.length) return "no-booking";
 

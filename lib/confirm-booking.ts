@@ -10,7 +10,7 @@ import { ADD_ON_PRICE, needs, pickableWorkshops } from "@/lib/package-logic";
 import { checkinUrl } from "@/lib/checkin";
 import { assignBib, loadGroup, markCouponUsed, saveBooking, type BookingRecord, orderRefunded } from "@/lib/store";
 
-const METHODS: Record<string, string> = {
+export const METHODS: Record<string, string> = {
   upi: "UPI",
   credit_card: "Credit card",
   debit_card: "Debit card",
@@ -24,7 +24,7 @@ const METHODS: Record<string, string> = {
 };
 
 /** Shows a Cashfree time in India time, e.g. "28 Nov 2026, 3:42 pm IST". */
-function istTime(iso?: string) {
+export function istTime(iso?: string) {
   const d = iso ? new Date(iso) : new Date();
   if (Number.isNaN(d.getTime())) return iso ?? "";
   return `${d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true })} IST`;
@@ -215,13 +215,18 @@ export async function bookingStatus(orderId: string): Promise<BookingStatus> {
     total: Number.isFinite(expected) ? expected : Math.round(order.order_amount),
     runners: group?.runners.length,
   };
+  return { ...base, ...unpaidState(order, payments, paid) };
+}
+
+/** An order without a confirmed payment: still being processed, or not completed and why. */
+export function unpaidState(order: CashfreeOrder, payments: CashfreePayment[], paid = false): { state: "pending"; startedAt?: string } | { state: "failed"; reason: string; expired: boolean } {
   const latest = [...payments].sort((a, b) => String(b.payment_time ?? "").localeCompare(String(a.payment_time ?? "")))[0];
   // PENDING, or NOT_ATTEMPTED while a UPI request waits in the runner's app (Cashfree uses that word for both),
   // counts as still processing for 15 minutes after the attempt started.
   const recent = latest?.payment_time ? Date.now() - new Date(latest.payment_time).getTime() < 15 * 60_000 : false;
   if (order.order_status === "ACTIVE" && (latest?.payment_status === "PENDING" || (latest?.payment_status === "NOT_ATTEMPTED" && recent)))
-    return { state: "pending", ...base, startedAt: latest?.payment_time ? new Date(latest.payment_time).toISOString() : undefined };
-  if (order.order_status === "PAID" && !paid) return { state: "failed", ...base, reason: "The amount paid does not match the package. Our team will contact you.", expired: false };
+    return { state: "pending", startedAt: latest?.payment_time ? new Date(latest.payment_time).toISOString() : undefined };
+  if (order.order_status === "PAID" && !paid) return { state: "failed", reason: "The amount paid does not match the package. Our team will contact you.", expired: false };
 
   const expired = order.order_status === "EXPIRED" || order.order_status === "TERMINATED" || order.order_status === "TERMINATION_REQUESTED";
   const cancelled = order.order_status === "TERMINATED" || order.order_status === "TERMINATION_REQUESTED";
@@ -234,7 +239,7 @@ export async function bookingStatus(orderId: string): Promise<BookingStatus> {
     // Keep the cancel message, whatever the bank says about the old attempt.
   } else if (latest?.payment_status === "FAILED") reason = latest.payment_message && !/simulated/i.test(latest.payment_message) ? `The payment failed: ${latest.payment_message.replace(/[.\s]+$/, "")}.` : "The payment failed at the bank or payment app.";
   else if (latest?.payment_status === "USER_DROPPED") reason = "The payment was cancelled before it was completed.";
-  return { state: "failed", ...base, reason, expired };
+  return { state: "failed", reason, expired };
 }
 
 /** A paid booking as a row for the admin list. */

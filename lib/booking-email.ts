@@ -40,6 +40,8 @@ export type PaidBooking = {
   utm?: Record<string, string>;
   school?: string;
   checkinUrl?: string;
+  /** Receipt only: what the payment is for, when it is not a run (workshop seats). */
+  event?: string[];
 };
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -63,7 +65,7 @@ function nextSteps(p: Pkg) {
   ];
 }
 
-function rows(list: [string, string][]) {
+export function rows(list: [string, string][]) {
   return list
     .map(
       ([k, v]) =>

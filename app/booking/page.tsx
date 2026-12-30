@@ -10,6 +10,9 @@ import { site, venue, virtualSubmitHow, virtualWinnersLine } from "@/lib/content
 import { extraBits, extraRows } from "@/lib/booking-email";
 import { orderRefunded } from "@/lib/store";
 import { ShareRun } from "@/components/share-run";
+import { btnPrimary, btnSecondary, Panel } from "@/components/booking-panel";
+import { SeatBooking } from "@/components/seat-booking";
+import { isSeatOrder, seatStatus, type SeatStatus } from "@/lib/seats";
 
 export const metadata: Metadata = {
   title: "Your booking",
@@ -18,10 +21,6 @@ export const metadata: Metadata = {
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const maskEmail = (e: string) => e.replace(/^(.)(.*)(@.*)$/, (_, a: string, b: string, c: string) => `${a}${"•".repeat(Math.min(b.length, 6))}${c}`);
-const btnPrimary =
-  "label inline-flex items-center justify-center bg-[#f2b705] px-6 py-4 text-[0.8rem] font-bold text-[#1e1146] no-underline transition-colors hover:bg-[#3b1f8e] hover:text-[#f8f3fe] print:hidden";
-const btnSecondary =
-  "label inline-flex items-center justify-center border border-ink/40 px-6 py-4 text-[0.8rem] text-ink no-underline transition-colors hover:bg-ink hover:text-navy print:hidden";
 
 /**
  * The booking status page, /booking?order=<order>: where every payment ends. It asks
@@ -51,9 +50,11 @@ function Checking() {
 async function Status({ orderId }: { orderId: string }) {
   // Rendered fresh on every visit (it asks Cashfree and reads the clock), never prerendered.
   await connection();
-  let status: BookingStatus;
+  let status: BookingStatus | null = null;
+  let seat: SeatStatus | null = null;
   try {
-    status = await bookingStatus(orderId);
+    if (isSeatOrder(orderId)) seat = await seatStatus(orderId);
+    else status = await bookingStatus(orderId);
   } catch {
     return (
       <Panel tone="neutral" label="Payment" title="We could not check your payment just now">
@@ -69,7 +70,8 @@ async function Status({ orderId }: { orderId: string }) {
     );
   }
 
-  if (status.state === "notfound") {
+  if (seat && seat.state !== "notfound") return <SeatBooking status={seat} />;
+  if (!status || status.state === "notfound") {
     return (
       <Panel tone="neutral" label="Booking" title="We could not find this booking">
         <p className="m-0 text-lg leading-[1.45] text-ink/80">Check the link in your email, or start a new booking.</p>
@@ -297,22 +299,5 @@ async function Status({ orderId }: { orderId: string }) {
         </div>
       </div>
     </>
-  );
-}
-
-function Panel({ tone, label, title, children }: { tone: "good" | "bad" | "neutral"; label: string; title: string; children: ReactNode }) {
-  const mark = tone === "good" ? "✓" : tone === "bad" ? "!" : "…";
-  const markClass = tone === "good" ? "bg-[#f2b705] text-[#1e1146]" : tone === "bad" ? "bg-[#b42318] text-white" : "bg-[#3b1f8e] text-[#f8f3fe]";
-  return (
-    <div role="status" className="flex flex-col gap-6 border-t border-ink/25 pt-8">
-      <div className="flex items-center gap-4">
-        <span aria-hidden="true" className={`grid size-12 shrink-0 place-items-center rounded-full text-2xl font-bold ${markClass}`}>
-          {mark}
-        </span>
-        <p className="label m-0 text-gold">{label}</p>
-      </div>
-      <h1 className="display m-0 text-[clamp(34px,3.4vw,64px)] leading-[1.05]">{title}</h1>
-      {children}
-    </div>
   );
 }

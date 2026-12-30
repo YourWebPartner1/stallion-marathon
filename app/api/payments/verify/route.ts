@@ -1,6 +1,7 @@
 import { CashfreeError, cashfreeKeys } from "@/lib/cashfree";
 import { reportError } from "@/lib/monitor";
 import { checkOrder } from "@/lib/confirm-booking";
+import { isSeatOrder, seatStatus } from "@/lib/seats";
 import { allow, clientIp, tooMany } from "@/lib/rate-limit";
 
 /**
@@ -23,6 +24,10 @@ export async function POST(request: Request) {
   if (!/^SM-[A-Za-z0-9-]{4,40}$/.test(orderId)) return Response.json({ error: "Missing payment details." }, { status: 400 });
 
   try {
+    if (isSeatOrder(orderId)) {
+      const s = await seatStatus(orderId);
+      return Response.json({ ok: s.state === "paid", attempted: Boolean(s.attempted) });
+    }
     const { order, price, paid, amountOk, payments, group } = await checkOrder(orderId);
     // Whether the runner tried to pay at all: any attempt ends on the booking page, which explains the outcome.
     const attempted = payments.length > 0;

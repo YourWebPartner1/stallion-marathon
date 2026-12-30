@@ -3,6 +3,7 @@ import { reportError } from "@/lib/monitor";
 import { CashfreeError, cashfreeSecret } from "@/lib/cashfree";
 import { loadPaidBooking, recordPaid, sendBookingEmails } from "@/lib/confirm-booking";
 import { syncRefund } from "@/lib/refund";
+import { isSeatOrder, seatStatus, sendSeatEmails } from "@/lib/seats";
 import { claimEmail, releaseEmail } from "@/lib/store";
 
 /**
@@ -60,6 +61,30 @@ export async function POST(request: Request) {
       console.log(`[webhook] ${orderId} not paid: ${event.data?.payment?.payment_message ?? event.data?.payment?.payment_status ?? ""}`);
     }
     return Response.json({ ok: true });
+  }
+
+  // Workshop seats (Maya, 30 December 2026): their own record and emails, same checks.
+  if (isSeatOrder(orderId)) {
+    try {
+      const s = await seatStatus(orderId);
+      if (s.state === "pending" || s.state === "failed") throw new Error(`Cashfree does not show it as paid yet (${s.state})`);
+      if (s.state !== "paid") {
+        // A finished refund needs nothing more; a payment with no saved booking needs a person to look.
+        if (s.state === "notfound") await reportError({ source: "webhook", path: "/api/payments/webhook", message: "Cashfree reported a workshop payment, but no such booking is saved (check it in the Cashfree dashboard)", extra: { order: orderId } });
+        return Response.json({ ok: true, confirmed: false });
+      }
+      if (!(await claimEmail(orderId).catch(() => true))) return Response.json({ ok: true, confirmed: true, ref: s.seat.ref, emailed: "before" });
+      try {
+        await sendSeatEmails(s.seat);
+      } catch (err) {
+        await releaseEmail(orderId).catch(() => {});
+        throw err;
+      }
+      return Response.json({ ok: true, confirmed: true, ref: s.seat.ref });
+    } catch (err) {
+      await reportError({ source: "webhook", path: "/api/payments/webhook", message: `Paid workshop booking not confirmed yet (Cashfree will retry): ${err instanceof Error ? err.message : err}`, extra: { order: orderId } });
+      return Response.json({ error: "Try again." }, { status: 500 });
+    }
   }
 
   try {
