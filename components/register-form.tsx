@@ -9,7 +9,7 @@ import { sendForm, type FormResult } from "@/lib/send-form";
 type Field = {
   name: string;
   label: string;
-  type?: "text" | "tel" | "email" | "number" | "select" | "textarea" | "checkbox";
+  type?: "text" | "tel" | "email" | "number" | "select" | "textarea" | "checkbox" | "choices";
   options?: string[];
   optional?: boolean;
   autoComplete?: string;
@@ -39,12 +39,12 @@ const forms = {
     heading: "Workshop seat request",
     submit: "Reserve my seat",
     fields: [
+      { name: "session", label: "Choose your workshops", type: "choices", options: publicWorkshops.list, wide: true },
+      { name: "day", label: "Day", type: "select", options: publicWorkshops.febDays },
+      { name: "time", label: "Time", type: "select", options: publicWorkshops.febSlots },
+      { name: "people", label: "How many people?", type: "number", wide: true },
       { name: "name", label: "Full name", autoComplete: "name", wide: true },
       ...contact,
-      { name: "session", label: "Session", type: "select", options: [...publicWorkshops.natureDays.flatMap((d) => publicWorkshops.slots.map((s) => `${d}, ${s.time}, ${s.title}`)), ...publicWorkshops.febTopics.flatMap((t) => publicWorkshops.febSlots.map((s) => `1–7 February, ${s.toLowerCase()}, ${t}`)), `1–7 February, ${publicWorkshops.paw}`], wide: true },
-      { name: "day", label: "Which day, for a February workshop?", type: "select", options: publicWorkshops.febDays, optional: true, wide: true },
-      { name: "extra", label: `Extra workshops, ${publicWorkshops.extraPrice} each`, type: "textarea", optional: true, wide: true },
-      { name: "people", label: "How many people?", type: "number", wide: true },
     ],
   },
   adoption: {
@@ -81,6 +81,7 @@ export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
   const form: { heading: string; submit: string; fields: Field[] } = forms[kind];
   const [result, setResult] = useState<FormResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -88,7 +89,7 @@ export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
     const el = e.currentTarget;
     const data = new FormData(el);
     const lines = form.fields.flatMap((f): [string, string][] => {
-      const v = String(data.get(f.name) ?? "").trim();
+      const v = f.type === "choices" ? data.getAll(f.name).join(", ") : String(data.get(f.name) ?? "").trim();
       if (f.type === "checkbox") return v ? [[f.name === "agree" ? "Agreed to be contacted and to the terms" : f.label, "Yes"]] : [];
       return v ? [[f.label.replace(/\?$/, ""), v]] : [];
     });
@@ -96,7 +97,10 @@ export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
     const r = await sendForm(kind, form.heading, lines, String(data.get("website") ?? ""));
     setBusy(false);
     setResult(r);
-    if (r.via === "email") el.reset();
+    if (r.via === "email") {
+      el.reset();
+      setPicked([]);
+    }
   }
 
   return (
@@ -113,7 +117,34 @@ export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
           className: inputClass,
         };
         return (
-          f.type === "checkbox" ? (
+          f.type === "choices" ? (
+            <fieldset key={f.name} className="m-0 min-w-0 border-0 p-0 sm:col-span-2">
+              <legend className="mb-2 p-0 text-lg font-bold">{f.label}</legend>
+              <div className="flex flex-col gap-2">
+                {f.options?.map((o) => {
+                  const on = picked.includes(o);
+                  return (
+                    <label key={o} className={`flex min-h-13 cursor-pointer items-center gap-3 border-2 px-4 py-2 text-lg leading-[1.2] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#f2b705] ${on ? "border-[#3b1f8e] bg-[#3b1f8e]/[0.08] font-semibold" : "border-[#3b1f8e]/35 hover:border-[#3b1f8e]"}`}>
+                      <input
+                        type="checkbox"
+                        name={f.name}
+                        value={o}
+                        checked={on}
+                        // At least one: the browser asks for it on the first until something is chosen.
+                        required={picked.length === 0}
+                        onChange={() => setPicked(on ? picked.filter((x) => x !== o) : [...picked, o])}
+                        className="size-5 shrink-0 accent-[#3b1f8e]"
+                      />
+                      {o}
+                    </label>
+                  );
+                })}
+              </div>
+              <p className="m-0 mt-3 text-lg font-bold" aria-live="polite">
+                {picked.length ? `₹${publicWorkshops.first + publicWorkshops.extra * (picked.length - 1)} + GST per person` : `${publicWorkshops.price} for one. ${publicWorkshops.extraPrice} for each extra one.`}
+              </p>
+            </fieldset>
+          ) : f.type === "checkbox" ? (
             <label key={f.name} htmlFor={id} className="flex items-start gap-3 text-base leading-[1.4] sm:col-span-2">
               <input id={id} name={f.name} type="checkbox" required={!f.optional} className="mt-1 size-5 shrink-0 accent-[#3b1f8e]" />
               <span>{f.label}.</span>
@@ -175,7 +206,7 @@ export function RegisterForm({ kind }: { kind: keyof typeof forms }) {
               .
             </>
           ) : (
-            kind === "volunteer" ? "This opens WhatsApp with your details filled in. Press send there to finish." : "Your details go straight to our team, and we reply within 2 working days."
+            kind === "workshop" ? "Our team will contact you to confirm your seat and payment." : kind === "volunteer" ? "This opens WhatsApp with your details filled in. Press send there to finish." : "Your details go straight to our team, and we reply within 2 working days."
           )}
         </p>
       </div>

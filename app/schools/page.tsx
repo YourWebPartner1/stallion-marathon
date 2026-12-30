@@ -310,11 +310,11 @@ export default function SchoolsPage() {
               Nature Week for students.
             </h2>
             <p className="m-0 max-w-2xl text-lg leading-[1.4] text-ink/75">
-              Butterfly walks and bird identification with Merlin Bird ID. {natureWeek.price}; free with a Stallion race package. {natureWeek.pending}
+              Butterfly walks and bird identification with Merlin Bird ID. {natureWeek.pending}
             </p>
           </div>
           <div className="lg:col-span-3 lg:col-start-10 lg:justify-self-end">
-            <ButtonLink href="/book/workshops">See Nature Week</ButtonLink>
+            <ButtonLink href="/contact">Ask about Nature Week</ButtonLink>
           </div>
         </div>
       </section>

@@ -611,14 +611,13 @@ export type Workshop = {
  * Nature Engagement & Citizen Science Programme by WildTales Foundation,
  * first planned for 14 to 20 March 2027 (proposal PDF; Maya said add it, 30 November 2026).
  * Maya, 1 December 2026: held at Lemerian; ₹200 a person, free with a race
- * package. Maya, 24 December 2026: now 16 to 20 January 2027, with times, and
- * ₹299 per workshop for people who are not running.
+ * package. Maya, 30 December 2026: not in January any more, it will be after the
+ * marathon (no dates yet).
  */
 export const natureWeek = {
   title: "Nature Engagement & Citizen Science Programme",
   by: "WildTales Foundation",
   venue: "Lemerian, Banjara Hills, Hyderabad",
-  price: "₹299 + GST for the first workshop, ₹200 + GST for each extra one",
   freeFor: "Free if you've booked a Stallion race package",
   intro:
     "Explore butterflies and their habitats on a guided walk, and use Merlin Bird ID to identify birds by sight and sound.",
@@ -636,7 +635,7 @@ export const natureWeek = {
   ],
   outcomes:
     "Learn how host plants support butterflies and practise recognising local birds.",
-  pending: "16 to 20 January 2027: birds at 7–9 am and 4–6 pm, butterflies at 9–11 am.",
+  pending: "After the marathon. We will share the dates soon.",
 };
 
 /** The workshop plan in Maya's project PDF, in its order (24 December 2026). */
@@ -644,8 +643,8 @@ export const workshops: Workshop[] = [
   { id: "w01", phase: "before", title: "How to Run", body: "Pace, breathing and form for your first or fastest run." },
   { id: "w02", phase: "before", title: "How to Golf", body: "A calm, skilful game you can take up at any age." },
   { id: "w03", phase: "before", title: "Diet for a Working Day", body: "Eat for energy when you sit at a desk all day." },
-  { id: "w18", phase: "before", title: "Butterflies and Us", body: "A guided walk among butterflies and their habitats, in Nature Week.", by: "WildTales Foundation" },
-  { id: "w19", phase: "before", title: "Birds with Merlin", body: "Identify birds by sight and sound with Merlin Bird ID, in Nature Week.", by: "WildTales Foundation" },
+  { id: "w18", phase: "after", title: "Butterflies and Us", body: "A guided walk among butterflies and their habitats.", by: "WildTales Foundation" },
+  { id: "w19", phase: "after", title: "Birds with Merlin", body: "Identify birds by sight and sound with Merlin Bird ID.", by: "WildTales Foundation" },
   { id: "w13", phase: "before", title: "Snake Awareness Programme", body: "The different kinds of snakes and the habitats they live in.", by: "Kacche Raaste Nature Awareness Center" },
   { id: "w14", phase: "before", title: "Reptile Interaction", body: "How reptiles react and where they live, from the largest plant-eating lizard to desert lizards.", by: "Kacche Raaste Nature Awareness Center" },
   { id: "w15", phase: "after", title: "Heart Health", body: "Simple habits that look after your heart." },
@@ -663,6 +662,14 @@ export const workshops: Workshop[] = [
   { id: "w24", phase: "after", title: "How to Communicate Effectively", body: "Speak and write so people understand you." },
   { id: "w04", phase: "after", title: "Physical Wellbeing", body: "Recover well and keep your body moving." },
 ];
+
+/** The same workshops by subject, so the Workshops page is quick to look through (Maya, 30 December 2026: "too much text"). */
+export const workshopGroups = [
+  { title: "Move", ids: ["w01", "w02", "w05", "w04"] },
+  { title: "Feel good", ids: ["w03", "w15", "w16", "w08", "w22", "w20"] },
+  { title: "Animals and nature", ids: ["w13", "w14", "w21", "w18", "w19"] },
+  { title: "Work and learning", ids: ["w17", "w06", "w07", "w10", "w23", "w24"] },
+].map((g) => ({ title: g.title, items: g.ids.map((id) => workshops.find((w) => w.id === id)!) }));
 
 /** Redesign brief, scene 8: the four causes. A partner is shown once it is confirmed. */
 export const causes = [
