@@ -305,14 +305,11 @@ function program(gl: WebGL2RenderingContext, v: string, f: string) {
 
 /** Waits for the graphics card to prepare the programs, while the page goes on moving. */
 async function compiled(gl: WebGL2RenderingContext, all: { p: WebGLProgram; check: () => void }[]) {
-  const ext = gl.getExtension("KHR_parallel_shader_compile"), rest = () => new Promise((r) => setTimeout(r, 24));
+  const ext = gl.getExtension("KHR_parallel_shader_compile"), until = performance.now() + 4000;
   gl.flush();
-  // All of them first: a question about one waits for the others too.
-  for (let i = 0; ext && i < 400 && !all.every(({ p }) => gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)); i++) await rest();
-  for (const { check } of all) {
-    check();
-    await rest();
-  }
+  // All of them first: a question about one waits for the others too. Never longer than 4 seconds.
+  while (ext && performance.now() < until && !all.every(({ p }) => gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR))) await new Promise((r) => setTimeout(r, 24));
+  for (const { check } of all) check();
 }
 
 /** The picture sheet, unpacked away from the page's own work where the browser can. */
@@ -342,9 +339,11 @@ const smooth = (x: number) => x * x * (3 - 2 * x);
 export async function loadHeroPack(root: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement, onGone: () => void) {
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
   if (!gl) return null;
-  const image = await load("/hero/pack-layers.webp");
+  const picture = load("/hero/pack-layers.webp"); // on its way while the graphics card gets ready
+  picture.catch(() => {}); // reported by the await below
   const back = program(gl, FULL, BACK), layer = program(gl, LAYER_V, LAYER_F), dust = program(gl, DUST_V, DUST_F), light = program(gl, FULL, LIT_F), blend = program(gl, FULL, BLEND_F);
   await compiled(gl, [back, layer, dust, light, blend]);
+  const image = await picture;
 
   const art = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, art);

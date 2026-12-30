@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { preload } from "react-dom";
 import { onIntroReady } from "@/lib/intro";
 
 /** The moving layer over the hero's still picture (lib/hero-pack.ts). Without it the poster picture shows; with reduced motion it draws one still scene. */
 export function HeroArt() {
   const host = useRef<HTMLDivElement>(null);
+  // Asked for in the page itself, so it does not wait for the scripts; after everything the first view needs.
+  preload("/hero/pack-layers.webp", { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
 
   useEffect(() => {
     const box = host.current;
