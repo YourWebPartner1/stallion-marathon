@@ -30,7 +30,7 @@ export default function Home() {
 
 const keyDates = [
   { title: "Virtual Run", date: "1–7 February 2027", where: "Run anywhere in India, on any day of that week.", href: "/virtual-run", link: "How it works" },
-  { title: "Race Day", date: "14 March 2027", where: "Gachibowli Stadium, Hyderabad. The stallion leads the start.", href: "/official-run", link: "See the race" },
+  { title: "Race Day", date: "14 March 2027", where: "Gachibowli Stadium, Hyderabad. The Stallion leads the start.", href: "/official-run", link: "See the race" },
 ];
 
 function KeyDates() {
@@ -94,10 +94,10 @@ function StartLine() {
           </span>
           <p className="label m-0 text-gold">Fig. 01 · The start</p>
           <h2 id="start-line-title" className="display m-0 text-[clamp(40px,3.99vw,76px)] leading-none tracking-[-0.02em]">
-            Where a cyclist usually leads, a stallion runs.
+            Where a cyclist usually leads, a Stallion runs.
           </h2>
           <p className="display m-0 text-[clamp(22px,1.57vw,30px)] leading-[1.25] text-ink/80">
-            At most marathons, a lead cyclist shows the runners the way. In Hyderabad, on 14 March, a stallion will. He
+            At most Marathons, a lead cyclist shows the runners the way. In Hyderabad, on 14 March, a Stallion will. He
             sets the pace for the first stretch, and thousands follow his hoofbeats out of Gachibowli Stadium.
           </p>
           <Link href="/official-run" className="group inline-flex w-fit items-baseline gap-2 text-xl leading-[1.2] tracking-[-0.01em]">

@@ -28,11 +28,11 @@ const browser = BROWSERS.find((b) => existsSync(b));
 if (!browser) throw new Error("Needs Chrome or Edge to draw the share images.");
 
 const PAGES = [
-  { dir: "", kicker: "Hyderabad · Chapter I · 2027", title: "The first marathon led by a stallion.", line: "Virtual Run 1–7 February · Race Day 14 March 2027" },
+  { dir: "", kicker: "Hyderabad · Chapter I · 2027", title: "The first Marathon led by a Stallion.", line: "Virtual Run 1–7 February · Race Day 14 March 2027" },
   { dir: "schools", kicker: "For schools & colleges", title: "Bring Stallion to your campus.", line: "Animal care and wildlife workshops · Students run too" },
   { dir: "volunteer", kicker: "Volunteers", title: "Volunteer with us.", line: "The crew that keeps the race running" },
   { dir: "virtual-run", kicker: "Virtual Run", title: "Run from anywhere in India.", line: "1–7 February 2027 · 5 to 50 km · from ₹599" },
-  { dir: "official-run", kicker: "Race Day", title: "Run behind a stallion.", line: "Sunday 14 March 2027 · Gachibowli Stadium, Hyderabad" },
+  { dir: "official-run", kicker: "Race Day", title: "Run behind a Stallion.", line: "Sunday 14 March 2027 · Gachibowli Stadium, Hyderabad" },
   { dir: "workshops", kicker: "Workshops", title: "Learn before you run.", line: "Heal after you finish · in Hyderabad" },
   { dir: "about", kicker: "About us", title: "Every race has a leader. Ours has a mane.", line: "What the Stallion Marathon is, and the causes it supports" },
   { dir: "categories", kicker: "Categories", title: "Choose your package.", line: "Virtual Run 1–7 February · Race Day 14 March 2027" },

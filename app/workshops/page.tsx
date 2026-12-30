@@ -9,7 +9,7 @@ import { ADD_ON_PRICE } from "@/lib/package-logic";
 export const metadata: Metadata = {
   alternates: { canonical: "/workshops" },
   title: { absolute: "Running and Wellbeing Workshops in Hyderabad | Stallion Marathon" },
-  description: `${numberWord(workshopCount.total)} workshops on running, health, wildlife and work skills. Add them when you book your marathon package.`,
+  description: `${numberWord(workshopCount.total)} workshops on running, health, wildlife and work skills. Add them when you book your Marathon package.`,
 };
 
 const h2 = "display m-0 text-[clamp(30px,2.8vw,48px)] leading-[1.05] tracking-[-0.02em]";
@@ -23,7 +23,7 @@ export default function WorkshopsPage() {
     <div className="theme-light bg-navy text-ink">
       <section className="px-[max(20px,2.78vw)] pb-14 pt-[124px] sm:pt-[140px]">
         <h1 className="display m-0 text-[clamp(48px,6vw,96px)] leading-none tracking-[-0.02em]">Workshops</h1>
-        <p className="m-0 mt-3 text-[clamp(20px,1.6vw,26px)] leading-[1.35]">Are you running the marathon?</p>
+        <p className="m-0 mt-3 text-[clamp(20px,1.6vw,26px)] leading-[1.35]">Are you running the Marathon?</p>
         <div className="mt-6 grid gap-5 lg:grid-cols-2">
           <div className="flex flex-col items-start gap-4 border-2 border-[#3b1f8e] bg-white p-6 text-[#1e1146] sm:p-8">
             <h2 className={h2}>Yes, I’m running</h2>
@@ -67,7 +67,7 @@ export default function WorkshopsPage() {
                 {g.items.map((w) => (
                   <li key={w.id} className="border-b border-ink/20 py-3 text-lg leading-[1.3]">
                     {w.title}
-                    {w.by === "WildTales Foundation" && <span className="block text-base text-ink/70">After the marathon</span>}
+                    {w.by === "WildTales Foundation" && <span className="block text-base text-ink/70">After the Marathon</span>}
                   </li>
                 ))}
               </ul>

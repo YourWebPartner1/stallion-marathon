@@ -22,7 +22,7 @@ export default function AboutPage() {
       <section className="px-[max(20px,2.78vw)] pb-16 pt-[max(120px,9.44vw)]">
         <PageHeading
           title="About Us"
-          statement={["The first marathon", "led by a stallion."]}
+          statement={["The first Marathon", "led by a Stallion."]}
           aside={
             <CountLedger
               count="2"
@@ -45,7 +45,7 @@ export default function AboutPage() {
           </h2>
           <div className="flex flex-col gap-5 text-[clamp(18px,1.3vw,22px)] leading-[1.5] lg:col-span-7">
             <p className="m-0">
-              At most marathons, a lead cyclist shows the runners the way. Ours is led by a stallion and his rider. He sets
+              At most Marathons, a lead cyclist shows the runners the way. Ours is led by a Stallion and his rider. He sets
               the pace for the first stretch, and the field follows him out of {venue.name}, Hyderabad.
             </p>
             <p className="m-0">

@@ -23,7 +23,7 @@ export default function SponsorshipPage() {
       <section className={`${pad} pb-14 pt-[max(120px,9.44vw)]`}>
         <PageHeading
           title="Sponsorship"
-          statement={["Partner with a marathon", "led by a stallion."]}
+          statement={["Partner with a Marathon", "led by a Stallion."]}
           aside={<CountLedger count="14.03" caption="Sunday 14 March 2027, a big event for Hyderabad" rows={[{ label: "Schools", value: "500" }, { label: "Colleges", value: "50" }, { label: "Volunteers", value: "Over 400" }]} />}
         />
       </section>
@@ -67,7 +67,7 @@ export default function SponsorshipPage() {
             </ul>
           </div>
           <div>
-            <h2 className="m-0 mb-5 text-[1.9rem] font-bold leading-tight tracking-[-0.01em]">Sponsorship beyond the marathon</h2>
+            <h2 className="m-0 mb-5 text-[1.9rem] font-bold leading-tight tracking-[-0.01em]">Sponsorship beyond the Marathon</h2>
             <ul className="m-0 flex list-none flex-col gap-px border border-ink/15 bg-ink/15 p-0">
               {sponsorBeyond.map((b) => (
                 <li key={b.name} className="flex flex-col gap-3 bg-navy p-4">
@@ -102,7 +102,7 @@ export default function SponsorshipPage() {
               Why this event
             </h2>
             <p className="m-0">
-              The stallion stands for strength, discipline and freedom. It gives the event its name and its question: How’s your horsepower? Every participant, from 1 km for kids and a first-time 5 km walker to a seasoned runner covering 50 km, is invited to measure their own strength in a field led by a stallion. <strong>As we believe, after religion, nature is the only thing that can heal you.</strong>
+              The Stallion stands for strength, discipline and freedom. It gives the event its name and its question: How’s your horsepower? Every participant, from 1 km for kids and a first-time 5 km walker to a seasoned runner covering 50 km, is invited to measure their own strength in a field led by a Stallion. <strong>As we believe, after religion, nature is the only thing that can heal you.</strong>
             </p>
             <p className="m-0">
               Stallion Marathon is also a social initiative. We are a private company, but our purpose goes beyond animal care. We teach students about life beyond humans, from animal welfare to wildlife conservation. This campaign is close to our hearts: we believe any good change, in perspective on nature or in education of any kind, happens best in a child’s early growth years. So we take hands-on workshops to around 60,000 students across 500 schools and 50 colleges, and we commit a portion of our profit to NGO partners working in animal care.
@@ -139,7 +139,7 @@ export default function SponsorshipPage() {
           ))}
         </ul>
         <p className="m-0 mt-6 max-w-[60rem] text-lg leading-[1.45]">
-          Based on the organisers’ research, this is the first marathon of its kind, placing Telangana’s startup culture on a new stage. Every contribution is accounted for: a post-event report sets out reach, participation and NGO contributions.
+          Based on the organisers’ research, this is the first Marathon of its kind, placing Telangana’s startup culture on a new stage. Every contribution is accounted for: a post-event report sets out reach, participation and NGO contributions.
         </p>
       </section>
 

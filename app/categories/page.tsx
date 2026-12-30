@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PackageCards } from "@/components/package-cards";
-import { PickMyRun } from "@/components/pick-my-run";
+import { RunFinder } from "@/components/run-finder";
 import { fromPrice, priceNote } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -14,23 +14,27 @@ const steps = ["Choose your package", "Add your name, phone and email", "Check t
 
 const more = [
   { href: "/virtual-run", title: "How the Virtual Run works", body: "Dates, proof of your run and delivery" },
-  { href: "/official-run", title: "About Race Day", body: "Venue, distances and the stallion start" },
+  { href: "/official-run", title: "About Race Day", body: "Venue, distances and the Stallion start" },
   { href: "/prizes", title: "Prizes", body: "Race Day: first, second and third in every distance" },
   { href: "/faq", title: "Questions", body: "Booking, refunds, medals and more" },
 ];
 
 /**
  * Categories (Maya's change document, 20 December 2026): where every Book Now lands. The
- * packages come first, so they are on screen straight away.
+ * packages come first, so they are on screen straight away; "Not sure? Pick my run" pops up over
+ * them (Maya, 30 December 2026).
  */
 export default function CategoriesPage() {
   return (
     <div className="theme-light bg-navy text-ink">
       <section id="packages" aria-labelledby="categories-title" className="px-[max(20px,2.78vw)] pb-16 pt-[124px] sm:pt-[132px]">
         <div className="mb-8 flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-          <h1 id="categories-title" className="display m-0 text-[clamp(40px,4vw,68px)] leading-none tracking-[-0.02em]">
-            Choose your package
-          </h1>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+            <h1 id="categories-title" className="display m-0 text-[clamp(40px,4vw,68px)] leading-none tracking-[-0.02em]">
+              Choose your package
+            </h1>
+            <RunFinder />
+          </div>
           <ol className="m-0 flex list-none flex-col gap-x-7 gap-y-2 p-0 text-base sm:flex-row sm:flex-wrap">
             {steps.map((s, i) => (
               <li key={s} className="flex items-center gap-2.5">
@@ -44,10 +48,6 @@ export default function CategoriesPage() {
         </div>
         <PackageCards />
         <p className="m-0 mt-6 text-base text-ink/75">{priceNote} No account needed. Tickets are non-refundable.</p>
-      </section>
-
-      <section id="pick-my-run" aria-label="Help me choose" className="scroll-mt-28 px-[max(20px,2.78vw)] py-10">
-        <PickMyRun />
       </section>
 
       <section aria-label="More about the runs" className="px-[max(20px,2.78vw)] pb-[max(96px,8.33vw)] pt-10">

@@ -29,7 +29,7 @@ export const site = {
   name: "Stallion Marathon",
   fullName: "Stallion Marathon, Chapter I",
   tagline: "How's your horsepower?",
-  pitch: "Run your distance, your way, then take the start line behind a stallion.",
+  pitch: "Run your distance, your way, then take the start line behind a Stallion.",
   organiser: "Stallion Marathon Organising Team",
   // The company that takes payments (redesign brief, 25 November 2026).
   legalName: "Lemerian Workin Pvt. Ltd.",
@@ -89,7 +89,7 @@ export const pages = [
 // Using the SM crest until commissioned artwork arrives. Set to null for a text-only hero.
 export const heroArt = {
   src: "/hero/stallion-chapter-one.webp",
-  alt: "Cream and gold stallion wearing a finisher's medal, its mane flowing into runners passing Charminar, an equestrian leading the field on a stadium track, marigolds, running shoes and a stopwatch",
+  alt: "Cream and gold Stallion wearing a finisher's medal, its mane flowing into runners passing Charminar, an equestrian leading the field on a stadium track, marigolds, running shoes and a stopwatch",
   width: 1233,
   height: 1276,
 } as { src: string; alt: string; width: number; height: number } | null;
@@ -130,7 +130,7 @@ export const volunteerBenefits = [
   "Certificate of volunteering (useful for college and CV)",
   "Meals and refreshments on event day",
   "Networking with partners, NGO teams and race organisers",
-  "Meet-and-greet and photos with the lead stallion and equestrian",
+  "Meet-and-greet and photos with the lead Stallion and equestrian",
   "Exclusive volunteer medal or badge",
   "Free entry to the virtual run",
   "Priority or discounted entry to the next edition",
@@ -294,7 +294,7 @@ export const tiers: Tier[] = [
 ];
 priced(tiers, (t) => `v-${t.km}`);
 
-export const twoDayCopy = "Two days. 25 km each day. 50 km in total. For the runner who wants more than a marathon.";
+export const twoDayCopy = "Two days. 25 km each day. 50 km in total. For the runner who wants more than a Marathon.";
 
 // Confirmed by Maya (28 November 2026): no price includes GST.
 export const priceNote = "All prices exclude GST, charged at 18% or as applicable." as string | null;
@@ -635,7 +635,7 @@ export const natureWeek = {
   ],
   outcomes:
     "Learn how host plants support butterflies and practise recognising local birds.",
-  pending: "After the marathon. We will share the dates soon.",
+  pending: "After the Marathon. We will share the dates soon.",
 };
 
 /** The workshop plan in Maya's project PDF, in its order (24 December 2026). */
@@ -735,7 +735,7 @@ export const faqDefaults: FaqGroup[] = [
       },
       {
         q: "Is it safe to run near the horse?",
-        a: "Yes. The stallion is ridden by a trained equestrian and runs ahead of the field with his handlers, at a safe distance from runners. Please don't approach, touch or feed him, and follow the marshals. Full safety details come with your race-day information.",
+        a: "Yes. The Stallion is ridden by a trained equestrian and runs ahead of the field with his handlers, at a safe distance from runners. Please don't approach, touch or feed him, and follow the marshals. Full safety details come with your race-day information.",
       },
       { q: "Do prices include GST?", a: "No. GST is added at 18%, or as applicable, on every package." },
       {
@@ -751,7 +751,7 @@ export const faqDefaults: FaqGroup[] = [
   {
     group: "Workshops, schools and volunteers",
     items: [
-      { q: "Are the workshops free?", a: "Yes, for virtual run participants who can attend in Hyderabad. If you aren’t participating in the marathon, our public workshops are ₹299 + GST for the first one and ₹200 + GST for each extra one." },
+      { q: "Are the workshops free?", a: "Yes, for virtual run participants who can attend in Hyderabad. If you aren’t participating in the Marathon, our public workshops are ₹299 + GST for the first one and ₹200 + GST for each extra one." },
       { q: "Can my school or college take part?", a: "Yes. Stallion for Schools & Colleges brings an animal care and wildlife workshop to your campus. Register on the Schools & Colleges page." },
       { q: "Can I volunteer?", a: "Yes. Fill in the form on the Volunteers page and send it to us on WhatsApp." },
     ],

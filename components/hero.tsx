@@ -21,13 +21,13 @@ export function Hero() {
           How<span className="ph-apos">&rsquo;</span>s your <b>horse power?</b>
         </p>
         <h1 id="hero-title" className="ph-title ph-in" style={d(0.1)}>
-          <span className="sr-only">Stallion Ultra Marathon: </span>A marathon led by a stallion
+          <span className="sr-only">Stallion Ultra Marathon: </span>A Marathon led by a Stallion
         </h1>
       </div>
       <div className="ph-stage">
         <Image
           src="/hero/pack.webp"
-          alt="A rider on a galloping white stallion leads five runners, a white tiger, an elephant, a deer, an eagle and a tortoise, all racing the same way."
+          alt="A rider on a galloping white Stallion leads five runners, a white tiger, an elephant, a deer, an eagle and a tortoise, all racing the same way."
           width={1400}
           height={808}
           sizes="(max-width: 899px) 100vw, 60vw"

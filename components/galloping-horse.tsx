@@ -14,32 +14,6 @@ const subscribeSound = (fn: () => void) => {
   return () => soundListeners.delete(fn);
 };
 
-/** A galloping horse in silhouette, facing right. Takes its colour from currentColor. */
-function Horse({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 220 120" className={className} aria-hidden fill="currentColor">
-      {/* body */}
-      <path d="M55 48 C70 36 118 33 140 39 C155 43 159 60 151 70 C139 80 92 82 68 78 C52 75 44 60 55 48Z" />
-      {/* neck */}
-      <path d="M126 46 C132 30 145 17 160 11 L171 10 C177 21 169 35 161 48 C157 56 153 62 149 67Z" />
-      {/* head */}
-      <path d="M159 12 C165 5 175 5 181 11 L197 27 C201 31 199 38 192 38 L182 36 C175 34 169 30 165 26Z" />
-      <path d="M166 9 L168 -1 L174 8Z" />
-      {/* mane */}
-      <path d="M128 42 C134 25 148 11 165 6 C153 16 145 29 141 44Z" opacity="0.8" />
-      {/* tail */}
-      <path d="M56 52 C40 41 19 44 3 58 C20 54 35 58 48 63 C38 66 28 73 21 81 C37 72 50 70 59 66Z" />
-      {/* legs */}
-      <g fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
-        <path className="leg-a" d="M144 66 L161 84 L183 81" />
-        <path className="leg-b" d="M136 70 L147 92 L165 100" />
-        <path className="leg-a" d="M72 70 L52 84 L30 86" />
-        <path className="leg-b" d="M81 74 L63 96 L45 104" />
-      </g>
-    </svg>
-  );
-}
-
 /** One soft hoof strike, made in the browser (no sound file). */
 function hoof(ctx: AudioContext, at: number, loud: number) {
   const len = Math.floor(ctx.sampleRate * 0.07);
@@ -58,7 +32,8 @@ function hoof(ctx: AudioContext, at: number, loud: number) {
 }
 
 /**
- * Developer guide 7 (P3): a horse that gallops across the page as you scroll,
+ * Developer guide 7 (P3): a horse that gallops across the page as you scroll (since 30 December
+ * 2026 the hero's own stallion and rider: scripts/little-stallion.mjs),
  * with a hoofbeat sound that is off until the visitor turns it on. With
  * "reduce motion" switched on, the horse stays still (it only moves with the page).
  */
@@ -77,7 +52,7 @@ export function GallopingHorse() {
       setProgress(max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0);
       setMoving(true);
       if (stopTimer.current) clearTimeout(stopTimer.current);
-      stopTimer.current = setTimeout(() => setMoving(false), 180);
+      stopTimer.current = setTimeout(() => setMoving(false), 260);
       // Three-beat gallop, at most once every 0.45 s, only when switched on.
       const c = ctx.current;
       if (c && localStorage.getItem(SOUND_KEY) === "on" && performance.now() - lastBeat.current > 450) {
@@ -115,12 +90,12 @@ export function GallopingHorse() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-3 z-30 h-10">
+    <div className="pointer-events-none fixed inset-x-0 bottom-3 z-30 h-10 [--horse:84px] sm:[--horse:124px]">
       <div
-        className={`gallop absolute bottom-0 h-10 w-[74px] text-[#f2b705] drop-shadow-[0_1px_1px_rgba(30,17,70,0.6)] ${moving ? "is-moving" : ""}`}
-        style={{ left: `calc(${progress} * (100% - 74px - 64px) + 56px)` }}
+        className={`gallop absolute -bottom-2 w-[var(--horse)] ${moving ? "is-moving" : ""}`}
+        style={{ left: `calc(${progress} * (100% - var(--horse) - 64px) + 56px)` }}
       >
-        <Horse className="h-full w-full" />
+        <span aria-hidden className="gallop-run" />
       </div>
       <button
         type="button"

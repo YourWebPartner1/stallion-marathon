@@ -4,8 +4,8 @@ import { StallionVote } from "@/components/stallion-vote";
 import { stallionVote } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Name the stallion",
-  description: "Help name the stallion who leads the Stallion Marathon. Cast your vote.",
+  title: "Name the Stallion",
+  description: "Help name the Stallion who leads the Stallion Marathon. Cast your vote.",
   alternates: { canonical: "/name-the-stallion" },
 };
 
@@ -18,7 +18,7 @@ export default function NameTheStallionPage() {
       <section className="px-[max(20px,2.78vw)] pb-[max(96px,8.33vw)] pt-[clamp(128px,10vw,160px)]">
         <div className="mx-auto flex max-w-4xl flex-col gap-8">
           <p className="label m-0 text-gold">Chapter I · 2027</p>
-          <h1 className="display m-0 text-[clamp(44px,5vw,96px)] leading-none tracking-[-0.02em]">Name the stallion</h1>
+          <h1 className="display m-0 text-[clamp(44px,5vw,96px)] leading-none tracking-[-0.02em]">Name the Stallion</h1>
           <p className="m-0 max-w-2xl text-lg leading-[1.45] text-ink/80">He leads the field on race day. You choose what we call him. One vote a day; voting closes on {closes}.</p>
           <StallionVote names={stallionVote.names} />
         </div>

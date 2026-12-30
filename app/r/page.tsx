@@ -10,7 +10,7 @@ import { getReferrer } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: "Run with me",
-  description: "I'm running the Stallion Marathon, the first marathon led by a stallion. Run with me.",
+  description: "I'm running the Stallion Marathon, the first Marathon led by a Stallion. Run with me.",
   robots: { index: false, follow: true },
   openGraph: { images: ["/share-card?run=virtual"] },
 };
@@ -38,10 +38,10 @@ async function Invite({ code }: { code: string }) {
       <RememberInvite code={r.code} />
       <p className="label m-0 text-gold">Stallion Marathon · Chapter I · 2027</p>
       <h1 className="display m-0 text-[clamp(44px,5vw,96px)] leading-[0.95] tracking-[-0.02em]">
-        {r.name} is running for the stallion. Run with {r.name}.
+        {r.name} is running for the Stallion. Run with {r.name}.
       </h1>
       <p className="m-0 max-w-2xl text-xl leading-[1.45] text-ink/85">
-        The first marathon in India led by a real stallion. Run the Virtual Run from anywhere in India, 1 to 7 February 2027, or join Race Day in Hyderabad on 14 March 2027.
+        The first Marathon in India led by a real Stallion. Run the Virtual Run from anywhere in India, 1 to 7 February 2027, or join Race Day in Hyderabad on 14 March 2027.
         A portion of every entry goes to animal care.
       </p>
       {joined > 0 && (

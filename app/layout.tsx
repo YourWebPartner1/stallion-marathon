@@ -61,17 +61,17 @@ export const metadata: Metadata = {
     template: "%s | Stallion Marathon",
   },
   description:
-    "Virtual run 1–7 February 2027 and the official marathon at Gachibowli Stadium on 14 March 2027. Book now.",
+    "Virtual run 1–7 February 2027 and the official Marathon at Gachibowli Stadium on 14 March 2027. Book now.",
   keywords: [
-    "Hyderabad marathon 2027",
+    "Hyderabad Marathon 2027",
     "virtual run February 2027",
-    "Gachibowli marathon",
-    "virtual marathon India",
+    "Gachibowli Marathon",
+    "virtual Marathon India",
   ],
   openGraph: {
     title: "Stallion Marathon, Chapter I",
     description:
-      "Virtual run 1–7 February 2027 and the official marathon at Gachibowli Stadium on 14 March 2027. Book now.",
+      "Virtual run 1–7 February 2027 and the official Marathon at Gachibowli Stadium on 14 March 2027. Book now.",
     type: "website",
     locale: "en_IN",
     siteName: site.name,

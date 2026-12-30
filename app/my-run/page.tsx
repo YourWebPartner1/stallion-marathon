@@ -99,7 +99,7 @@ async function MyRun({ expired }: { expired: boolean }) {
             </a>
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href={`https://wa.me/?text=${encodeURIComponent(`I'm running the Stallion Marathon, the first marathon led by a stallion. Run with me: ${site.url}/r/${invite.code}`)}`} target="_blank" rel="noopener noreferrer" className={btn2}>
+            <a href={`https://wa.me/?text=${encodeURIComponent(`I'm running the Stallion Marathon, the first Marathon led by a Stallion. Run with me: ${site.url}/r/${invite.code}`)}`} target="_blank" rel="noopener noreferrer" className={btn2}>
               Share on WhatsApp
             </a>
             <a href="/leaderboard" className={btn2}>

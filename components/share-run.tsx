@@ -8,7 +8,7 @@ import { site } from "@/lib/content";
  * share sheet where there is one, otherwise WhatsApp with the message filled in.
  */
 export function ShareRun({ race }: { race: boolean }) {
-  const text = `I'm running for the stallion! Join me at Stallion Marathon ${race ? "Race Day, 14 March 2027 in Hyderabad" : "Virtual Run, 1 to 7 February 2027"}. How's your horsepower?`;
+  const text = `I'm running for the Stallion! Join me at Stallion Marathon ${race ? "Race Day, 14 March 2027 in Hyderabad" : "Virtual Run, 1 to 7 February 2027"}. How's your horsepower?`;
   const share = async () => {
     track("share_click", { method: typeof navigator.share === "function" ? "share_sheet" : "whatsapp", run_type: race ? "race_day" : "virtual" });
     if (navigator.share) {

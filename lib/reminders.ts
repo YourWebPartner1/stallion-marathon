@@ -74,7 +74,7 @@ export const reminders: Reminder[] = [
     chapter: "official",
     on: "2027-03-13",
     subject: "Tomorrow is Race Day: Stallion Marathon",
-    heading: "Tomorrow, you run behind the stallion.",
+    heading: "Tomorrow, you run behind the Stallion.",
     lines: [
       `See you tomorrow, ${venue.date}, at ${venue.fullName}.`,
       "Lay out your BIB, T-shirt, shoes and a water bottle tonight, and come early.",

@@ -35,7 +35,7 @@ async function SchoolLink({ code }: { code: string }) {
     <div className="flex flex-col gap-8">
       <RememberSchool code={s.code} />
       <p className="label m-0 text-gold">Stallion Marathon · Chapter I · 2027</p>
-      <h1 className="display m-0 text-[clamp(40px,4.6vw,88px)] leading-[0.95] tracking-[-0.02em]">{s.name} runs for the stallion.</h1>
+      <h1 className="display m-0 text-[clamp(40px,4.6vw,88px)] leading-[0.95] tracking-[-0.02em]">{s.name} runs for the Stallion.</h1>
       <p className="m-0 max-w-2xl text-xl leading-[1.45] text-ink/85">
         Book here and it counts for {s.name}. Students, parents and teachers are all welcome.
       </p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import Link from "next/link";
 import { priceOf } from "@/lib/packages";
@@ -61,7 +61,7 @@ function recommend(who: Who, where: Where, goal: Goal) {
   const label = tier[0].toUpperCase() + tier.slice(1);
   const why =
     tier === "basic"
-      ? "An untimed fun run behind the stallion, with T-shirt, breakfast and refreshments."
+      ? "An untimed fun run behind the Stallion, with T-shirt, breakfast and refreshments."
       : tier === "standard"
         ? "Timed, with a finisher's medal, certificate, goodie bag and a workshop."
         : "Everything in Standard, plus your BIB delivered home, a health check-up and an engraved metal bottle.";
@@ -78,7 +78,7 @@ function recommend(who: Who, where: Where, goal: Goal) {
  * that end on one recommended package, with a button that opens the booking
  * form with it already chosen.
  */
-export function PickMyRun() {
+export function PickMyRun({ onBook }: { onBook?: () => void }) {
   const [answers, setAnswers] = useState<{ who?: Who; where?: Where; goal?: Goal }>({});
   const kid = answers.who === "kid";
   const steps = kid ? QUESTIONS.slice(0, 1) : answers.where === "india" ? QUESTIONS.slice(0, 2) : QUESTIONS;
@@ -86,14 +86,21 @@ export function PickMyRun() {
   const done = step === -1;
   const result = done ? recommend(answers.who!, answers.where ?? "hyd", answers.goal ?? "fun") : null;
   const price = result ? priceOf(result.id) : null;
+  // The button just pressed is gone with its question: the keyboard goes on from the next one.
+  const box = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else box.current?.focus();
+  }, [step]);
   useEffect(() => {
     if (result) track("quiz_complete", { recommended: result.id, who: answers.who, where: answers.where, goal: answers.goal });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per finished quiz
   }, [result?.id]);
 
   return (
-    <div className="flex flex-col gap-6 border-2 border-[#3b1f8e] p-6 sm:p-10">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
+    <div ref={box} tabIndex={-1} className="flex flex-col gap-6 border-2 border-[#3b1f8e] p-6 outline-none sm:p-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pr-8">
         <p className="label m-0 text-gold">Not sure? Pick my run</p>
         {!done && (
           <p className="m-0 text-sm text-ink/60">
@@ -147,6 +154,7 @@ export function PickMyRun() {
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link
                 href={result.href}
+                onClick={onBook}
                 className="cta inline-flex min-h-14 items-center bg-[#c6f432] px-8 text-[1.1rem] text-[#1e1146] no-underline transition-colors hover:bg-[#3b1f8e] hover:text-[#f8f3fe]"
               >
                 Book this run

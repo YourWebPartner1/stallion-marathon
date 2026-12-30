@@ -64,17 +64,22 @@ export function SiteHeader() {
           <nav aria-label="Main" className="hidden xl:block">
             <ul className="m-0 flex list-none items-center gap-[clamp(16px,1.7vw,34px)] p-0">
               {nav.map((item) => {
-                const active = pathname === item.href;
+                const active = pathname === item.href, star = item.href === SPARKLING;
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`flex min-h-11 items-center whitespace-nowrap border-b-2 text-[1.05rem] font-semibold transition-colors ${
-                        active ? "border-[#f2b705] text-[#f2b705]" : "border-transparent text-[#f8f3fe] hover:text-[#f2b705]"
+                      className={`flex min-h-11 items-center whitespace-nowrap border-b-2 text-[1.05rem] font-semibold transition-colors ${star ? "sparkle " : ""}${
+                        star
+                          ? `text-[#c6f432] hover:text-[#f8f3fe] ${active ? "border-[#c6f432]" : "border-transparent"}`
+                          : active
+                            ? "border-[#f2b705] text-[#f2b705]"
+                            : "border-transparent text-[#f8f3fe] hover:text-[#f2b705]"
                       }`}
                     >
                       {item.label}
+                      {star && <Sparkles />}
                     </Link>
                   </li>
                 );
@@ -208,17 +213,18 @@ export function SiteHeader() {
             <nav aria-label="Phone menu" className="order-2 flex flex-[2] max-[1000px]:order-1 max-[1000px]:flex-none">
               <ul className="flex flex-col gap-[clamp(14px,min(2.78vw,3vh),40px)] text-[clamp(34px,min(5vw,8.5vh),76px)] tracking-[-0.02em] max-[1000px]:text-[clamp(30px,min(10vw,6.5vh),56px)]">
                 {nav.map((item, i) => {
-                  const active = pathname === item.href;
+                  const active = pathname === item.href, star = item.href === SPARKLING;
                   return (
                     <MenuLine key={item.href} open={open} index={i} delay={0.55}>
                       <Link
                         href={item.href}
                         onClick={() => setOpen(false)}
                         aria-current={active ? "page" : undefined}
-                        className={`display group flex w-fit leading-none ${active ? "text-gold" : "text-ink"}`}
+                        className={`display group flex w-fit leading-none ${star ? "sparkle text-[#c6f432]" : active ? "text-gold" : "text-ink"}`}
                       >
                         {/* Current page rests in gold and rolls to ivory; the rest do the opposite. */}
-                        <Roll text={item.label} under={active ? "text-ink" : "text-gold"} />
+                        <Roll text={item.label} under={active || star ? "text-ink" : "text-gold"} />
+                        {star && <Sparkles />}
                       </Link>
                     </MenuLine>
                   );
@@ -229,6 +235,22 @@ export function SiteHeader() {
         </div>
       </div>
     </>
+  );
+}
+
+/** The menu item that sparkles, so that people press it (Maya, 30 December 2026). */
+const SPARKLING = "/categories";
+
+/** Electric lime stars twinkling round a menu item. Where each one is, its size and its moment: globals.css, "Sparkles". */
+function Sparkles() {
+  return (
+    <span aria-hidden className="sparkles">
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <svg key={i} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0c1 7.6 4.4 11 12 12-7.600 1-11 4.400-12 12-1-7.600-4.400-11-12-12 7.600-1 11-4.400 12-12z" />
+        </svg>
+      ))}
+    </span>
   );
 }
 

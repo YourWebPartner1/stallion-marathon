@@ -13,7 +13,7 @@ import { PriceStrip } from "@/components/price-strip";
 export const metadata: Metadata = {
   alternates: { canonical: "/official-run" },
   title: { absolute: "Stallion Marathon 14 March 2027, Gachibowli Stadium" },
-  description: "Hyderabad's race day starts behind a stallion. Choose your category and book.",
+  description: "Hyderabad's race day starts behind a Stallion. Choose your category and book.",
 };
 
 /**
@@ -61,7 +61,7 @@ export default function OfficialRunPage() {
           <p className="m-0 text-sm text-ink/60 lg:col-span-3">Chapter I · Race Day</p>
           <p className="display m-0 text-[clamp(24px,1.89vw,36px)] leading-[1.25] lg:col-span-7">
             Chapter I of the Stallion Marathon comes to Gachibowli Stadium on Sunday 14 March 2027. Thousands of
-            Hyderabad&rsquo;s runners, one start line, and a race that begins behind a stallion. Pick your distance, book your
+            Hyderabad&rsquo;s runners, one start line, and a race that begins behind a Stallion. Pick your distance, book your
             place, and find out how your horsepower holds up.
           </p>
         </div>
@@ -84,10 +84,10 @@ export default function OfficialRunPage() {
               <span className="h-px flex-1 bg-gold/40" />
             </span>
             <h2 id="start-title" className="display m-0 text-[clamp(40px,3.99vw,76px)] leading-none tracking-[-0.02em]">
-              The stallion start
+              The Stallion start
             </h2>
             <p className="display m-0 text-[clamp(22px,1.57vw,30px)] leading-[1.25] text-ink/80">
-              The race is flagged off by a stallion. An equestrian on horseback leads the runners away from the line, in
+              The race is flagged off by a Stallion. An equestrian on horseback leads the runners away from the line, in
               place of the usual lead cyclist.
             </p>
           </div>

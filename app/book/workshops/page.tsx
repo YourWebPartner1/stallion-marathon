@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function BookWorkshopsPage() {
   return (
-    <BookEvent id="workshops" bookTitle="Reserve your seat" more={{ href: "/workshops", label: "Running the marathon? See your workshops" }}>
+    <BookEvent id="workshops" bookTitle="Reserve your seat" more={{ href: "/workshops", label: "Running the Marathon? See your workshops" }}>
       <RegisterForm kind="workshop" />
     </BookEvent>
   );

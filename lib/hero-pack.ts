@@ -290,17 +290,40 @@ function program(gl: WebGL2RenderingContext, v: string, f: string) {
   }
   gl.bindAttribLocation(p, 0, "a");
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-    throw new Error("hero shader: " + gl.getAttachedShaders(p)!.map((s) => gl.getShaderInfoLog(s)).join(" "));
+  // Asked only once it is ready (`compiled`): asking earlier stops the whole page until the graphics card is done.
+  const check = () => {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS))
+      throw new Error("hero shader: " + (gl.getAttachedShaders(p) ?? []).map((s) => gl.getShaderInfoLog(s)).join(" "));
+  };
   const at = new Map<string, WebGLUniformLocation | null>();
   const u = (n: string) => {
     if (!at.has(n)) at.set(n, gl.getUniformLocation(p, n));
     return at.get(n)!;
   };
-  return { p, u };
+  return { p, u, check };
 }
 
-const load = (src: string) =>
+/** Waits for the graphics card to prepare the programs, while the page goes on moving. */
+async function compiled(gl: WebGL2RenderingContext, all: { p: WebGLProgram; check: () => void }[]) {
+  const ext = gl.getExtension("KHR_parallel_shader_compile"), rest = () => new Promise((r) => setTimeout(r, 24));
+  gl.flush();
+  // All of them first: a question about one waits for the others too.
+  for (let i = 0; ext && i < 400 && !all.every(({ p }) => gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)); i++) await rest();
+  for (const { check } of all) {
+    check();
+    await rest();
+  }
+}
+
+/** The picture sheet, unpacked away from the page's own work where the browser can. */
+const load = async (src: string): Promise<ImageBitmap | HTMLImageElement> => {
+  try {
+    const got = await fetch(src);
+    if (got.ok) return await createImageBitmap(await got.blob(), { premultiplyAlpha: "premultiply", colorSpaceConversion: "none" });
+  } catch {} // an older browser: the ordinary way
+  return loadPlain(src);
+};
+const loadPlain = (src: string) =>
   new Promise<HTMLImageElement>((ok, no) => {
     const i = new Image();
     i.onload = () => i.decode().then(() => ok(i), () => ok(i));
@@ -321,6 +344,7 @@ export async function loadHeroPack(root: HTMLElement, canvas: HTMLCanvasElement,
   if (!gl) return null;
   const image = await load("/hero/pack-layers.webp");
   const back = program(gl, FULL, BACK), layer = program(gl, LAYER_V, LAYER_F), dust = program(gl, DUST_V, DUST_F), light = program(gl, FULL, LIT_F), blend = program(gl, FULL, BLEND_F);
+  await compiled(gl, [back, layer, dust, light, blend]);
 
   const art = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, art);
@@ -402,6 +426,7 @@ export async function loadHeroPack(root: HTMLElement, canvas: HTMLCanvasElement,
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
+  let fine = 1; // lowered when this computer cannot keep up
   let w = 0, h = 0, dpr = 1, y0 = 0, frozen = false;
   let U0 = 1, stageTop = 0, stageH = 1; // standing back: the whole group
   let left = 0, top = 0, unit = 1; // where the logo's 0,0 is on the page, and the size of one of its pixels
@@ -410,6 +435,7 @@ export async function loadHeroPack(root: HTMLElement, canvas: HTMLCanvasElement,
     const r = root.getBoundingClientRect(), s = stage.getBoundingClientRect();
     w = r.width;
     dpr = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, 2600 / w));
+    dpr = Math.max(Math.min(1, dpr), dpr * fine);
     h = r.height;
     y0 = r.top + window.scrollY;
     canvas.width = Math.round(w * dpr);
@@ -628,11 +654,27 @@ export async function loadHeroPack(root: HTMLElement, canvas: HTMLCanvasElement,
     gl.drawArrays(gl.POINTS, 0, w < 900 ? 28 : 60);
   };
 
+  let pace = 1 / 60, slow = 0, frames = 0;
+  /** Too many slow frames: draw a little less fine, in at most three steps. */
+  const watch = (took: number) => {
+    if (!took || took > 250) return;
+    if (took > 24) slow++;
+    if (++frames < 75) return;
+    if (slow > 25 && fine > 0.55 && dpr > 1) {
+      fine *= 0.8;
+      measure();
+    }
+    slow = frames = 0;
+  };
   const draw = (now: number) => {
     raf = 0;
     if (!started || !seen || lost) return;
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    const took = last ? now - last : 0;
+    // An uneven frame moves everyone nearly as far as the ones before it, so that nobody jerks.
+    pace += (Math.min(0.05, took ? took / 1000 : pace) - pace) * 0.25;
+    const dt = pace;
     last = now;
+    watch(took);
     clock = (clock + dt) % SCENE;
     const step = dt * (PACE[0] + (PACE[1] - PACE[0]) * smooth(clamp((clock - NEXT) / 2)) + (PACE[2] - PACE[1]) * smooth(clamp((clock - ALL) / 2)));
     t += step;
@@ -652,6 +694,12 @@ export async function loadHeroPack(root: HTMLElement, canvas: HTMLCanvasElement,
     raf = requestAnimationFrame(draw);
   };
   measure();
+  // Everything is drawn once unseen: the first picture is the slow one.
+  if (!gl.isContextLost()) {
+    look();
+    paint();
+    gl.flush();
+  }
   const ro = new ResizeObserver(measure);
   for (const e of [root, stage]) ro.observe(e);
   // Rests while the hero is scrolled away.

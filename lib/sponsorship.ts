@@ -23,7 +23,7 @@ export const sponsorBeyond = [
   { name: "Virtual run sponsor", body: "Sponsorship of Stallion Virtual, the All India virtual run." },
   {
     name: "Animal care workshop day",
-    body: "A workshop day held separately from the marathon, open to non-participants. Specialised NGOs run the day’s workshops in 3 to 4 batches. A workshop-day sponsor is named on the day as “Powered by [sponsor name]”.",
+    body: "A workshop day held separately from the Marathon, open to non-participants. Specialised NGOs run the day’s workshops in 3 to 4 batches. A workshop-day sponsor is named on the day as “Powered by [sponsor name]”.",
   },
 ];
 export const sponsorBenefits = [

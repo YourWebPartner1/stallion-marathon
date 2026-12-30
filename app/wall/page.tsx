@@ -21,7 +21,7 @@ export default function WallPage() {
             <p className="label m-0 text-gold">Chapter I · 2027</p>
             <h1 className="display m-0 text-[clamp(44px,5vw,96px)] leading-none tracking-[-0.02em]">Wall of Hoofprints</h1>
             <p className="m-0 max-w-2xl text-lg leading-[1.45] text-ink/80">
-              Every name here is a runner who said yes to the stallion. Booked already? Add yours from My Run.
+              Every name here is a runner who said yes to the Stallion. Booked already? Add yours from My Run.
             </p>
           </div>
           <Suspense fallback={<p className="m-0 text-lg">Loading the wall…</p>}>

@@ -151,7 +151,7 @@ export function runnerEmail(b: PaidBooking) {
   const steps = nextSteps(b.pkg);
   const html = shell(
     `Booking ${b.ref} confirmed: ${what}, ${rupees(b.total)} paid.`,
-    `<h1 style="margin:0 0 12px;font-size:28px;line-height:1.15;color:#1e1146">You're in, ${esc(first)}. The stallion is waiting.</h1>
+    `<h1 style="margin:0 0 12px;font-size:28px;line-height:1.15;color:#1e1146">You're in, ${esc(first)}. The Stallion is waiting.</h1>
 <p style="margin:0 0 20px;font-size:16px;line-height:1.5;color:#3d3366">Your booking for <strong>${esc(what)}</strong> is confirmed and your payment of <strong>${rupees(b.total)}</strong> is received. Keep this email: it is your receipt.</p>
 <div style="background:#c6f432;color:#1e1146;padding:14px 16px;font-size:15px;margin:0 0 12px"><strong>Booking number: ${esc(b.ref)}</strong></div>${
       b.detailsDue && b.checkinUrl
@@ -166,7 +166,7 @@ export function runnerEmail(b: PaidBooking) {
 <p style="margin:0;font-size:13px;line-height:1.5;color:#6b5a99">${b.gstin ? "Your GST invoice will be made out to the company and GSTIN you gave us." : "Need a GST invoice in your company's name? Reply with your company name and GSTIN."} Tickets are non-refundable, as set out in our <a href="${site.url}/refund-policy" style="color:#3b1f8e">refund policy</a>.</p>`,
   );
   const text = [
-    `You're in, ${first}. The stallion is waiting.`,
+    `You're in, ${first}. The Stallion is waiting.`,
     "",
     `Your booking for ${what} is confirmed and your payment of ${rupees(b.total)} is received.`,
     "",

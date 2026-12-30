@@ -28,7 +28,7 @@ export function GET(request: Request) {
         <div style={{ display: "flex", fontSize: 30, letterSpacing: 8, color: "#f2b705" }}>STALLION MARATHON · CHAPTER I</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ display: "flex", fontSize: 118, lineHeight: 1, fontWeight: 700 }}>I&apos;m running</div>
-          <div style={{ display: "flex", fontSize: 118, lineHeight: 1, fontWeight: 700 }}>for the stallion.</div>
+          <div style={{ display: "flex", fontSize: 118, lineHeight: 1, fontWeight: 700 }}>for the Stallion.</div>
           <div style={{ display: "flex", marginTop: 20, fontSize: 34, letterSpacing: 3, color: "#c6f432" }}>{when}</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: 34 }}>

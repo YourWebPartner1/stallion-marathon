@@ -199,7 +199,7 @@ async function Status({ orderId }: { orderId: string }) {
   return (
     <>
       <ClearBookingDraft />
-      <Panel tone="good" label="Payment successful" title={`You're in, ${first}. The stallion is waiting.`}>
+      <Panel tone="good" label="Payment successful" title={`You're in, ${first}. The Stallion is waiting.`}>
         <TrackPurchase orderId={b.orderId} value={b.total} runType={b.pkg.chapter === "virtual" ? "virtual" : "race_day"} runners={b.runners?.length || 1} />
         <p className="m-0 max-w-2xl text-lg leading-[1.45] text-ink/80">
           Your booking is confirmed and we have received <strong>{rupees(b.total)}</strong>.
@@ -269,7 +269,7 @@ async function Status({ orderId }: { orderId: string }) {
             {/* eslint-disable-next-line @next/next/no-img-element -- a generated picture, served as is */}
             <img
               src={`/share-card?run=${race ? "race" : "virtual"}`}
-              alt="Share card: I'm running for the stallion"
+              alt="Share card: I'm running for the Stallion"
               width={1080}
               height={1080}
               loading="lazy"

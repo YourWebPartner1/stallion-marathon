@@ -624,18 +624,58 @@ input[type="number"]::-webkit-outer-spin-button {
   margin: 0;
 }
 
-/* Galloping horse (components/galloping-horse.tsx): legs swing and the body bobs only while the page scrolls. */
-@keyframes gallop-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-3deg); } }
-@keyframes gallop-leg-a { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(14deg); } }
-@keyframes gallop-leg-b { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(-8deg); } }
-.gallop { transition: left 120ms linear; }
-.gallop .leg-a, .gallop .leg-b { transform-box: fill-box; transform-origin: 0% 0%; }
-.gallop.is-moving svg { animation: gallop-bob 0.32s ease-in-out infinite; }
-.gallop.is-moving .leg-a { animation: gallop-leg-a 0.32s ease-in-out infinite; }
-.gallop.is-moving .leg-b { animation: gallop-leg-b 0.32s ease-in-out infinite; }
+/* Galloping horse (components/galloping-horse.tsx): ten pictures of one stride, side by side; they run only while the page scrolls. */
+@keyframes gallop-run { to { background-position-x: 111.111%; } }
+.gallop { transition: left 160ms linear; }
+.gallop-run {
+  display: block;
+  aspect-ratio: 240 / 175;
+  background: url("/hero/little-stallion.webp") 0 0 / 1000% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(30, 17, 70, 0.45));
+  animation: gallop-run 0.62s steps(10) infinite paused;
+}
+.gallop.is-moving .gallop-run { animation-play-state: running; }
+/* Sparkles round Categories in the menu (components/site-header.tsx): only size, turn and see-through change, so they cost next to nothing. */
+.sparkle { position: relative; text-shadow: 0 0 14px rgba(198, 244, 50, 0.55); }
+.sparkles { position: absolute; inset: 0; pointer-events: none; color: #c6f432; }
+#site-menu .sparkles { --k: 1.4; } /* bigger letters in the phone menu */
+.sparkles svg {
+  position: absolute;
+  --w: calc(var(--s) * var(--k, 1));
+  width: var(--w);
+  height: var(--w);
+  left: var(--x);
+  top: var(--y);
+  margin: calc(var(--w) / -2) 0 0 calc(var(--w) / -2);
+  overflow: visible;
+  animation: sparkle 2.4s ease-in-out var(--d) infinite both;
+  will-change: transform, opacity;
+}
+.sparkles svg:nth-child(1) { --x: -9px; --y: 30%; --s: 17px; --d: 0s; }
+.sparkles svg:nth-child(2) { --x: 24%; --y: 8%; --s: 12px; --d: 0.9s; }
+.sparkles svg:nth-child(3) { --x: 62%; --y: 4%; --s: 14px; --d: 1.5s; }
+.sparkles svg:nth-child(4) { --x: calc(100% + 8px); --y: 26%; --s: 20px; --d: 0.45s; }
+.sparkles svg:nth-child(5) { --x: 84%; --y: 90%; --s: 13px; --d: 1.95s; }
+.sparkles svg:nth-child(6) { --x: 14%; --y: 88%; --s: 12px; --d: 1.2s; }
+@keyframes sparkle {
+  0%, 70%, 100% { transform: scale(0) rotate(-30deg); opacity: 0; }
+  30% { transform: scale(1.15) rotate(20deg); opacity: 1; }
+  45% { transform: scale(0.8) rotate(35deg); opacity: 0.9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sparkles svg { animation: none; }
+}
+/* "Not sure? Pick my run" (components/run-finder.tsx) comes up over a dimmed page. */
+.finder { box-shadow: 0 30px 80px rgba(30, 17, 70, 0.5); }
+.finder::backdrop { background: rgba(30, 17, 70, 0.72); }
+.finder[open] { animation: finder-in 0.38s cubic-bezier(0.16, 1, 0.3, 1); }
+.finder[open]::backdrop { animation: finder-dim 0.3s ease-out; }
+@keyframes finder-in { from { opacity: 0; transform: translateY(28px) scale(0.96); } }
+@keyframes finder-dim { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .gallop { transition: none; }
-  .gallop.is-moving svg, .gallop.is-moving .leg-a, .gallop.is-moving .leg-b { animation: none; }
+  .gallop.is-moving .gallop-run { animation-play-state: paused; }
+  .finder[open], .finder[open]::backdrop { animation: none; }
 }
 
 /* Hero scene (components/hero-scene.tsx). The frame keeps one shape and shrinks with the
