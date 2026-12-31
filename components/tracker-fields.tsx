@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { ADULT_SIZES } from "@/lib/group";
-import { ADD_ON_PRICE, attendOptions, extraCount, maxExtras, needs, pickableWorkshops, picksRequired, raceDistances, type RunnerExtras } from "@/lib/package-logic";
+import { ADD_ON_PRICE, attendOptions, extraCount, heldProblem, heldWorkshops, maxExtras, needs, currentWorkshop, pickableWorkshops, picksRequired, raceDistances, type RunnerExtras } from "@/lib/package-logic";
 import type { Pkg } from "@/lib/packages";
 
 /**
@@ -10,7 +11,8 @@ import type { Pkg } from "@/lib/packages";
  */
 export function ExtraWorkshops({ pkg, value, onChange, prefix = "" }: { pkg: Pkg; value: unknown; onChange: (n: number) => void; prefix?: string }) {
   const n = needs(pkg);
-  const max = maxExtras(pkg);
+  // Not more than the workshops open now.
+  const max = Math.min(maxExtras(pkg), pickableWorkshops.length - heldWorkshops().length - (n.picks === "all" ? 0 : n.picks));
   if (!n.addOn || max < 1) return null;
   const count = extraCount(pkg, value);
   const free = n.picks === "all" ? 0 : n.picks;
@@ -39,6 +41,18 @@ export function ExtraWorkshops({ pkg, value, onChange, prefix = "" }: { pkg: Pkg
   );
 }
 
+/** For packages with every workshop: they stay included. */
+const allNote = () => (heldWorkshops().length ? ` ${heldWorkshops().join(", ")}: full details to be confirmed.` : "");
+
+/** A choice kept from before that cannot be booked now: said here, never taken away without a word. */
+function HeldNote({ text }: { text: string }) {
+  return text ? (
+    <p role="status" className="m-0 mt-3 border-l-4 border-[#b42318] pl-3 text-base font-semibold leading-[1.4]">
+      {text}
+    </p>
+  ) : null;
+}
+
 /**
  * The workshop list on the booking form (Maya, 25 December 2026: show the list
  * while booking, so runners can add workshops to a marathon package). The free
@@ -47,14 +61,17 @@ export function ExtraWorkshops({ pkg, value, onChange, prefix = "" }: { pkg: Pkg
  */
 export function WorkshopPicker({ pkg, value, onChange, seats }: { pkg: Pkg; value: RunnerExtras; onChange: (patch: Partial<RunnerExtras>) => void; seats: Record<string, number> | null }) {
   const n = needs(pkg);
+  // Phones: the long list opens with a tap, so Pay is not pushed far down.
+  const [open, setOpen] = useState(false);
   if (n.picks === "all")
-    return <p className="m-0 border border-[#3b1f8e]/25 px-4 py-3 text-base leading-[1.4] sm:col-span-2">All {pickableWorkshops.length} workshops are included with your package.</p>;
+    return <p className="m-0 border border-[#3b1f8e]/25 px-4 py-3 text-base leading-[1.4] sm:col-span-2">All {pickableWorkshops.length} workshops are included with your package.{allNote()}</p>;
   const free = n.picks;
   const limit = free + maxExtras(pkg);
   if (limit < 1) return null;
-  const chosen = value.workshops ?? [];
+  const chosen = (value.workshops ?? []).map(currentWorkshop);
   const set = (list: string[]) => onChange({ workshops: list, addOn: Math.max(0, list.length - free) });
   const extra = Math.max(0, chosen.length - free);
+  const held = heldWorkshops();
   return (
     <fieldset className="m-0 border-0 p-0 sm:col-span-2">
       <legend className="mb-1 p-0 text-lg font-bold">{n.addOn ? "Add workshops" : "Choose your free workshop"}</legend>
@@ -62,12 +79,25 @@ export function WorkshopPicker({ pkg, value, onChange, seats }: { pkg: Pkg; valu
         {free > 0 && `${free} free with your package. `}
         {n.addOn && `${free > 0 ? "Each extra one is" : "Each one is"} ₹${ADD_ON_PRICE} + GST.`}
       </p>
-      <div className="flex flex-wrap gap-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 border-2 border-[#3b1f8e] bg-white px-4 py-2 text-left text-base font-bold text-[#1e1146] sm:hidden"
+      >
+        {open ? "Close the list" : chosen.length ? "Change workshops" : `Choose workshops (${pickableWorkshops.length})`}
+        <svg aria-hidden viewBox="0 0 24 24" className={`size-6 shrink-0 text-[#3b1f8e] transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 9l7 7 7-7" />
+        </svg>
+      </button>
+      {!open && chosen.length > 0 && <p className="m-0 mt-2 text-base leading-[1.4] sm:hidden">{chosen.join(", ")}</p>}
+      <div className={`flex flex-wrap gap-2 max-sm:mt-3 max-sm:flex-col ${open ? "" : "max-sm:hidden"}`}>
         {pickableWorkshops.map((w) => {
           const at = chosen.indexOf(w);
           const on = at >= 0;
           const full = (seats?.[w] ?? 1) <= 0;
-          const disabled = !on && (full || (chosen.length >= limit && limit > 1));
+          const closed = held.includes(w);
+          const disabled = !on && (closed || full || (chosen.length >= limit && limit > 1));
           return (
             <label
               key={w}
@@ -83,7 +113,7 @@ export function WorkshopPicker({ pkg, value, onChange, seats }: { pkg: Pkg; valu
               />
               <span aria-hidden>{on ? "✓" : "+"}</span>
               {w}
-              {full && !on ? <span className="text-sm">(full)</span> : on && <span className="text-sm font-bold text-[#f2b705]">{at < free ? "Free" : `₹${ADD_ON_PRICE}`}</span>}
+              {closed ? <span className="text-sm">(not open yet)</span> : full && !on ? <span className="text-sm">(full)</span> : on && <span className="text-sm font-bold text-[#f2b705]">{at < free ? "Free" : `₹${ADD_ON_PRICE}`}</span>}
             </label>
           );
         })}
@@ -95,6 +125,7 @@ export function WorkshopPicker({ pkg, value, onChange, seats }: { pkg: Pkg; valu
             : "None added."
           : `${chosen.length} chosen${extra ? `: ₹${(extra * ADD_ON_PRICE).toLocaleString("en-IN")} + GST added` : ", free"}`}
       </p>
+      <HeldNote text={heldProblem(chosen)} />
     </fieldset>
   );
 }
@@ -114,6 +145,7 @@ export function TrackerFields({
   idPrefix = "",
   inputClass,
   lockAddOn = false,
+  kept,
 }: {
   pkg: Pkg;
   value: RunnerExtras;
@@ -125,10 +157,13 @@ export function TrackerFields({
   inputClass: string;
   /** The add-on was already decided and paid (the details page after a quick booking): hide its tick box. */
   lockAddOn?: boolean;
+  /** Workshops this booking already has: always allowed. */
+  kept?: string[];
 }) {
   const n = needs(pkg);
   const picks = picksRequired(pkg, value.addOn);
-  const chosen = value.workshops ?? [];
+  const held = heldWorkshops(kept, picks);
+  const chosen = (value.workshops ?? []).map(currentWorkshop);
   const label = "text-sm text-ink/70";
 
   return (
@@ -228,7 +263,7 @@ export function TrackerFields({
           </div>
         </fieldset>
       )}
-      {n.picks === "all" && <p className="m-0 text-sm text-ink/70 sm:col-span-2">{prefix}Includes every workshop, so there is nothing to choose.</p>}
+      {n.picks === "all" && <p className="m-0 text-sm text-ink/70 sm:col-span-2">{prefix}Includes every workshop, so there is nothing to choose.{allNote()}</p>}
       {picks > 0 && (
         <fieldset className="m-0 border-0 p-0 sm:col-span-2">
           <legend className={`${label} mb-2 p-0`}>
@@ -240,7 +275,8 @@ export function TrackerFields({
               const on = chosen.includes(w);
               const left = seats?.[w];
               const full = left !== undefined && left <= 0;
-              const disabled = !on && (full || chosen.length >= picks);
+              const closed = held.includes(w);
+              const disabled = !on && (closed || full || chosen.length >= picks);
               return (
                 <label key={w} className={`flex cursor-pointer items-start justify-between gap-3 p-3 text-sm ${on ? "bg-[#f2b705] text-[#1e1146]" : "bg-navy"} ${disabled ? "cursor-not-allowed opacity-50" : ""}`}>
                   <span className="flex items-start gap-2">
@@ -253,11 +289,12 @@ export function TrackerFields({
                     />
                     {w}
                   </span>
-                  <span className="shrink-0 text-xs opacity-70">{full ? "Full" : left !== undefined && left <= 10 ? `${left} left` : ""}</span>
+                  <span className="shrink-0 text-xs opacity-70">{closed ? "Not open yet" : full ? "Full" : left !== undefined && left <= 10 ? `${left} left` : ""}</span>
                 </label>
               );
             })}
           </div>
+          <HeldNote text={heldProblem(chosen, kept, picks)} />
           {/* Lets the form refuse to send until enough workshops are chosen, and name the field in the message. */}
           <label htmlFor={`${idPrefix}workshop-check`} className="sr-only">
             {prefix}Workshop choice

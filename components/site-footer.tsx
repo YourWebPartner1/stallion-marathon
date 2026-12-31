@@ -16,7 +16,6 @@ const quickLinks = [
   { href: "/schools", label: "Schools & Colleges" },
   { href: "/virtual-run", label: "Virtual Run" },
   { href: "/official-run", label: "Race Day" },
-  { href: "/prizes", label: "Prizes" },
   { href: "/volunteer", label: "Volunteers" },
   { href: "/sponsorship", label: "Sponsorship" },
   { href: "/my-run", label: "My Run (booked runners)" },

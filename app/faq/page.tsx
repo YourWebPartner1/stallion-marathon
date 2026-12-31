@@ -32,6 +32,7 @@ export default function FaqPage() {
           statement={["Everything you need to know", "before you lace up."]}
           aside={
             <CountLedger
+              phoneRows={false}
               count={String(total)}
               caption={`questions, in ${faqs.length} groups`}
               rows={faqs.map((g) => ({ label: g.group, value: String(g.items.length).padStart(2, "0") }))}

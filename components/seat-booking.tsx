@@ -4,7 +4,8 @@ import { btnPrimary, btnSecondary, Panel } from "@/components/booking-panel";
 import { site } from "@/lib/content";
 import { seatNext, seatRows, type SeatStatus } from "@/lib/seats";
 
-const AGAIN = "/book/workshops#choose";
+// "again" fills the form in again (components/register-form.tsx).
+const AGAIN = "/book/workshops?again=1#choose";
 
 /** The booking page for workshop seats: paid, still being confirmed, not completed, or refunded. */
 export function SeatBooking({ status }: { status: Exclude<SeatStatus, { state: "notfound" }> }) {

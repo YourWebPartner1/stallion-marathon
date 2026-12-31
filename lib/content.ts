@@ -64,7 +64,6 @@ export const pages = [
   "/volunteer",
   "/about",
   "/categories",
-  "/prizes",
   "/ngos",
   "/book",
   "/book/workshops",
@@ -107,22 +106,6 @@ export const booking = {
 export const hasBookMyShow = Boolean(booking.bookMyShowUrl);
 export const bookWhere = hasBookMyShow ? "on this website or on BookMyShow" : "on this website";
 export const bookingChannelsText = hasBookMyShow ? "Official website and BookMyShow" : "Official website";
-
-/**
- * Item #30 (28 November 2026): volunteer roles and when they are needed.
- * Race-day reporting time is confirmed once the flag-off time is set.
- */
-export const volunteerRoles = [
-  { label: "Route marshal", value: "Guide runners along the course and keep the route clear and safe.", note: "Race day, 14 March 2027" },
-  { label: "Water station", value: "Hand out water and refreshments, and keep the station tidy.", note: "Race day, 14 March 2027" },
-  { label: "Start and finish", value: "Help runners into their start waves, cheer them home and hand out finisher medals.", note: "Race day, 14 March 2027" },
-  { label: "Baggage and help desk", value: "Look after runners' bags and answer questions at the help desk.", note: "Race day, 14 March 2027" },
-  { label: "First-aid support", value: "Assist the medical team at aid points. Medical and first-aid training preferred.", note: "Race day, 14 March 2027" },
-  { label: "Kids' run helper", value: "Look after the Stud runners (under 12) and their parents at the start and finish.", note: "Race day, 14 March 2027" },
-  { label: "BIB and kit desk", value: "Hand out BIBs and race kits to runners before the race.", note: "In the days before race day" },
-  { label: "Workshops and schools", value: "Support workshop sessions and school visits with the Stallion team and partner NGOs.", note: "February to March 2027, weekends" },
-  { label: "Packing and dispatch", value: "Pack Virtual Run medals and goodie bags for delivery across India.", note: "February to March 2027" },
-];
 
 /** Volunteer perks, word for word from Maya's change brief (30 November 2026). */
 export const volunteerBenefits = [
@@ -204,7 +187,6 @@ export const nav = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
   { href: "/categories", label: "Categories" },
-  { href: "/prizes", label: "Prizes" },
   { href: "/workshops", label: "Workshops" },
   { href: "/ngos", label: "Participating NGOs" },
   { href: "/sponsorship", label: "Sponsorship" },
@@ -261,7 +243,7 @@ export const ngoPartnerDefaults: { name: string; logo: string; width: number; he
     width: 900,
     height: 623,
     url: null,
-    about: "Our newest NGO partner for wildlife. More about their work coming soon.",
+    about: "Our newest NGO partner for wildlife. Workshops: Butterflies and Us, and Birds with Merlin, after the Marathon.",
   },
 ];
 
@@ -555,7 +537,7 @@ export const signaturePackages: SignaturePackage[] = [
     groups: [
       {
         title: "VIP experience",
-        items: ["Private lounge access", "Flag-off host invitation", "Separate start", "Personal assistant", "Wake-up call"],
+        items: ["Private lounge access", "Flag-off host invitation", "Separate start", "Personal assistant", "Wake-up call", "All workshops"],
       },
       {
         title: "Network & impact",
@@ -596,10 +578,12 @@ export const raceFacts = [
   { label: "Organiser", value: site.organiser },
 ];
 
-export const officialWorkshopNote = "Workshops are held separately from race day. Race Day packages include one free workshop (Clydesdale two, Mustang all); each extra one is ₹200 + GST, added when you book.";
+export const officialWorkshopNote = "Workshops are held separately from race day. Race Day packages include one free workshop (Clydesdale two, Mustang and Black Stallion all); each extra one is ₹200 + GST, added when you book.";
 
 export type Workshop = {
   id: string;
+  /** When it is held for runners, once known. */
+  when?: string;
   title: string;
   body: string;
   /** The partner NGO that runs it, when one does (item #7). */
@@ -643,8 +627,8 @@ export const workshops: Workshop[] = [
   { id: "w01", phase: "before", title: "How to Run", body: "Pace, breathing and form for your first or fastest run." },
   { id: "w02", phase: "before", title: "How to Golf", body: "A calm, skilful game you can take up at any age." },
   { id: "w03", phase: "before", title: "Diet for a Working Day", body: "Eat for energy when you sit at a desk all day." },
-  { id: "w18", phase: "after", title: "Butterflies and Us", body: "A guided walk among butterflies and their habitats.", by: "WildTales Foundation" },
-  { id: "w19", phase: "after", title: "Birds with Merlin", body: "Identify birds by sight and sound with Merlin Bird ID.", by: "WildTales Foundation" },
+  { id: "w18", phase: "after", title: "Butterflies and Us", body: "A guided walk among butterflies and their habitats.", by: "WildTales Foundation", when: "15–21 March, 7–9 am or 9–11 am" },
+  { id: "w19", phase: "after", title: "Birds with Merlin", body: "Identify birds by sight and sound with Merlin Bird ID.", by: "WildTales Foundation", when: "15–21 March, 4–6 pm" },
   { id: "w13", phase: "before", title: "Snake Awareness Programme", body: "The different kinds of snakes and the habitats they live in.", by: "Kacche Raaste Nature Awareness Center" },
   { id: "w14", phase: "before", title: "Reptile Interaction", body: "How reptiles react and where they live, from the largest plant-eating lizard to desert lizards.", by: "Kacche Raaste Nature Awareness Center" },
   { id: "w15", phase: "after", title: "Heart Health", body: "Simple habits that look after your heart." },
@@ -656,17 +640,21 @@ export const workshops: Workshop[] = [
   { id: "w10", phase: "after", title: "How to Pitch and Sell", body: "Say what you do so people want it." },
   { id: "w20", phase: "after", title: "Personal Hygiene", body: "Everyday habits that keep you and the people around you well." },
   { id: "w21", phase: "after", title: "Save the Sparrow", body: "Why sparrows need our help, and what you can do.", by: "Animal Warriors Conservation Society" },
-  { id: "w22", phase: "after", title: "How to Meditate", body: "A simple way to sit, breathe and settle your mind." },
+  { id: "w22", phase: "after", title: "Meditation", body: "A simple way to sit, breathe and settle your mind.", when: "Date and time by email" },
   { id: "w05", phase: "after", title: "Self-Defence", body: "Practical moves and awareness to stay safe." },
   { id: "w23", phase: "after", title: "How to Make Your LinkedIn Profile", body: "Build a profile that shows what you can do." },
   { id: "w24", phase: "after", title: "How to Communicate Effectively", body: "Speak and write so people understand you." },
   { id: "w04", phase: "after", title: "Physical Wellbeing", body: "Recover well and keep your body moving." },
+  // Maya, 31 December 2026: four more. No dates or teachers yet.
+  { id: "w25", phase: "after", title: "Prediabetic Awareness", body: "What prediabetes is, and what to ask your doctor.", when: "Date and time by email" },
+  { id: "w26", phase: "after", title: "Bone Health", body: "Everyday habits that look after your bones.", when: "Date and time by email" },
+  { id: "w27", phase: "after", title: "Yoga", body: "A yoga session for body and mind.", when: "Date and time by email" },
 ];
 
 /** The same workshops by subject, so the Workshops page is quick to look through (Maya, 30 December 2026: "too much text"). */
 export const workshopGroups = [
-  { title: "Move", ids: ["w01", "w02", "w05", "w04"] },
-  { title: "Feel good", ids: ["w03", "w15", "w16", "w08", "w22", "w20"] },
+  { title: "Move", ids: ["w01", "w02", "w05", "w04", "w27"] },
+  { title: "Feel good", ids: ["w03", "w15", "w16", "w25", "w26", "w08", "w22", "w20"] },
   { title: "Animals and nature", ids: ["w13", "w14", "w21", "w18", "w19"] },
   { title: "Work and learning", ids: ["w17", "w06", "w07", "w10", "w23", "w24"] },
 ].map((g) => ({ title: g.title, items: g.ids.map((id) => workshops.find((w) => w.id === id)!) }));
@@ -743,7 +731,7 @@ export const faqDefaults: FaqGroup[] = [
       },
       {
         q: "Are workshops held on race day?",
-        a: "No. Workshops are held separately from race day. Standard and Premium include one free workshop, Clydesdale two and Mustang all; Basic has none. Each extra workshop is ₹200 + GST, chosen from the list when you book. Virtual Run runners get one free workshop and can join it online or in person.",
+        a: "No. Workshops are held separately from race day. Standard and Premium include one free workshop, Clydesdale two, Mustang and Black Stallion all; Basic has none. Each extra workshop is ₹200 + GST, chosen from the list when you book. Virtual Run runners get one free workshop and can join it online or in person.",
       },
     ],
   },
@@ -791,4 +779,4 @@ export const workshopCount = {
 
 /** A small number in words, for sentences ("Fourteen free sessions"). */
 export const numberWord = (n: number) =>
-  ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one"][n] ?? String(n);
+  ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one", "Twenty-two", "Twenty-three", "Twenty-four", "Twenty-five"][n] ?? String(n);

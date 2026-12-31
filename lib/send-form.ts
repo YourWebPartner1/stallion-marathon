@@ -2,7 +2,7 @@ import { track } from "@/lib/analytics";
 import { site } from "@/lib/content";
 
 export type FormKind = "volunteer" | "school" | "workshop" | "adoption" | "sponsor";
-export type FormResult = { via: "email"; inbox: string } | { via: "whatsapp"; link: string };
+export type FormResult = { via: "email"; inbox: string } | { via: "whatsapp"; link: string } | { via: "refused"; error: string };
 
 /**
  * Sends a form's answers to its team inbox (/api/forms). If email can't be sent
@@ -19,8 +19,10 @@ export async function sendForm(kind: FormKind, heading: string, lines: [string, 
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ kind, lines, website }),
     });
-    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; inbox?: string };
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; inbox?: string; error?: string };
     if (res.ok && data.ok && data.inbox) return { via: "email", inbox: data.inbox };
+    // Cannot be booked: say so, instead of sending it by WhatsApp.
+    if (res.status === 409 && data.error) return { via: "refused", error: data.error };
   } catch {
     // fall through to WhatsApp
   }

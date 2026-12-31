@@ -93,7 +93,7 @@ export default function AboutPage() {
             <li
               key={p.id}
               id={p.id}
-              className="group relative isolate flex scroll-mt-24 min-h-[clamp(420px,30vw,560px)] flex-col overflow-hidden bg-navy p-6 text-ink transition-colors duration-[250ms] [transition-delay:120ms] [container-type:inline-size] hover:text-[#f2b705]"
+              className="group relative isolate flex scroll-mt-24 min-h-[clamp(420px,30vw,560px)] max-sm:min-h-0 flex-col overflow-hidden bg-navy p-6 text-ink transition-colors duration-[250ms] [transition-delay:120ms] [container-type:inline-size] hover:text-[#f2b705]"
             >
               {PAINT.map((color, j) => (
                 <span
@@ -103,13 +103,13 @@ export default function AboutPage() {
                   style={{ background: color, "--in": `${j * 70}ms`, "--out": `${(3 - j) * 70}ms` } as CSSProperties}
                 />
               ))}
-              <span className="label opacity-60">Cause {String(i + 1).padStart(2, "0")}</span>
-              <span aria-hidden className="caps grid flex-1 place-items-center text-[44cqw] leading-none">
+              <span className="label opacity-60 max-sm:hidden">Cause {String(i + 1).padStart(2, "0")}</span>
+              <span aria-hidden className="caps grid flex-1 place-items-center text-[44cqw] leading-none max-sm:hidden">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="display m-0 text-[clamp(26px,2.1vw,40px)] leading-[1.05] tracking-[-0.015em]">{p.title}</h3>
               <span aria-hidden className="mt-4 block h-px w-10 bg-current opacity-60" />
-              <p className="m-0 mt-4 text-sm leading-[1.45] opacity-75">{p.body}</p>
+              <p className="m-0 mt-4 text-sm leading-[1.45] opacity-75 max-sm:text-base">{p.body}</p>
               {p.partner && <p className="m-0 mt-3 text-sm leading-[1.35]">With {p.partner}</p>}
             </li>
           ))}

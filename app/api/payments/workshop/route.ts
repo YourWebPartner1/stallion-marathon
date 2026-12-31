@@ -1,4 +1,4 @@
-import { publicWorkshops, seatPrice } from "@/lib/book-slots";
+import { needsSlot, publicWorkshops, seatPrice, sessionsFor, slotted, slotTimes } from "@/lib/book-slots";
 import { cashfree, cashfreeKeys, type CashfreeOrder } from "@/lib/cashfree";
 import { site } from "@/lib/content";
 import { reportError } from "@/lib/monitor";
@@ -37,21 +37,24 @@ export async function POST(request: Request) {
   const people = Number(body.people);
   const phone = text("phone", 20).replace(/\D/g, "").slice(-10);
   if (!workshops.length || workshops.length !== chosen.length) return bad("Please choose at least one workshop.");
-  if (!publicWorkshops.febDays.includes(text("day"))) return bad("Please choose a day.");
-  if (!publicWorkshops.febSlots.includes(text("time"))) return bad("Please choose a time.");
+  // The February workshops have days and times to choose from; Butterflies and Us has times.
+  if (needsSlot(workshops) && !publicWorkshops.febDays.includes(text("day"))) return bad("Please choose a day.");
+  if (needsSlot(workshops) && !publicWorkshops.febSlots.includes(text("time"))) return bad("Please choose a time.");
+  if (workshops.includes(slotted.title) && !slotTimes.includes(text("slot"))) return bad(`Please choose a time for ${slotted.title}.`);
   if (!Number.isInteger(people) || people < 1 || people > publicWorkshops.peopleMax) return bad(`Please book for 1 to ${publicWorkshops.peopleMax} people.`);
   if (text("name").length < 2) return bad("Please enter your name.");
   if (phone.length !== 10) return bad("Please enter a 10-digit mobile number.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text("email"))) return bad("Please enter a valid email address.");
 
+  const sessions = sessionsFor(workshops, text("day"), text("time"), text("slot"));
   const cost = seatPrice(workshops.length, people);
   const { ref, orderId } = newSeatOrder();
   const origin = from.startsWith("https://") ? from : "";
   const live = from === new URL(site.url).origin;
   try {
-    const problem = await seatsProblem(workshops, text("day"), text("time"), people);
+    const problem = await seatsProblem(sessions, people);
     if (problem) return bad(problem, 409);
-    await saveSeat({ orderId, ref, status: "started", at: new Date().toISOString(), workshops, day: text("day"), time: text("time"), people, name: text("name", 100), phone, email: text("email", 100), ...cost });
+    await saveSeat({ orderId, ref, status: "started", at: new Date().toISOString(), workshops, day: sessions[0].day, time: sessions[0].time, sessions, people, name: text("name", 100), phone, email: text("email", 100), ...cost });
     const order = await cashfree<CashfreeOrder>("/orders", {
       method: "POST",
       body: {
@@ -62,7 +65,7 @@ export async function POST(request: Request) {
         order_meta: origin ? { return_url: `${origin}/booking?order=${orderId}`, ...(live ? { notify_url: `${origin}/api/payments/webhook` } : {}) } : undefined,
         order_expiry_time: new Date(Date.now() + EXPIRY_MINUTES * 60_000).toISOString(),
         order_note: `Stallion Marathon ${ref}: workshops, ${people} people`,
-        order_tags: { ref, kind: "workshops", workshops: workshops.join(", ").slice(0, 255), when: `${text("day")}, ${text("time")}`, people: String(people) },
+        order_tags: { ref, kind: "workshops", workshops: workshops.join(", ").slice(0, 255), when: [...new Set(sessions.map((s) => `${s.day}, ${s.time}`))].join("; ").slice(0, 255), people: String(people) },
       },
     });
     if (!order.payment_session_id) throw new Error("no payment_session_id");

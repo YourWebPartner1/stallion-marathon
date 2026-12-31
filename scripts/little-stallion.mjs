@@ -1,8 +1,10 @@
 /**
  * The little stallion that runs along the foot of the inner pages (components/galloping-horse.tsx):
- * one stride of the hero's stallion and rider (lib/hero-run.ts), drawn small, frame beside frame.
+ * one stride of the hero's stallion and rider (lib/hero-run.ts), drawn small, 24 pictures in 6 columns and 4 rows.
  *
- *   node scripts/little-stallion.mjs      after scripts/hero-pack.mjs; writes public/hero/little-stallion.webp
+ *   node scripts/little-stallion.mjs      after scripts/hero-pack.mjs; writes public/hero/little-stallion-run.webp
+ * The picture on the site was made with the stallion of 30 December 2026 (lib/hero-run.ts, lib/hero-pack.json,
+ * public/hero/pack-layers.webp), which is newer than those files here; a run with these ones draws an older horse.
  */
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
@@ -17,9 +19,9 @@ const { gait, hold, flow, body, flex, restOf } = await import("../lib/hero-run.t
 const { pieces } = JSON.parse(readFileSync("lib/hero-pack.json", "utf8"));
 const { data: art, info } = await sharp("public/hero/pack-layers.webp").ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 
-const FRAMES = 10, BEAT = 9.2, STRIDE = (2 * Math.PI) / BEAT, PARTS = ["horseHind", "~horseShin", "~horseNear", "horse", "horseShin", "horseNear"];
+const FRAMES = 24, COLS = 6, BEAT = 9.2, STRIDE = (2 * Math.PI) / BEAT, PARTS = ["horseHind", "~horseShin", "~horseNear", "horse", "horseShin", "horseNear"];
 // The part of the logo's picture he runs in, and how large he is drawn before the frames are made small.
-const VIEW = [985, 500, 1085, 790], S = 0.6, W = Math.round(VIEW[2] * S), H = Math.round(VIEW[3] * S), OUT = 240, NET = 12;
+const VIEW = [965, 516, 1120, 840], S = 0.6, W = Math.round(VIEW[2] * S), H = Math.round(VIEW[3] * S), OUT = 256, NET = 12;
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 const step = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 
@@ -92,9 +94,16 @@ async function frame(t) {
 
 const all = [];
 for (let i = 0; i < FRAMES; i++) all.push(await frame((i / FRAMES) * STRIDE));
-const h = all[0].info.height;
-const done = await sharp({ create: { width: OUT * FRAMES, height: h, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-  .composite(all.map((f, i) => ({ input: f.data, left: i * OUT, top: 0 })))
-  .webp({ quality: 76, alphaQuality: 80, smartSubsample: true })
-  .toFile("public/hero/little-stallion.webp");
-console.log(`${FRAMES} frames of ${OUT} x ${h}, ${Math.round(done.size / 1024)} KB`);
+const h = all[0].info.height, clear = { r: 0, g: 0, b: 0, alpha: 0 };
+// The soft shadow is part of the picture, so the browser has no filter to work out while he runs.
+const shaded = await Promise.all(all.map(async ({ data }) => {
+  const alpha = await sharp(data).extractChannel(3).blur(1.4).linear(0.45, 0).raw().toBuffer();
+  const under = Buffer.alloc(OUT * h * 4);
+  for (let y = 2; y < h; y++) for (let x = 0; x < OUT; x++) under.set([30, 17, 70, alpha[(y - 2) * OUT + x]], (y * OUT + x) * 4);
+  return sharp(under, { raw: { width: OUT, height: h, channels: 4 } }).composite([{ input: data }]).png().toBuffer();
+}));
+const done = await sharp({ create: { width: OUT * COLS, height: (h * FRAMES) / COLS, channels: 4, background: clear } })
+  .composite(shaded.map((input, i) => ({ input, left: (i % COLS) * OUT, top: Math.floor(i / COLS) * h })))
+  .webp({ quality: 66, alphaQuality: 70, smartSubsample: true, effort: 6 })
+  .toFile("public/hero/little-stallion-run.webp");
+console.log(`${FRAMES} pictures of ${OUT} x ${h}, ${Math.round(done.size / 1024)} KB`);

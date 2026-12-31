@@ -23,7 +23,7 @@ import {
   type ExtraRunner,
 } from "@/lib/group";
 import { packages, pkgFromQuery, priceOf, queryForPkg, runFromQuery, type Pkg } from "@/lib/packages";
-import { ADD_ON_PRICE, needs, picksRequired, type RunnerExtras } from "@/lib/package-logic";
+import { heldProblem, ADD_ON_PRICE, needs, picksRequired, type RunnerExtras } from "@/lib/package-logic";
 import { TrackerFields, WorkshopPicker } from "@/components/tracker-fields";
 import { track } from "@/lib/analytics";
 
@@ -517,6 +517,20 @@ export function BookingForm() {
     } catch {}
   }, [pkgId]);
 
+  // Back to this page, kept whole by the browser, after paying: the booking page has forgotten the saved
+  // details, so load it again, empty, for the next booking.
+  const paying = useRef(false);
+  useEffect(() => {
+    const shown = (e: PageTransitionEvent) => {
+      if (!e.persisted || !paying.current) return;
+      try {
+        if (!sessionStorage.getItem(DRAFT)) window.location.reload();
+      } catch {}
+    };
+    window.addEventListener("pageshow", shown);
+    return () => window.removeEventListener("pageshow", shown);
+  }, []);
+
   // Hidden packages (the ₹1 payment test) appear only when chosen through their link.
   const list = packages.filter((p) => p.chapter === activeChapter && (!p.hidden || p.id === pkgId));
   const groups = [...new Set(list.map((p) => p.group))].map((g) => ({
@@ -651,6 +665,7 @@ export function BookingForm() {
           coupon: coupon?.rule.code ?? "",
         }),
       );
+      paying.current = true;
     } catch {}
     try {
       const res = await fetch("/api/payments/order", {
@@ -814,6 +829,9 @@ export function BookingForm() {
     const get = (k: string) => String(data.get(k) ?? "").trim();
     // Spam trap filled in: a bot, not a runner. Do nothing.
     if (get("website")) return;
+    // A workshop that is not open yet (kept from an earlier try): said here, nothing is sent, the details stay.
+    const held = [mainX, ...extras].map((x) => heldProblem(x.workshops)).find(Boolean);
+    if (held) return setError(held);
     const ref = makeRef();
     const submitter = (e.nativeEvent as SubmitEvent)
       .submitter as HTMLButtonElement | null;
@@ -1265,7 +1283,7 @@ export function BookingForm() {
                         </select>
                       </Field>
                     )}
-                    <WorkshopPicker pkg={pkg} value={mainX} onChange={(patch) => setMainX((m) => ({ ...m, ...patch }))} seats={seats} />
+                    <WorkshopPicker pkg={pkg} value={mainX} onChange={(patch) => { setError(""); setMainX((m) => ({ ...m, ...patch })); }} seats={seats} />
                     <p className="m-0 border-l-4 border-[#f2b705] bg-[#3b1f8e]/[0.06] px-4 py-3 text-base leading-[1.45] sm:col-span-2">
                       That&rsquo;s all for now. We&rsquo;ll need the rest of your details at web check-in
                       {pkg.kid ? " (your child's date of birth and an emergency contact)" : " (date of birth, emergency contact"}

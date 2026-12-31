@@ -20,20 +20,39 @@ export type BookSlot = {
   about: { title?: string; text?: string[]; list?: string[] }[];
 };
 
+/** Shown until the team gives the time. */
+export const TIME_TBC = "Time to be confirmed";
+
+/** A workshop anyone can book. With its own `day` it is held on that day only, at `time` or at one of `times`, chosen by the visitor. Without a day, the visitor chooses a February day and time. */
+export type PublicWorkshop = { title: string; day?: string; time?: string; times?: string[] };
+
 /**
- * Public workshops, for people who are not running: 1 to 7 February only. Maya, 30 December 2026: the
- * January birds and butterflies with WildTales are taken out; they will be after the marathon.
+ * Maya, 31 December 2026 (her last answers): WildTales for everyone is on 20 March only, Butterflies at 7-9
+ * and 9-11 am and Birds at 4-6 pm. Save the Sparrow is on 15 March; its time is still to come, and it opens
+ * for booking when `time` is set here. No Paw Memories workshop.
  */
+const publicList: PublicWorkshop[] = [
+  { title: "Snake Awareness Programme" },
+  { title: "Reptile Interaction" },
+  { title: "Butterflies and Us", day: "20 March", times: ["7–9 am", "9–11 am"] },
+  { title: "Birds with Merlin", day: "20 March", time: "4–6 pm" },
+  { title: "Save the Sparrow", day: "15 March", time: TIME_TBC },
+];
+
+/** Public workshops, for people who are not running: 1 to 7 February, then March. */
 export const publicWorkshops = {
+  /** The snake and reptile week. */
   dates: "1–7 February 2027",
+  marchDates: "15 and 20 March 2027",
+  /** Confirmed by Maya, 31 December 2026. */
+  marchYear: 2027,
   /** Maya, 25 December 2026: for people who are not running, the first is 299 and each extra one 200. */
   first: 299,
   extra: 200,
   price: "₹299 + GST",
   extraPrice: "₹200 + GST",
-  batch: "30 to 100 people in each batch",
-  /** Seats in one workshop at one time, and the most people in one online booking. */
-  batchMax: 100,
+  /** Seats in one workshop at one time (Maya, 31 December 2026: 60 for everyone, 100 for runners), and the most people in one online booking. */
+  batchMax: 60,
   peopleMax: 20,
   /** Maya, 25 December 2026: Kacche Raaste, three slots a day, 90 minutes each. */
   febBy: "Kacche Raaste Nature Awareness Center",
@@ -41,10 +60,34 @@ export const publicWorkshops = {
   febSlots: ["Morning", "Afternoon", "Evening"],
   febLength: "90 minutes",
   where: "Lemerian Workin Café, with some at T‑Hub, Hyderabad",
-  /** Maya, 25 December 2026: Paw Memories holds one that week, and we confirm once someone books. */
-  paw: "Paw Memories workshop",
-  list: ["Snake Awareness Programme", "Reptile Interaction", "Paw Memories workshop"],
+  all: publicList,
+  list: publicList.map((w) => w.title),
 };
+
+/** Shown with a workshop that cannot be booked yet. */
+export const NOT_OPEN = "Booking is not open yet";
+/** A workshop opens for booking, for everyone and for runners, once its time is known. */
+export const bookable = (w: PublicWorkshop) => w.time !== TIME_TBC;
+export const bookableTitles = () => publicList.filter(bookable).map((w) => w.title);
+/** "3 February 2027" */
+export const withYear = (day: string) => `${day} ${day.endsWith("February") ? 2027 : publicWorkshops.marchYear}`;
+
+/** One booked workshop with its day and time. */
+export type Session = { workshop: string; day: string; time: string };
+
+/** True when a chosen workshop needs a February day and time from the visitor. */
+export const needsSlot = (chosen: string[]) => publicList.some((w) => !w.day && chosen.includes(w.title));
+
+/** The workshop held at more than one time on its own day: the visitor chooses one. */
+export const slotted = publicList.find((w) => w.times)!;
+export const slotTimes = slotted.times!;
+
+/** Each chosen workshop with its day and time: its own, or the ones the visitor chose (`slot`: the time of the workshop above). */
+export const sessionsFor = (chosen: string[], day: string, time: string, slot: string): Session[] =>
+  publicList.filter((w) => chosen.includes(w.title)).map((w) => ({ workshop: w.title, day: w.day ?? day, time: w.times ? slot : w.day ? (w.time ?? TIME_TBC) : time }));
+
+/** "20 March, 4–6 pm" */
+export const dayAndTime = (w: { day?: string; time?: string; times?: string[] }) => [w.day, w.times ? w.times.join(" or ") : w.time === TIME_TBC ? "time to be confirmed" : w.time].filter(Boolean).join(", ");
 
 /** Price, GST and total in rupees, worked out the same way on the page and the server. */
 export function seatPrice(workshops: number, people: number) {
@@ -58,18 +101,19 @@ export const bookSlots: BookSlot[] = [
     id: "workshops",
     title: "Workshops for everyone",
     who: "No race booking needed",
-    date: publicWorkshops.dates,
-    line: "Meet snakes and reptiles, or join the Paw Memories workshop.",
+    date: "1–7 February, 15 and 20 March",
+    line: "Meet snakes and reptiles in February. Birds, butterflies and sparrows in March.",
     button: "See workshops",
     highlights: [
-      { label: "When", value: publicWorkshops.dates },
-      { label: "How long", value: `${publicWorkshops.febLength} each` },
+      { label: "When", value: `${publicWorkshops.dates}, then ${publicWorkshops.marchDates}` },
+      { label: "How long", value: `${publicWorkshops.febLength} each in February` },
       { label: "Price", value: `${publicWorkshops.price} for the first, ${publicWorkshops.extraPrice} for each extra one` },
-      { label: "Where", value: publicWorkshops.where },
+      { label: "Where", value: `February: ${publicWorkshops.where}. March: outdoors, we will email you the place.` },
     ],
     about: [
-      { title: "Snakes and reptiles", text: [`By ${publicWorkshops.febBy}. Morning, afternoon or evening.`] },
-      { title: "Paw Memories", text: ["By a pet cremation service in Hyderabad. Book your seat and we will send you a confirmation."] },
+      { title: "Snakes and reptiles, 1–7 February", text: [`By ${publicWorkshops.febBy}. Morning, afternoon or evening.`] },
+      { title: "Butterflies and birds, 20 March", text: ["With Sohail Madan, WildTales Foundation. Butterflies and Us at 7–9 am or 9–11 am. Birds with Merlin at 4–6 pm. Outdoors."] },
+      { title: "Save the Sparrow, 15 March", text: ["By Animal Warriors Conservation Society. Outdoors. We will tell you the time."] },
     ],
   },
   {

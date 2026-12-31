@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ButtonLink } from "@/components/button-link";
 import { VetScene } from "@/components/vet-scene";
 import { PawMemories } from "@/components/paw-memories";
+import { WalkPhotosCard } from "@/components/workshop-photos";
 import { bookHref, causes, ngoPartners } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -23,11 +24,14 @@ export default function NgosPage() {
             partners.
           </p>
         </div>
-        <ul className="m-0 grid list-none gap-5 p-0 lg:grid-cols-3">
+        <ul className="m-0 grid list-none gap-5 p-0 lg:grid-cols-2">
           {ngoPartners.map((n) => {
             const cause = causes.find((c) => c.partner === n.name);
+            // WildTales has photos (Maya, 31 December 2026), so its card takes the full width.
+            const photos = n.name === "WildTales Foundation";
             return (
-              <li key={n.name} className="flex flex-col border border-[#3b1f8e]/30 bg-white text-[#1e1146]">
+              <li key={n.name} className={`flex flex-col border border-[#3b1f8e]/30 bg-white text-[#1e1146] ${photos ? "lg:col-span-2 lg:grid lg:grid-cols-3" : ""}`}>
+                <div className={photos ? "flex flex-col" : "contents"}>
                 {/* The logos are drawn for dark backgrounds. */}
                 <div className="flex h-[200px] items-center justify-center bg-[#3b1f8e] p-6">
                   <Image src={n.logo} alt="" width={n.width} height={n.height} sizes="340px" className="max-h-full w-auto max-w-full object-contain" />
@@ -42,6 +46,12 @@ export default function NgosPage() {
                     </a>
                   )}
                 </div>
+                </div>
+                {photos && (
+                  <div className="p-6 pt-0 lg:col-span-2 lg:pt-6">
+                    <WalkPhotosCard />
+                  </div>
+                )}
               </li>
             );
           })}

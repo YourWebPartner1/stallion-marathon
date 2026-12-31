@@ -60,6 +60,8 @@ const nextConfig: NextConfig = {
         destination: "/book/details",
         permanent: false,
       })),
+      // Maya, 31 December 2026: no prize money line or page for now. Remove this line to bring the page back.
+      { source: "/prizes", destination: "/official-run", permanent: false },
       { source: "/runners", destination: "/categories", permanent: false },
       { source: "/giving-back", destination: "/about", permanent: false },
       // Volunteers live at /volunteer (Maya, 5 December 2026: "Volunteers" everywhere, not

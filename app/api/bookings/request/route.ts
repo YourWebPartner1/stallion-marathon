@@ -6,7 +6,7 @@ import { site } from "@/lib/content";
 import { reportError } from "@/lib/monitor";
 import { checkCoupon } from "@/lib/coupon-check";
 import { extraProblem, groupPrice, MAX_RUNNERS, type ExtraRunner } from "@/lib/group";
-import { needs, pickableWorkshops, readRunnerExtras, relevantExtras } from "@/lib/package-logic";
+import { newPicksProblem, needs, pickableWorkshops, readRunnerExtras, relevantExtras } from "@/lib/package-logic";
 import { priceOf } from "@/lib/packages";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { getSchool, saveBooking } from "@/lib/store";
@@ -59,6 +59,11 @@ export async function POST(request: Request) {
   const rawX = Array.isArray(body.extras) ? (body.extras as Record<string, unknown>[]) : [];
   const runnerPkgs = pkgIds.map((id) => priceOf(id)!.pkg);
   const runnerExtras = [readRunnerExtras(body), ...extras.map((_, i) => readRunnerExtras(rawX[i] ?? {}))].map((x, i) => relevantExtras(runnerPkgs[i], x));
+  // Workshops not open for booking yet: the same rule as for online payment.
+  for (const [i, p] of runnerPkgs.entries()) {
+    const held = newPicksProblem(p, { ...runnerExtras[i], workshops: readRunnerExtras(i ? (rawX[i - 1] ?? {}) : body).workshops });
+    if (held) return Response.json({ error: i ? `Runner ${i + 1}: ${held}` : held }, { status: 409 });
+  }
   const lines = groupPrice(pkgIds, rule, runnerExtras.map((x) => x.addOn))!.lines;
   const fields = (i: number) => ({ ...runnerExtras[i], workshops: needs(runnerPkgs[i]).picks === "all" ? [...pickableWorkshops] : runnerExtras[i].workshops });
   const vip = needs(price.pkg).application;

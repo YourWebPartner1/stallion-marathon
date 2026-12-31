@@ -6,8 +6,9 @@ import { OfficialPackages, RacePanel } from "@/components/official-run";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { Roll } from "@/components/roll";
 import { StartLineArt } from "@/components/start-line-art";
-import { TBA, raceTime, venue, workshopCount, bookingChannelsText, studPackages, officialDistancePrices, signaturePackages } from "@/lib/content";
+import { TBA, raceTime, venue, workshopCount, bookingChannelsText, studPackages, officialDistancePrices, officialWorkshopNote, priceNote, signaturePackages } from "@/lib/content";
 import { ChessKnight } from "@/components/chess-knight";
+import { PhonePackages } from "@/components/package-cards";
 import { PriceStrip } from "@/components/price-strip";
 
 export const metadata: Metadata = {
@@ -45,6 +46,8 @@ export default function OfficialRunPage() {
             />
           }
         />
+        <PhonePackages run="race" title="Race Day packages" note={`${officialWorkshopNote} ${priceNote ?? ""}`} />
+        <div className="max-sm:hidden">
         <PriceStrip
           title="Race Day prices at a glance"
           note="Prices exclude GST. Tap a price to book it; Black Stallion VIP is by application."
@@ -56,6 +59,7 @@ export default function OfficialRunPage() {
             ...signaturePackages.map((p) => ({ label: p.name, sub: p.id === "black-stallion-vip" ? "By application" : "All-inclusive", price: inr(p.price), href: `/book/details?pkg=${p.id}#booking`, cta: p.id === "black-stallion-vip" ? "Apply" : undefined })),
           ]}
         />
+        </div>
         {/* Intro copy, word for word from the content document. */}
         <div className="grid gap-y-6 border-y border-ink py-14 lg:grid-cols-12 lg:gap-x-6">
           <p className="m-0 text-sm text-ink/60 lg:col-span-3">Chapter I · Race Day</p>
@@ -94,7 +98,7 @@ export default function OfficialRunPage() {
         </div>
       </section>
 
-      <section id="packages" aria-label="Race categories and packages" className="scroll-mt-32 px-[max(20px,2.78vw)] py-16">
+      <section id="packages" aria-label="Race categories and packages" className="max-sm:hidden scroll-mt-32 px-[max(20px,2.78vw)] py-16">
         <OfficialPackages />
       </section>
 
@@ -125,10 +129,9 @@ export default function OfficialRunPage() {
         <h2 id="more-title" className="display m-0 mb-10 border-b border-ink pb-10 text-[clamp(40px,3.99vw,76px)] leading-none tracking-[-0.02em]">
           More than a morning
         </h2>
-        <div className="grid gap-px bg-[#3b1f8e] p-px lg:grid-cols-3">
+        <div className="grid gap-px bg-[#3b1f8e] p-px lg:grid-cols-2">
           {[
             { label: "Free sessions", mark: String(workshopCount.total), title: "Workshops", meta: ["Before and after the run"], href: "/workshops" },
-            { label: "First, second, third", mark: "1·2·3", title: "Prizes", meta: ["Every distance, men and women"], href: "/prizes" },
             { label: "A share of profits", mark: "NGO", title: "Participating NGOs", meta: ["Supporting NGOs doing good work"], href: "/ngos" },
           ].map((c) => (
             <article key={c.title} className="flex">

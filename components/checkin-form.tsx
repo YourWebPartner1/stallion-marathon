@@ -147,7 +147,7 @@ export function CheckinForm({ order, token, pkgId, runner, addOn, workshops, tsh
             </Field>
           </>
         )}
-        <TrackerFields pkg={pkg} value={extras} onChange={(patch) => setExtras((m) => ({ ...m, ...patch }))} seats={seats} inputClass={input} lockAddOn />
+        <TrackerFields pkg={pkg} value={extras} onChange={(patch) => setExtras((m) => ({ ...m, ...patch }))} seats={seats} inputClass={input} lockAddOn kept={workshops} />
         <Field id="emergency" label="Emergency contact name">
           <input id="emergency" name="emergency" required maxLength={120} className={input} />
         </Field>

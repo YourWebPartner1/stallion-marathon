@@ -26,7 +26,7 @@ export function PageHeading({
   aside: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-10">
+    <header className="flex flex-col gap-10 max-sm:gap-4">
       <div className="flex flex-col gap-4">
         {label && (
           <p className="m-0 overflow-y-clip text-center text-[clamp(0.75rem,1.188vw,1.07rem)] uppercase tracking-[0.1475em] text-gold">
@@ -40,8 +40,8 @@ export function PageHeading({
         </h1>
       </div>
 
-      <div className="grid gap-y-10 pt-6 lg:grid-cols-12 lg:gap-x-6">
-        <div aria-hidden className="flex items-center gap-4 self-start pt-[0.9em] lg:col-span-2">
+      <div className="grid gap-y-10 pt-6 max-sm:gap-y-5 max-sm:pt-0 lg:grid-cols-12 lg:gap-x-6">
+        <div aria-hidden className="flex max-sm:hidden items-center gap-4 self-start pt-[0.9em] lg:col-span-2">
           <span className="h-px flex-1 bg-gold/40" />
           <ChessKnight className="text-[22px] text-gold" />
           <span className="h-px flex-1 bg-gold/40" />
@@ -70,16 +70,21 @@ export function CountLedger({
   count,
   caption,
   rows,
+  phoneRows = true,
 }: {
   count: string;
   caption: string;
   rows: { label: string; value: string }[];
+  /** Off where phones show the same list again just below. */
+  phoneRows?: boolean;
 }) {
+  // A date as the big figure only repeats the caption on phones.
+  const date = /^\d\d\.\d\d$/.test(count);
   return (
-    <div className="flex flex-col gap-2">
-      <p className="caps m-0 text-[clamp(56px,3.99vw,76px)] leading-[0.9]">{count}</p>
-      <p className="m-0 text-base leading-[1.2] text-ink/60">{caption}</p>
-      <dl className="m-0 mt-4 flex flex-col border-t border-ink/20">
+    <div className="flex flex-col gap-2 max-sm:flex-row max-sm:flex-wrap max-sm:items-baseline">
+      <p className={`caps m-0 text-[clamp(56px,3.99vw,76px)] leading-[0.9] max-sm:text-[30px] ${date ? "max-sm:hidden" : ""}`}>{count}</p>
+      <p className="m-0 text-base leading-[1.2] text-ink/60 max-sm:text-lg max-sm:text-ink/80">{caption}</p>
+      <dl className={`m-0 mt-4 flex w-full flex-col ${phoneRows ? "max-sm:mt-1" : "max-sm:hidden"} border-t border-ink/20`}>
         {rows.map((r) => (
           <div key={r.label} className="flex justify-between gap-4 border-b border-ink/20 py-2 text-base leading-[1.25]">
             <dt>{r.label}</dt>

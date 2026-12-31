@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ButtonLink } from "@/components/button-link";
-import { PawMemories } from "@/components/paw-memories";
-import { WorkshopPhotos } from "@/components/workshop-photos";
-import { publicWorkshops } from "@/lib/book-slots";
+import { WalkPhotos, WorkshopPhotos } from "@/components/workshop-photos";
+import { bookable, dayAndTime, NOT_OPEN, publicWorkshops } from "@/lib/book-slots";
 import { numberWord, workshopCount, workshopGroups } from "@/lib/content";
+import { heldWorkshops } from "@/lib/package-logic";
 import { ADD_ON_PRICE } from "@/lib/package-logic";
 
 export const metadata: Metadata = {
@@ -24,26 +25,38 @@ export default function WorkshopsPage() {
       <section className="px-[max(20px,2.78vw)] pb-14 pt-[124px] sm:pt-[140px]">
         <h1 className="display m-0 text-[clamp(48px,6vw,96px)] leading-none tracking-[-0.02em]">Workshops</h1>
         <p className="m-0 mt-3 text-[clamp(20px,1.6vw,26px)] leading-[1.35]">Are you running the Marathon?</p>
-        <div className="mt-6 grid gap-5 lg:grid-cols-2">
-          <div className="flex flex-col items-start gap-4 border-2 border-[#3b1f8e] bg-white p-6 text-[#1e1146] sm:p-8">
+        <div className="mt-6 grid grid-cols-1 gap-5">
+          <div className="flex flex-col items-start gap-4 border-2 border-[#3b1f8e] bg-white p-6 text-[#1e1146] max-[359px]:px-3 sm:p-8 lg:grid lg:grid-cols-[1fr_1.4fr_auto] lg:items-center lg:gap-x-10">
             <h2 className={h2}>Yes, I’m running</h2>
             <p className="m-0 text-xl leading-[1.45]">
               Add workshops when you book your run.
               <br />
               <strong className="font-bold">₹{ADD_ON_PRICE} + GST each.</strong> Many packages include a free one.
             </p>
-            <div className="mt-auto flex w-full flex-wrap items-center gap-x-6 gap-y-3 pt-2">
+            <div className="flex w-full flex-wrap items-center gap-x-6 gap-y-3 max-lg:pt-2">
               <ButtonLink href="/book/marathon" size="large" className="max-sm:w-full">Book with workshops</ButtonLink>
               <a href="#list" className="inline-flex min-h-11 items-center text-lg font-semibold underline underline-offset-4">See all {workshopCount.total}</a>
             </div>
           </div>
-          <div id="public" className="flex scroll-mt-28 flex-col items-start gap-4 bg-[#3b1f8e] p-6 text-[#f8f3fe] sm:p-8">
+          <div id="public" className="grid scroll-mt-28 bg-[#3b1f8e] text-[#f8f3fe] lg:grid-cols-2">
+            {/* Maya's own picture for this (31 December 2026), whole: her 8K JPG made 1920 wide. */}
+            <Image src="/workshops/non-participants.webp" alt="Workshops for non-participants, 1 to 7 February 2027. Three people sit with a tortoise, a snake and a white bird." width={1920} height={1080} sizes="(max-width: 1023px) 100vw, 50vw" preload className="block h-auto w-full self-center" />
+            <div className="flex flex-col items-start gap-4 p-6 sm:p-8">
             <h2 className={h2}>No, just a workshop</h2>
             <div>
               <p className="m-0 text-xl font-bold text-[#f2b705]">{publicWorkshops.dates}</p>
               <ul className="m-0 mt-1 list-none p-0 text-xl leading-[1.5]">
-                {publicWorkshops.list.map((t) => (
-                  <li key={t}>{t}</li>
+                {publicWorkshops.all.filter((w) => !w.day).map((w) => (
+                  <li key={w.title}>{w.title}</li>
+                ))}
+              </ul>
+              <p className="m-0 mt-3 text-xl font-bold text-[#f2b705]">{publicWorkshops.marchDates}</p>
+              <ul className="m-0 mt-1 list-none p-0 text-xl leading-[1.35]">
+                {publicWorkshops.all.filter((w) => w.day).map((w) => (
+                  <li key={w.title} className="mb-1.5">
+                    {w.title}
+                    <span className="block text-base text-[#f8f3fe]/80">{dayAndTime(w)}{!bookable(w) && `. ${NOT_OPEN}.`}</span>
+                  </li>
                 ))}
               </ul>
             </div>
@@ -52,6 +65,7 @@ export default function WorkshopsPage() {
             </p>
             <div className="mt-auto flex w-full pt-2">
               <ButtonLink href="/book/workshops" size="large" className="max-sm:w-full">Reserve my seat</ButtonLink>
+            </div>
             </div>
           </div>
         </div>
@@ -67,7 +81,7 @@ export default function WorkshopsPage() {
                 {g.items.map((w) => (
                   <li key={w.id} className="border-b border-ink/20 py-3 text-lg leading-[1.3]">
                     {w.title}
-                    {w.by === "WildTales Foundation" && <span className="block text-base text-ink/70">After the Marathon</span>}
+                    {(w.when || heldWorkshops().includes(w.title)) && <span className="block text-base text-ink/70">{[w.when, heldWorkshops().includes(w.title) && NOT_OPEN].filter(Boolean).join(". ")}</span>}
                   </li>
                 ))}
               </ul>
@@ -78,7 +92,8 @@ export default function WorkshopsPage() {
 
       <WorkshopPhotos />
 
-      <PawMemories short />
+      <WalkPhotos />
+
     </div>
   );
 }

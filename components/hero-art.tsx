@@ -4,26 +4,24 @@ import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
 import { onIntroReady } from "@/lib/intro";
 
-/** The moving layer over the hero's still picture (lib/hero-pack.ts). Without it the poster picture shows; with reduced motion it draws one still scene. */
+/** The moving layer over the hero's still picture (lib/hero-poster.ts). Without it, or with reduced motion, the picture stays still. */
 export function HeroArt() {
   const host = useRef<HTMLDivElement>(null);
-  // Asked for in the page itself, so it does not wait for the scripts; after everything the first view needs.
-  preload("/hero/pack-layers.webp", { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
+  // Asked for in the page itself, so they do not wait for the scripts; after everything the first view needs.
+  for (const src of ["/hero/poster-layers.webp", "/hero/poster-plate.webp", "/hero/poster-parts.png"]) preload(src, { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
 
   useEffect(() => {
     const box = host.current;
     const root = box?.closest<HTMLElement>(".ph");
     const stage = root?.querySelector<HTMLElement>(".ph-stage");
-    if (!box || !root || !stage) return;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const band = root?.querySelector<HTMLElement>(".ph-band");
+    if (!box || !root || !stage || !band || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let gone = false;
-    let live: Awaited<ReturnType<typeof import("@/lib/hero-pack").loadHeroPack>> = null;
+    let live: Awaited<ReturnType<typeof import("@/lib/hero-poster").loadHeroPoster>> = null;
     let lifted = 0; // when the opening logo (or a page-change sheet) went up
     const begin = () => {
       // Arriving late, the still picture is already up: carry on from there instead of an opening.
-      if (!live || !lifted) return;
-      if (calm) live.still();
-      else live.start(performance.now() - lifted > 1500);
+      if (live && lifted) live.start(performance.now() - lifted > 1500);
     };
     let canvas: HTMLCanvasElement;
     let again: ReturnType<typeof setTimeout> | undefined;
@@ -41,8 +39,8 @@ export function HeroArt() {
         clearTimeout(again);
         if (!gone && ++tries <= 3) again = setTimeout(make, 1000);
       };
-      import("@/lib/hero-pack")
-        .then(({ loadHeroPack }) => (gone ? null : loadHeroPack(root, mine, stage, onGone)))
+      import("@/lib/hero-poster")
+        .then(({ loadHeroPoster }) => (gone ? null : loadHeroPoster(root, mine, stage, band, onGone)))
         .then((l) => {
           if (gone || !mine.isConnected) return l?.dispose();
           live = l;

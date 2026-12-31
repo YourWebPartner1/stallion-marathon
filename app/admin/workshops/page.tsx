@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ADMIN_COOKIE, isValidSession } from "@/lib/admin-auth";
 import { publicWorkshops } from "@/lib/book-slots";
+import { seatWhen, sessionsOf } from "@/lib/seats";
 import { listSeats } from "@/lib/store";
 
 export const metadata: Metadata = { title: "Workshop seats (team)", robots: { index: false, follow: false } };
@@ -30,7 +31,8 @@ async function Seats() {
   if (!isValidSession((await cookies()).get(ADMIN_COOKIE)?.value)) redirect("/admin");
   const all = await listSeats();
   const paid = all.filter((s) => s.status === "paid");
-  const when = (s: (typeof all)[number]) => publicWorkshops.febDays.indexOf(s.day) * 10 + publicWorkshops.febSlots.indexOf(s.time);
+  // Only for the order of the list, February before March: the year here is never shown or saved.
+  const when = (s: (typeof all)[number]) => Math.min(...sessionsOf(s).map((x) => Date.parse(`${x.day} 2027`) / 864e5 + (publicWorkshops.febSlots.indexOf(x.time) + 1) / 10));
   const list = [...all].sort((a, b) => when(a) - when(b));
   return (
     <div className="flex flex-col gap-8">
@@ -48,7 +50,7 @@ async function Seats() {
         {list.map((s) => (
           <li key={s.orderId} className="flex flex-col gap-2 border border-ink/20 p-5 text-base leading-[1.5]">
             <strong className="text-lg">
-              {s.day}, {s.time.toLowerCase()} · {s.people} {s.people === 1 ? "person" : "people"}
+              {seatWhen(s).join("; ")} · {s.people} {s.people === 1 ? "person" : "people"}
               {s.status === "refunded" && " · Refunded"}
             </strong>
             <span>{s.workshops.join(", ")}</span>

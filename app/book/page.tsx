@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookArt } from "@/components/book-art";
+import { BookCardArt } from "@/components/book-art";
 import { bookSlots } from "@/lib/book-slots";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/book" },
   title: "Book Now",
-  description: "Book your place: workshops for everyone and the Virtual Run, 1 to 7 February 2027, then Stallion Marathon and the pet adoption drive in Hyderabad on 14 March 2027.",
+  description: "Book your place: workshops for everyone in February and March, the Virtual Run, 1 to 7 February 2027, and Stallion Marathon and the pet adoption drive in Hyderabad on 14 March 2027.",
 };
 
 /** Book Now (Maya, December 2026): the four things to book. Each opens its own page of details. */
@@ -20,7 +20,7 @@ export default function BookPage() {
         <ul className="m-0 grid list-none gap-5 p-0 sm:grid-cols-2 xl:grid-cols-4">
           {bookSlots.map((s) => (
             <li key={s.id} className="relative flex flex-col border border-[#3b1f8e]/30 bg-white text-[#1e1146]">
-              <BookArt id={s.id} />
+              <BookCardArt id={s.id} />
               <p className="m-0 bg-[#3b1f8e] px-5 py-3 text-lg font-bold leading-tight text-[#f8f3fe]">{s.date}</p>
               <div className="flex flex-1 flex-col gap-2 p-5">
                 <h2 className="m-0 text-[1.55rem] font-bold leading-tight tracking-[-0.01em]">{s.title}</h2>

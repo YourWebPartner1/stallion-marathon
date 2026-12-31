@@ -125,11 +125,11 @@ export default function SchoolsPage() {
         </h2>
         <ul className="m-0 grid list-none gap-px bg-[#3b1f8e] p-px sm:grid-cols-2 lg:grid-cols-5">
           {schoolBenefits.map((b, i) => (
-            <li key={b.title} className={`flex flex-col gap-4 bg-navy p-6 ${i === schoolBenefits.length - 1 ? "sm:col-span-2 lg:col-span-1" : ""}`}>
-              <span aria-hidden className="grid size-12 place-items-center rounded-full border border-gold text-lg text-gold">
+            <li key={b.title} className={`flex flex-col gap-4 bg-navy p-6 max-sm:grid max-sm:grid-cols-[2.5rem_1fr] max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:p-5 ${i === schoolBenefits.length - 1 ? "sm:col-span-2 lg:col-span-1" : ""}`}>
+              <span aria-hidden className="grid size-12 place-items-center rounded-full border border-gold text-lg text-gold max-sm:row-span-2 max-sm:size-10">
                 {i + 1}
               </span>
-              <h3 className="display m-0 mt-6 text-[clamp(24px,1.68vw,32px)] leading-[1.1] tracking-[-0.01em]">{b.title}</h3>
+              <h3 className="display m-0 mt-6 max-sm:mt-0 text-[clamp(24px,1.68vw,32px)] leading-[1.1] tracking-[-0.01em]">{b.title}</h3>
               <p className="m-0 text-base leading-[1.45] text-ink/75">{b.body}</p>
             </li>
           ))}
@@ -169,7 +169,7 @@ export default function SchoolsPage() {
         </div>
         <ul className="m-0 grid list-none gap-px bg-[#3b1f8e] p-px md:grid-cols-3">
           {schoolTopics.map((t, i) => (
-            <li key={t.title} className="flex min-h-[clamp(220px,16vw,300px)] flex-col justify-between gap-8 bg-navy p-6">
+            <li key={t.title} className="flex min-h-[clamp(220px,16vw,300px)] flex-col justify-between gap-8 bg-navy p-6 max-sm:min-h-0 max-sm:gap-2 max-sm:p-5">
               <span className="label text-gold">Topic {String(i + 1).padStart(2, "0")}</span>
               <div className="flex flex-col gap-3">
                 <h3 className="display m-0 text-[clamp(26px,2.1vw,40px)] leading-[1.05]">{t.title}</h3>

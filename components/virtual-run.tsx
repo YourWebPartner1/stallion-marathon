@@ -190,7 +190,7 @@ export function PackageGrid() {
       transition={{ duration: 1, ease }}
     >
       {tiers.map((t, i) => (
-        <article key={t.name} className="flex">
+        <article key={t.name} className="flex max-sm:hidden">
           <FeaturedCardView
             card={{
               label: `No. ${String(i + 1).padStart(2, "0")}`,
@@ -224,7 +224,7 @@ export function PackageGrid() {
       {/* Book */}
       <Link
         href={bookHref}
-        className="group relative isolate flex flex-col justify-between gap-8 overflow-hidden bg-navy p-6 text-ink transition-colors duration-[250ms] [transition-delay:120ms] hover:text-[#f2b705] md:col-span-2 lg:col-span-1"
+        className="group relative isolate flex flex-col justify-between gap-8 overflow-hidden bg-navy p-6 text-ink transition-colors duration-[250ms] [transition-delay:120ms] hover:text-[#f2b705] max-sm:hidden md:col-span-2 lg:col-span-1"
       >
         {PAINT.map((color, i) => (
           <span
@@ -253,12 +253,12 @@ export function StepsLedger() {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <div className="text-ink [--g:24px] max-[700px]:[--g:8px]">
-      <header className="grid grid-cols-12 items-end gap-x-[var(--g)] gap-y-4 border-b border-ink pb-10">
+      <header className="grid grid-cols-12 items-end gap-x-[var(--g)] gap-y-4 border-b border-ink pb-10 max-sm:gap-y-2 max-sm:pb-5">
         <h2 className="display col-span-12 m-0 text-[clamp(40px,3.99vw,76px)] leading-none tracking-[-0.02em] min-[1081px]:col-span-7">
           How it works
         </h2>
         <div className="col-span-12 flex flex-col items-start gap-4 min-[1081px]:col-span-5 min-[1081px]:col-start-8 min-[1081px]:items-end">
-          <dl className="m-0 flex gap-10">
+          <dl className="m-0 flex gap-10 max-sm:hidden">
             <div className="flex flex-col items-start gap-1 min-[1081px]:items-end">
               <dt className="text-sm text-ink/60">Steps</dt>
               <dd className="display m-0 text-[clamp(32px,2.31vw,44px)] leading-none">{virtualSteps.length}</dd>
@@ -279,15 +279,15 @@ export function StepsLedger() {
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setOpen(isOpen ? null : i)}
-                className="group grid min-h-[120px] w-full cursor-pointer grid-cols-12 items-baseline gap-x-[var(--g)] border-0 bg-transparent px-0 pb-[46px] pt-10 text-left text-ink"
+                className="group grid min-h-[120px] w-full cursor-pointer grid-cols-12 items-baseline gap-x-[var(--g)] border-0 bg-transparent px-0 pb-[46px] pt-10 text-left text-ink max-sm:min-h-0 max-sm:gap-y-1.5 max-sm:py-5"
               >
                 <span className="col-span-1 text-sm tabular-nums text-ink/60">{String(i + 1).padStart(2, "0")}</span>
                 <span
-                  className={`display col-span-6 -my-[0.2em] overflow-hidden text-ellipsis whitespace-nowrap py-[0.2em] text-[clamp(32px,3.33vw,64px)] leading-none tracking-[-0.02em] transition-[color,transform] duration-[250ms,800ms] ease-[cubic-bezier(0.16,1,0.3,1)] min-[1081px]:col-span-4 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-2.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-gold group-focus-visible:translate-x-2.5 group-focus-visible:text-gold ${isOpen ? "translate-x-2.5 text-[#f2b705]" : ""}`}
+                  className={`display col-span-6 max-sm:col-span-11 max-sm:text-[24px] -my-[0.2em] overflow-hidden text-ellipsis whitespace-nowrap py-[0.2em] text-[clamp(32px,3.33vw,64px)] leading-none tracking-[-0.02em] transition-[color,transform] duration-[250ms,800ms] ease-[cubic-bezier(0.16,1,0.3,1)] min-[1081px]:col-span-4 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-2.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-gold group-focus-visible:translate-x-2.5 group-focus-visible:text-gold ${isOpen ? "translate-x-2.5 text-[#f2b705]" : ""}`}
                 >
                   {s.title}
                 </span>
-                <span className="col-span-5 text-base leading-[1.3] text-ink/60 min-[1081px]:col-span-6">{s.body}</span>
+                <span className="col-span-5 text-base leading-[1.3] text-ink/60 max-sm:col-span-11 max-sm:col-start-2 max-sm:text-ink/80 min-[1081px]:col-span-6">{s.body}</span>
                 <span aria-hidden className="col-span-12 hidden justify-self-end text-2xl min-[1081px]:col-span-1 min-[1081px]:block">
                   {isOpen ? "−" : "+"}
                 </span>

@@ -4,6 +4,7 @@ import { CountLedger, PageHeading } from "@/components/page-heading";
 import { FactLedger } from "@/components/official-run";
 import { DistanceChart, PackageGrid, RunnerPanel, StepsLedger } from "@/components/virtual-run";
 import { fromPrice, priceNote, tiers, virtualRules } from "@/lib/content";
+import { PhonePackages } from "@/components/package-cards";
 import { PriceStrip } from "@/components/price-strip";
 
 export const metadata: Metadata = {
@@ -30,12 +31,15 @@ export default function VirtualRunPage() {
           statement={["Run your own race.", "From wherever you are."]}
           aside={
             <CountLedger
+              phoneRows={false}
               count={String(tiers.length)}
               caption="distances, 5 km to 50 km"
               rows={tiers.map((t) => ({ label: t.name, value: `${t.km} km` }))}
             />
           }
         />
+        <PhonePackages run="virtual" title="Book your Virtual Run" note={priceNote} />
+        <div className="max-sm:hidden">
         <PriceStrip
           title="Virtual Run prices at a glance"
           items={tiers.map((t) => ({
@@ -45,6 +49,7 @@ export default function VirtualRunPage() {
             href: `/book/details?pkg=v-${t.km}#booking`,
           }))}
         />
+        </div>
         {/* Intro copy, word for word from the content document. */}
         <div className="grid gap-y-6 border-y border-ink py-14 lg:grid-cols-12 lg:gap-x-6">
           <p className="m-0 text-sm text-ink/60 lg:col-span-3">1 to 7 February 2027</p>
@@ -54,7 +59,9 @@ export default function VirtualRunPage() {
             prize, recognition and a trophy, and a premium ticket to the official Stallion Marathon on 14 March 2027.
           </p>
         </div>
-        <DistanceChart />
+        <div className="max-sm:hidden">
+          <DistanceChart />
+        </div>
       </section>
 
       <section aria-label="Dates and what every runner gets" className="px-[max(20px,2.78vw)] py-16">
@@ -62,7 +69,7 @@ export default function VirtualRunPage() {
       </section>
 
       <section id="packages" aria-labelledby="packages-title" className="scroll-mt-32 px-[max(20px,2.78vw)] py-16">
-        <div className="mb-10 grid gap-y-4 border-b border-ink pb-10 lg:grid-cols-12 lg:gap-x-6">
+        <div className="mb-10 grid gap-y-4 border-b border-ink pb-10 max-sm:hidden lg:grid-cols-12 lg:gap-x-6">
           <h2 id="packages-title" className="display m-0 text-[clamp(40px,3.99vw,76px)] leading-none tracking-[-0.02em] lg:col-span-7">
             Find your gait
           </h2>

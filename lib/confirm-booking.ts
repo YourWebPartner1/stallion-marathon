@@ -8,7 +8,7 @@ import { groupPrice, type GroupRunner } from "@/lib/group";
 import { bibRangeFor, trackerPackage } from "@/lib/bibs";
 import { ADD_ON_PRICE, needs, pickableWorkshops } from "@/lib/package-logic";
 import { checkinUrl } from "@/lib/checkin";
-import { assignBib, loadGroup, markCouponUsed, saveBooking, type BookingRecord, orderRefunded } from "@/lib/store";
+import { assignBib, loadGroup, markCouponUsed, saveBooking, type BookingRecord, getBooking, orderRefunded } from "@/lib/store";
 
 export const METHODS: Record<string, string> = {
   upi: "UPI",
@@ -291,7 +291,7 @@ export async function recordPaid(b: PaidBooking, paidAtIso?: string) {
     if (b.coupon) await markCouponUsed(b.coupon.code, b.orderId);
     if (!b.runners?.length) {
       b.bib = (await bibFor(b.orderId, b.pkg)) ?? undefined;
-      await saveBooking({ ...toRecord(b, paidAtIso), bib: b.bib });
+      await saveBooking({ ...toRecord(b, paidAtIso), workshops: await keptWorkshops(b.orderId, b.pkg, b.extras?.workshops), bib: b.bib });
       return;
     }
     const base = toRecord(b, paidAtIso);
@@ -321,7 +321,7 @@ export async function recordPaid(b: PaidBooking, paidAtIso?: string) {
         shorts: r.shorts,
         pickup: r.pickup,
         health: r.health,
-        workshops: workshopList(r.pkg, r.workshops),
+        workshops: await keptWorkshops(`${b.orderId}#${i + 1}`, r.pkg, r.workshops),
         addOn: r.addOn ? Math.round(r.addOn / ADD_ON_PRICE) : undefined,
         attend: r.attend,
       });
@@ -331,10 +331,18 @@ export async function recordPaid(b: PaidBooking, paidAtIso?: string) {
   }
 }
 
-/** A runner's workshops for the records: their picks, or every workshop for Mustang. */
+/** A runner's workshops for the records: their picks, or every workshop for Mustang and Black Stallion VIP. */
 function workshopList(pkg: Pkg, picks?: string[]) {
   if (needs(pkg).picks === "all") return [...pickableWorkshops];
   return picks?.length ? picks : undefined;
+}
+
+/**
+ * The same, but a booking saved before with every workshop keeps the list it has: saving it again (its page
+ * opened, details sent, a repeated payment notice) must not change what was booked when the list on the site changes.
+ */
+async function keptWorkshops(rowId: string, pkg: Pkg, picks?: string[]) {
+  return (needs(pkg).picks === "all" && (await getBooking(rowId))?.workshops) || workshopList(pkg, picks);
 }
 
 /** A Race Day runner's bib (the same number every time for the same runner); none for the Virtual Run. */

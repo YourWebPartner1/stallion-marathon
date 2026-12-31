@@ -1,3 +1,4 @@
+import { bookableTitles, NOT_OPEN } from "@/lib/book-slots";
 import { site } from "@/lib/content";
 import { sendMail, teamAddress } from "@/lib/mail";
 import { reportError } from "@/lib/monitor";
@@ -15,6 +16,9 @@ const INBOX = {
   adoption: { to: teamAddress, title: "Adoption drive sign-up" },
   sponsor: { to: teamAddress, title: "Sponsorship quote request" },
 } as const;
+
+/** The other lines of a workshop seat request (components/register-form.tsx). */
+const SEAT_LINES = ["How many people", "Full name", "Phone", "Email"];
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -41,6 +45,15 @@ export async function POST(request: Request) {
     .map((l) => (Array.isArray(l) ? [String(l[0] ?? "").slice(0, 80).trim(), String(l[1] ?? "").slice(0, 800).trim()] : ["", ""]))
     .filter(([k, v]) => k && v);
   if (lines.length < 2) return Response.json({ error: "Please fill in the form." }, { status: 400 });
+
+  // A workshop seat request names its workshops, one line each. Only the ones open for booking are taken,
+  // the same as when paying online.
+  if (kind === "workshop") {
+    const asked = lines.map(([k]) => k).filter((k) => !SEAT_LINES.includes(k));
+    const closed = asked.find((k) => !bookableTitles().includes(k));
+    if (closed) return Response.json({ error: `${closed}: ${NOT_OPEN.toLowerCase()}. Please choose another workshop.` }, { status: 409 });
+    if (!asked.length) return Response.json({ error: "Please choose at least one workshop." }, { status: 409 });
+  }
 
   const value = (re: RegExp) => lines.find(([k]) => re.test(k))?.[1] ?? "";
   const email = value(/e-?mail/i);

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { TrackOnView } from "@/components/analytics";
 import { PlacesLeft } from "@/components/places-left";
 import { packageCards, runLine, runPlace, type CardItem, type PackageCard } from "@/lib/package-cards";
@@ -47,14 +47,27 @@ function RunTag({ card }: { card: PackageCard }) {
   );
 }
 
-function Card({ card }: { card: PackageCard }) {
+/** On phones a card is one short row until it is tapped; on wider screens it is always open. */
+function Card({ card, open, onToggle }: { card: PackageCard; open: boolean; onToggle: () => void }) {
   const [id, setId] = useState(card.options[0].id);
   const option = card.options.find((o) => o.id === id) ?? card.options[0];
   const more = card.items.length > SHOWN + 1 ? card.items.slice(SHOWN) : [];
   const shown = more.length ? card.items.slice(0, SHOWN) : card.items;
   return (
     <article id={`pkg-${card.key}`} className="flex scroll-mt-32 flex-col border border-[#3b1f8e]/30 bg-white text-[#1e1146]">
-      <div className="flex flex-col gap-4 p-5">
+      <div className="relative flex flex-col gap-4 p-5 max-sm:gap-2.5 max-sm:pr-14">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`pkg-${card.key}-more`}
+          aria-label={`${card.name}: ${open ? "close" : "see details and book"}`}
+          onClick={onToggle}
+          className="absolute inset-0 z-10 cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-[#f2b705] sm:hidden"
+        >
+          <svg aria-hidden viewBox="0 0 24 24" className={`absolute right-4 top-1/2 size-7 -translate-y-1/2 text-[#3b1f8e] transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 9l7 7 7-7" />
+          </svg>
+        </button>
         <div className="flex flex-col gap-1.5 sm:min-h-[6.4rem]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="m-0 text-[1.6rem] font-bold leading-tight tracking-[-0.01em]">{card.name}</h3>
@@ -63,10 +76,12 @@ function Card({ card }: { card: PackageCard }) {
           <p className="m-0 text-[1rem] leading-[1.35] text-[#1e1146]/75">{card.line}</p>
         </div>
         <p className="m-0 flex items-baseline gap-2" aria-live="polite">
-          <span className="text-[2.4rem] font-extrabold leading-none tracking-[-0.02em] tabular-nums">{rupees(option.price)}</span>
+          {card.options.length > 1 && !open && <span className="text-[0.95rem] text-[#1e1146]/75 sm:hidden">From</span>}
+          <span className={`text-[2.4rem] font-extrabold leading-none tracking-[-0.02em] tabular-nums ${open ? "" : "max-sm:text-[1.7rem]"}`}>{rupees(option.price)}</span>
           <span className="text-[0.95rem] text-[#1e1146]/75">+ GST</span>
         </p>
       </div>
+      <div id={`pkg-${card.key}-more`} className={`flex flex-1 flex-col ${open ? "" : "max-sm:hidden"}`}>
       <RunTag card={card} />
       <div className="flex flex-1 flex-col gap-5 p-5">
         {card.options.length > 1 ? (
@@ -120,28 +135,72 @@ function Card({ card }: { card: PackageCard }) {
           </span>
         </Link>
       </div>
+      </div>
     </article>
   );
 }
 
-/** Every package, side by side on laptops and stacked on phones. */
-export function PackageCards() {
+const groupTitle = { virtual: ["Virtual Run", "1–7 February 2027 · anywhere in India"], race: ["Race Day", "14 March 2027 · Hyderabad"] } as const;
+
+/**
+ * Every package, side by side on laptops; on phones a short list in two groups, opened with a tap.
+ * `run` keeps one run's packages only; a run with a single package starts open.
+ */
+export function PackageCards({ run, section = "Categories" }: { run?: PackageCard["run"]; section?: string }) {
+  const cards = run ? packageCards.filter((c) => c.run === run) : packageCards;
+  const [open, setOpen] = useState<string | null>(cards.length === 1 ? cards[0].key : null);
+
+  // Links to one package (#pkg-basic) open it.
+  useEffect(() => {
+    const show = () => {
+      const key = location.hash.replace("#pkg-", "");
+      if (location.hash.startsWith("#pkg-") && packageCards.some((c) => c.key === key)) setOpen(key);
+    };
+    show();
+    addEventListener("hashchange", show);
+    return () => removeEventListener("hashchange", show);
+  }, []);
+
   return (
     <>
-      <TrackOnView event="view_pricing" params={{ section: "Categories" }} />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {packageCards.map((c) => (
-          <Card key={c.key} card={c} />
+      <TrackOnView event="view_pricing" params={{ section }} />
+      {cards.length > 1 && <p className="m-0 mb-4 text-base font-semibold sm:hidden">Tap a package to see what you get and book.</p>}
+      <div className="grid gap-5 max-sm:gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {cards.map((c, i) => (
+          <Fragment key={c.key}>
+            {!run && c.run !== cards[i - 1]?.run && (
+              <div className={`flex flex-col gap-0.5 sm:hidden ${i ? "mt-5" : ""}`}>
+                <h2 className="m-0 text-2xl font-bold leading-tight">{groupTitle[c.run][0]}</h2>
+                <p className="m-0 text-base text-ink/75">{groupTitle[c.run][1]}</p>
+              </div>
+            )}
+            <Card card={c} open={open === c.key} onToggle={() => setOpen(open === c.key ? null : c.key)} />
+          </Fragment>
         ))}
       </div>
     </>
   );
 }
 
-/** Home: the four main packages in brief. Each Book Now opens that package on Categories. */
+/** One run's packages on phones, in place of the longer lists laptops show. */
+export function PhonePackages({ run, title, note }: { run: PackageCard["run"]; title: string; note?: string | null }) {
+  return (
+    <section aria-label={title} className="sm:hidden">
+      <h2 className="m-0 mb-2 text-2xl font-bold leading-tight">{title}</h2>
+      <PackageCards run={run} section={title} />
+      {note && <p className="m-0 mt-4 text-base text-ink/75">{note}</p>}
+    </section>
+  );
+}
+
+/** Home: the four main packages in brief. Each Book Now opens that package on Categories. Phones get the short list. */
 export function PackagesPreview() {
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <>
+    <div className="sm:hidden">
+      <PackageCards section="Home" />
+    </div>
+    <div className="grid gap-5 max-sm:hidden sm:grid-cols-2 lg:grid-cols-4">
       {packageCards.slice(0, 4).map((c) => (
         <article key={c.key} className="flex flex-col border border-[#3b1f8e]/30 bg-white text-[#1e1146]">
           <div className="flex flex-col gap-3 p-5">
@@ -169,5 +228,6 @@ export function PackagesPreview() {
         </article>
       ))}
     </div>
+    </>
   );
 }

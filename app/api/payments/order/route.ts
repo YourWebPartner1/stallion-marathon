@@ -8,7 +8,7 @@ import { site } from "@/lib/content";
 import { checkCoupon } from "@/lib/coupon-check";
 import type { CouponRule } from "@/lib/coupons";
 import { ADULT_SIZES, extraProblem, groupPrice, MAX_RUNNERS, type ExtraRunner } from "@/lib/group";
-import { extrasProblem, needs, readRunnerExtras, relevantExtras, hasPin } from "@/lib/package-logic";
+import { extrasProblem, needs, newPicksProblem, readRunnerExtras, relevantExtras, hasPin } from "@/lib/package-logic";
 import { seatsLeft } from "@/lib/workshop-seats";
 import { placesProblem } from "@/lib/inventory";
 import { priceOf } from "@/lib/packages";
@@ -91,6 +91,11 @@ export async function POST(request: Request) {
     if (problem) return Response.json({ error: `${i ? `Runner ${i + 1}: please` : "Please"} check ${problem}.` }, { status: 400 });
   }
   if (!quick && price.pkg.address && !hasPin(text("address", 400))) return Response.json({ error: "Please add the 6-digit PIN code of the delivery address." }, { status: 400 });
+  // Workshops not open for booking yet: refused before any payment. Read as sent, before the list is cut to the package.
+  for (const [i, p] of runnerPkgs.entries()) {
+    const held = newPicksProblem(p, { ...runnerExtras[i], workshops: readRunnerExtras(i ? (rawExtras[i - 1] ?? {}) : body).workshops });
+    if (held) return Response.json({ error: i ? `Runner ${i + 1}: ${held}` : held }, { status: 409 });
+  }
   // Workshop seats: refuse a pick that is already full.
   const wanted = new Map<string, number>();
   for (const x of runnerExtras) for (const w of x.workshops ?? []) wanted.set(w, (wanted.get(w) ?? 0) + 1);

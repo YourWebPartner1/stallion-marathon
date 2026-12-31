@@ -58,7 +58,7 @@ export function SiteHeader() {
       <header className="fixed inset-x-0 top-0 z-50 bg-[#1e1146]">
         <div className="flex items-center gap-2 px-[clamp(12px,2.2vw,48px)] pb-2 pt-10 max-[400px]:gap-1 sm:gap-4">
           <Link href="/" aria-label="Stallion Marathon, home" className="group mr-auto block shrink-0">
-            <Logo height={62} priority className="-my-[7px] transition-transform group-hover:scale-[1.03] max-sm:my-0 max-sm:h-[40px] max-sm:w-auto max-[400px]:!h-[32px]" />
+            <Logo height={62} priority className="-my-[7px] transition-transform group-hover:scale-[1.03] max-sm:my-0 max-sm:h-[40px] max-sm:w-auto max-[400px]:!h-[32px] max-[340px]:!h-[28px]" />
           </Link>
 
           <nav aria-label="Main" className="hidden xl:block">
@@ -121,7 +121,7 @@ export function SiteHeader() {
           </button>
 
           {/* Always on the far right, on phones too, whether the menu is open or closed. */}
-          <Link href={bookHref} onClick={() => setOpen(false)} className="cta book-btn flex min-h-11 shrink-0 items-center whitespace-nowrap px-4 text-[1rem] max-[400px]:px-3 max-[400px]:text-[0.9rem] sm:px-6 sm:text-[1.05rem]">
+          <Link href={bookHref} onClick={() => setOpen(false)} className="cta book-btn flex min-h-11 shrink-0 items-center whitespace-nowrap px-4 text-[1rem] max-[400px]:px-3 max-[340px]:px-2.5 max-[400px]:text-[0.9rem] sm:px-6 sm:text-[1.05rem]">
             Book Now
           </Link>
         </div>

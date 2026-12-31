@@ -66,7 +66,7 @@ function Packages() {
         <h2 id="packages-title" className="display m-0 text-[clamp(36px,3.6vw,64px)] leading-none tracking-[-0.02em]">
           Choose your package
         </h2>
-        <Link href={bookHref} className="group inline-flex min-h-11 items-center text-xl underline decoration-gold underline-offset-4">
+        <Link href={bookHref} className="group inline-flex min-h-11 items-center text-xl underline decoration-gold underline-offset-4 max-sm:hidden">
           <Roll text="See all packages" under="text-gold" />
         </Link>
       </div>

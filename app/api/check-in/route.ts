@@ -5,7 +5,7 @@ import { site } from "@/lib/content";
 import { ADULT_SIZES, GENDERS, KID_SIZES } from "@/lib/group";
 import { sendMail, teamAddress } from "@/lib/mail";
 import { reportError } from "@/lib/monitor";
-import { extraCount, extrasProblem, hasPin, readRunnerExtras, relevantExtras } from "@/lib/package-logic";
+import { currentWorkshop, extraCount, extrasProblem, hasPin, heldProblem, picksRequired, readRunnerExtras, relevantExtras } from "@/lib/package-logic";
 import { priceOf } from "@/lib/packages";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { loadGroup, saveGroup } from "@/lib/store";
@@ -66,10 +66,13 @@ export async function POST(request: Request) {
   const extras = relevantExtras(pkg, { ...readRunnerExtras(body), addOn: extraCount(pkg, first.addOn) });
   const problem = extrasProblem(pkg, extras, ADULT_SIZES);
   if (problem) return Response.json({ error: `Please check ${problem}.` }, { status: 400 });
+  // Not open for booking yet, unless this booking already has it.
+  const held = heldProblem(extras.workshops, first.workshops, picksRequired(pkg, extras.addOn)).replace(", or choose later at web check-in", "");
+  if (held) return Response.json({ error: held }, { status: 409 });
   if (extras.workshops?.length && !stored.detailsAt) {
     // Workshops chosen while booking already hold this runner's seat.
     const left = await seatsLeft();
-    const full = extras.workshops.find((w) => !first.workshops?.includes(w) && (left[w] ?? 0) < 1);
+    const full = extras.workshops.find((w) => !first.workshops?.some((x) => currentWorkshop(x) === w) && (left[w] ?? 0) < 1);
     if (full) return Response.json({ error: `The workshop "${full}" is full. Please choose another.` }, { status: 400 });
   }
 
@@ -85,7 +88,8 @@ export async function POST(request: Request) {
     shorts: extras.shorts,
     pickup: extras.pickup,
     health: extras.health,
-    workshops: extras.workshops,
+    // A workshop chosen under its earlier title keeps that title in the booking.
+    workshops: extras.workshops?.map((w) => first.workshops?.find((x) => currentWorkshop(x) === w) ?? w),
     attend: extras.attend,
   };
   stored.city = city;

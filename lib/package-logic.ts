@@ -1,3 +1,4 @@
+import { bookableTitles, NOT_OPEN, publicWorkshops } from "@/lib/book-slots";
 import { officialDistancePrices, workshops } from "@/lib/content";
 import type { Pkg } from "@/lib/packages";
 
@@ -18,6 +19,12 @@ export const attendOptions = ["Online", "In person, Hyderabad"];
 
 /** The workshops runners pick from: the whole list on the Workshops page (Maya, 25 December 2026: "show that list while booking"). */
 export const pickableWorkshops = workshops.map((w) => w.title);
+/**
+ * Workshops whose title changed. Maya, 31 December 2026: Meditation is shown once, not also as "How to
+ * Meditate". Bookings keep the title they were saved with; it counts as the new one.
+ */
+const RENAMED: Record<string, string> = { "How to Meditate": "Meditation" };
+export const currentWorkshop = (title: string) => RENAMED[title] ?? title;
 /** Seats per workshop. Maya (28 Nov 2026): the same for every workshop, 30 to 100 people, so the picker closes a workshop at 100. */
 export const WORKSHOP_CAPACITY = 100;
 
@@ -29,7 +36,7 @@ export const hasPin = (s: string) => /(^|\D)[1-9]\d{5}(\D|$)/.test(s);
 export const pinOf = (s: string) => s.match(/(?:^|\D)([1-9]\d{5})(?:\D|$)/)?.[1] ?? "";
 
 export type PackageNeeds = {
-  /** Free workshops chosen on the form: 0, 1 or 2; "all" = every workshop, no picker (Mustang). */
+  /** Free workshops chosen on the form: 0, 1 or 2; "all" = every workshop, no picker (Mustang and Black Stallion VIP). */
   picks: 0 | 1 | 2 | "all";
   /** Race Day: may add extra workshops at ADD_ON_PRICE each. */
   addOn: boolean;
@@ -55,7 +62,8 @@ export function needs(pkg: Pkg): PackageNeeds {
   if (pkg.id.startsWith("standard-") || pkg.id.startsWith("premium-")) return { ...base, picks: 1, addOn: true };
   if (pkg.id === "clydesdale") return { ...base, picks: 2, addOn: true, pickup: true, health: true, distance: true };
   if (pkg.id === "mustang") return { ...base, picks: "all", shorts: true, pickup: true, health: true, distance: true };
-  if (pkg.id === "black-stallion-vip") return { ...base, pickup: true, health: true, application: true, distance: true };
+  // Maya, 31 December 2026: "All workshops are in mustang and black stallion".
+  if (pkg.id === "black-stallion-vip") return { ...base, picks: "all", pickup: true, health: true, application: true, distance: true };
   return base; // Stud
 }
 
@@ -69,6 +77,31 @@ export function maxExtras(pkg: Pkg) {
 export function extraCount(pkg: Pkg, v: unknown) {
   const n = v === true || v === "true" ? 1 : Math.floor(Number(v) || 0);
   return Math.max(0, Math.min(maxExtras(pkg), n));
+}
+
+/**
+ * Public workshops whose time is not known yet (lib/book-slots.ts), held for runners too (31 December
+ * 2026): shown, but not chosen in a new booking, free or paid. `kept`: what a booking already has is never taken away. `want`: a
+ * runner who already paid for nearly every workshop can still choose them all.
+ */
+export function heldWorkshops(kept: string[] = [], want = 0) {
+  const mine = kept.map(currentWorkshop);
+  const held = publicWorkshops.list.filter((w) => !bookableTitles().includes(w) && !mine.includes(w));
+  return want > pickableWorkshops.length - held.length ? [] : held;
+}
+
+/** Why these choices cannot be booked now, or "". */
+export function heldProblem(picks: string[] = [], kept: string[] = [], want = 0) {
+  const held = heldWorkshops(kept, want);
+  const w = picks.map(currentWorkshop).find((x) => held.includes(x));
+  return w ? `${w}: ${NOT_OPEN.toLowerCase()}. Please choose another workshop, or choose later at web check-in.` : "";
+}
+
+/** For a new booking: a held workshop, or more extra workshops than are open now. */
+export function newPicksProblem(pkg: Pkg, x: RunnerExtras) {
+  if (needs(pkg).picks === "all") return "";
+  const open = pickableWorkshops.length - heldWorkshops().length;
+  return heldProblem(x.workshops) || (picksRequired(pkg, x.addOn) > open ? `Only ${open} workshops are open for booking now. Please add fewer.` : "");
 }
 
 /** How many workshops a runner must pick: the free ones plus the extra ones bought. */
@@ -114,7 +147,7 @@ export function extrasProblem(pkg: Pkg, x: RunnerExtras, sizes: string[]) {
 /** One runner's tracker fields from the request, trimmed and limited; only the ones their package uses are kept later. */
 export function readRunnerExtras(o: Record<string, unknown>): RunnerExtras {
   const t = (k: string, n: number) => String(o?.[k] ?? "").trim().slice(0, n);
-  const workshops = (Array.isArray(o?.workshops) ? o.workshops : []).map((w) => String(w)).filter((w) => pickableWorkshops.includes(w)).slice(0, pickableWorkshops.length);
+  const workshops = (Array.isArray(o?.workshops) ? o.workshops : []).map((w) => currentWorkshop(String(w))).filter((w) => pickableWorkshops.includes(w)).slice(0, pickableWorkshops.length);
   return {
     distance: t("distance", 10) || undefined,
     shorts: t("shorts", 10) || undefined,

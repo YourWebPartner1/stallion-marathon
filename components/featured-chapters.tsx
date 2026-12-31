@@ -158,7 +158,7 @@ export function FeaturedCardView({ card }: { card: FeaturedCard }) {
       ))}
 
       {/* Picture area: square, a large numeral stands in until artwork exists. */}
-      <div className="relative grid aspect-[16/9] w-full place-items-center">
+      <div className="relative grid aspect-[16/9] w-full place-items-center max-sm:hidden">
         <span className="label absolute left-0 top-0 text-ink/60 transition-colors duration-500 group-hover:text-[#f2b705]">
           {card.label}
         </span>
@@ -170,8 +170,8 @@ export function FeaturedCardView({ card }: { card: FeaturedCard }) {
         </span>
       </div>
 
-      <div className="relative mt-6 flex flex-col gap-2 transition-colors duration-500 group-hover:text-[#f2b705]">
-        <h3 className="display m-0 -my-[0.14em] overflow-hidden text-ellipsis whitespace-nowrap py-[0.14em] text-[clamp(20px,6.4cqw,52px)] leading-[1.05] tracking-[-0.015em]">
+      <div className="relative mt-6 flex flex-col gap-2 pr-10 transition-colors max-sm:mt-0 sm:pr-0 duration-500 group-hover:text-[#f2b705]">
+        <h3 className="display m-0 -my-[0.14em] overflow-hidden text-ellipsis whitespace-nowrap py-[0.14em] text-[clamp(20px,6.4cqw,52px)] leading-[1.05] tracking-[-0.015em] max-sm:text-[24px]">
           {card.title}
         </h3>
         <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
@@ -189,6 +189,11 @@ export function FeaturedCardView({ card }: { card: FeaturedCard }) {
           </p>
         )}
       </div>
+      {card.price == null && (
+        <svg aria-hidden viewBox="0 0 24 24" className="absolute right-5 top-1/2 size-7 -translate-y-1/2 sm:hidden" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      )}
       {card.price != null && (
         <span className="cta relative mt-5 flex min-h-12 items-center justify-center bg-[#c6f432] px-5 py-3 text-[1.05rem] text-[#1e1146] transition-colors duration-300 group-hover:bg-[#1e1146] group-hover:text-[#c6f432]">
           Book Now

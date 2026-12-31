@@ -49,7 +49,7 @@ export default function ContactPage() {
         />
       </section>
 
-      <section aria-label="Contact details" className="px-[max(20px,2.78vw)] py-16">
+      <section aria-label="Contact details" className="max-sm:hidden px-[max(20px,2.78vw)] py-16">
         <ContactPanel />
       </section>
 

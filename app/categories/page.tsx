@@ -15,7 +15,6 @@ const steps = ["Choose your package", "Add your name, phone and email", "Check t
 const more = [
   { href: "/virtual-run", title: "How the Virtual Run works", body: "Dates, proof of your run and delivery" },
   { href: "/official-run", title: "About Race Day", body: "Venue, distances and the Stallion start" },
-  { href: "/prizes", title: "Prizes", body: "Race Day: first, second and third in every distance" },
   { href: "/faq", title: "Questions", body: "Booking, refunds, medals and more" },
 ];
 
@@ -51,7 +50,7 @@ export default function CategoriesPage() {
       </section>
 
       <section aria-label="More about the runs" className="px-[max(20px,2.78vw)] pb-[max(96px,8.33vw)] pt-10">
-        <ul className="m-0 grid list-none gap-px border border-[#3b1f8e]/30 bg-[#3b1f8e]/30 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="m-0 grid list-none gap-px border border-[#3b1f8e]/30 bg-[#3b1f8e]/30 p-0 sm:grid-cols-3">
           {more.map((l) => (
             <li key={l.href}>
               <Link href={l.href} className="flex h-full flex-col gap-1 bg-navy p-5 transition-colors hover:bg-[#3b1f8e] hover:text-[#f8f3fe]">

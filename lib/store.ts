@@ -371,6 +371,15 @@ export async function markCouponUsed(code: string, orderId: string) {
 }
 
 /** Every booking, newest first. */
+/** One saved booking (one runner of a group: "order#2"), or null. */
+export async function getBooking(orderId: string): Promise<BookingRecord | null> {
+  if (storeIsLive()) {
+    const [v] = (await redis([["GET", `booking:${orderId}`]])) as [string | null];
+    return v ? JSON.parse(v) : null;
+  }
+  return (await readDb()).bookings[orderId] ?? null;
+}
+
 export async function listBookings(): Promise<BookingRecord[]> {
   if (storeIsLive()) {
     const [ids] = (await redis([["ZRANGE", "bookings", 0, -1, "REV"]])) as [string[]];
@@ -777,8 +786,11 @@ export type SeatRecord = {
   status: "started" | "paid" | "refunded";
   at: string;
   workshops: string[];
+  /** One day and time for all the workshops (bookings before 31 December 2026), or the first of `sessions`. */
   day: string;
   time: string;
+  /** Each workshop with its own day and time, since workshops are held in February and in March. */
+  sessions?: { workshop: string; day: string; time: string }[];
   people: number;
   name: string;
   phone: string;

@@ -92,12 +92,12 @@ export function FactLedger({
 }) {
   return (
     <div className="text-ink [--g:24px] max-[700px]:[--g:8px]">
-      <header className="grid grid-cols-12 items-end gap-x-[var(--g)] gap-y-4 border-b border-ink pb-10">
+      <header className="grid grid-cols-12 items-end gap-x-[var(--g)] gap-y-4 border-b border-ink pb-10 max-sm:gap-y-2 max-sm:pb-5">
         <h2 className="display col-span-12 m-0 text-[clamp(40px,3.99vw,76px)] leading-none tracking-[-0.02em] min-[1081px]:col-span-7">
           {title}
         </h2>
         <div className="col-span-12 flex flex-col items-start gap-4 min-[1081px]:col-span-5 min-[1081px]:col-start-8 min-[1081px]:items-end">
-          <dl className="m-0 flex flex-col items-start gap-1 min-[1081px]:items-end">
+          <dl className="m-0 flex flex-col items-start gap-1 max-sm:hidden min-[1081px]:items-end">
             <dt className="text-sm text-ink/60">{aside.caption}</dt>
             <dd className="display m-0 text-[clamp(32px,2.31vw,44px)] leading-none">{aside.count}</dd>
           </dl>
@@ -112,14 +112,14 @@ export function FactLedger({
         {rows.map((r, i) => (
           <li
             key={r.label}
-            className="group grid min-h-[120px] grid-cols-12 items-baseline gap-x-[var(--g)] border-b border-ink/15 pb-[46px] pt-10"
+            className="group grid min-h-[120px] grid-cols-12 items-baseline gap-x-[var(--g)] border-b border-ink/15 pb-[46px] pt-10 max-sm:min-h-0 max-sm:py-5"
           >
             <span className="col-span-1 text-sm tabular-nums text-ink/60">{String(i + 1).padStart(2, "0")}</span>
             {/* On phones the label sits above the text, so longer rules get the full width. */}
-            <span className="display col-span-6 -my-[0.2em] py-[0.2em] max-[1080px]:leading-[1.05] max-[700px]:col-span-11 min-[1081px]:overflow-hidden min-[1081px]:text-ellipsis min-[1081px]:whitespace-nowrap text-[clamp(32px,3.33vw,64px)] leading-none tracking-[-0.02em] min-[1081px]:col-span-5">
+            <span className="display col-span-6 -my-[0.2em] py-[0.2em] max-[1080px]:leading-[1.05] max-[700px]:col-span-11 min-[1081px]:overflow-hidden min-[1081px]:text-ellipsis min-[1081px]:whitespace-nowrap text-[clamp(32px,3.33vw,64px)] leading-none tracking-[-0.02em] max-sm:text-[24px] min-[1081px]:col-span-5">
               {r.label}
             </span>
-            <span className="col-span-5 flex flex-col gap-1 max-[700px]:col-span-11 max-[700px]:col-start-2 max-[700px]:mt-3 min-[1081px]:col-span-6">
+            <span className="col-span-5 flex flex-col gap-1 max-[700px]:col-span-11 max-[700px]:col-start-2 max-[700px]:mt-3 max-sm:mt-1.5 min-[1081px]:col-span-6">
               <span className={`text-[clamp(20px,1.57vw,30px)] leading-[1.15] max-[700px]:text-lg max-[700px]:leading-[1.35] ${r.value === TBA ? "italic text-ink/60" : ""}`}>{r.value}</span>
               {r.note && <span className="text-base leading-[1.2] text-ink/60">{r.note}</span>}
             </span>
