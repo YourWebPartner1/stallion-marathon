@@ -59,6 +59,9 @@ function addScript(src: string) {
   document.head.appendChild(s);
 }
 
+/** The page Google starts on: it counts that one by itself. */
+let countedByGoogle = "";
+
 /** Starts the services on first use, so an event sent early (a paid booking) is never lost. False: not counted. */
 function ready(): boolean {
   if (typeof window === "undefined" || !(GA || PIXEL || CLARITY) || location.pathname.startsWith("/admin") || inEurope()) return false;
@@ -71,10 +74,12 @@ function ready(): boolean {
       // eslint-disable-next-line prefer-rest-params
       w.dataLayer!.push(arguments);
     };
-    w.gtag("js", new Date());
     // Coming back from the payment page is not a new visit from Cashfree.
-    w.gtag("set", { page_location: cleanAddress(), page_referrer: cleanReferrer() });
-    w.gtag("config", GA, { send_page_view: false, ...(/cashfree/.test(document.referrer) ? { ignore_referrer: true } : {}) });
+    w.gtag("set", { page_location: cleanAddress(), page_referrer: cleanReferrer(), page_title: document.title });
+    w.gtag("config", GA, /cashfree/.test(document.referrer) ? { ignore_referrer: true } : {});
+    // Last on purpose: Google counts this page as soon as it reads "js", with whatever address it knows by then.
+    w.gtag("js", new Date());
+    countedByGoogle = location.pathname;
     addScript(`https://www.googletagmanager.com/gtag/js?id=${GA}`);
   }
   // Meta and Clarity read this page's address and the one before it by themselves, so they never start on or right after a private page.
@@ -110,7 +115,8 @@ export function trackPage() {
   const w = window as W;
   const page = { page_location: cleanAddress(), page_title: document.title };
   w.gtag?.("set", page);
-  w.gtag?.("event", "page_view", page);
+  if (countedByGoogle !== location.pathname) w.gtag?.("event", "page_view", page);
+  countedByGoogle = "";
   if (!isPrivatePage(location.pathname)) w.fbq?.("track", "PageView");
 }
 
