@@ -327,5 +327,5 @@ const stepDetail = [
   "Run between 1 and 7 February 2027, wherever you like, at your own pace.",
   "How to submit your run, including accepted tracking apps, will be published before the start.",
   virtualWinnersLine,
-  "Your finisher's medal and goodie bag arrive at your home. Winners also receive a trophy, a prize and a premium ticket to race day on 14 March 2027.",
+  "Your finisher's medal and goodie bag arrive at your home. Winners also receive a trophy and a premium ticket to race day on 14 March 2027.",
 ];

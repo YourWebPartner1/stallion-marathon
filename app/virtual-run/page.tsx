@@ -55,8 +55,8 @@ export default function VirtualRunPage() {
           <p className="m-0 text-sm text-ink/60 lg:col-span-3">1 to 7 February 2027</p>
           <p className="display m-0 text-[clamp(24px,1.89vw,36px)] leading-[1.25] lg:col-span-7">
             Between 1 and 7 February 2027, run your chosen distance, anywhere, at your own pace.
-            Every runner receives a finisher&rsquo;s medal and a goodie bag at home. Winners take home a
-            prize, recognition and a trophy, and a premium ticket to the official Stallion Marathon on 14 March 2027.
+            Every runner receives a finisher&rsquo;s medal and a goodie bag at home. Winners take home
+            recognition, a trophy and a premium ticket to the official Stallion Marathon on 14 March 2027.
           </p>
         </div>
         <div className="max-sm:hidden">

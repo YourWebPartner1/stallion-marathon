@@ -186,7 +186,10 @@ export function RegisterForm({ kind, extra = [], children }: { kind: keyof typeo
       // On the website: Cashfree's own page, which comes back to /booking. On a test machine (http) it opens over this page.
       const https = window.location.protocol === "https:";
       const out = await window.Cashfree({ mode: order.mode === "production" ? "production" : MODE }).checkout({ paymentSessionId: order.sessionId, redirectTarget: https ? "_self" : "_modal" });
-      if (https) return;
+      if (https) {
+        if (out?.error) throw new Error("The payment page could not open. Please try again.");
+        return;
+      }
       const check = (await fetch("/api/payments/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: order.orderId }) }).then((r) => r.json()).catch(() => ({}))) as { ok?: boolean; attempted?: boolean };
       if (!check.ok && !check.attempted && out.error) throw new Error("Payment not completed. Please try again.");
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load, so the server asks Cashfree afresh

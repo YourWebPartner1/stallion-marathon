@@ -25,8 +25,12 @@ export const pickableWorkshops = workshops.map((w) => w.title);
  */
 const RENAMED: Record<string, string> = { "How to Meditate": "Meditation" };
 export const currentWorkshop = (title: string) => RENAMED[title] ?? title;
-/** Seats per workshop. Maya (28 Nov 2026): the same for every workshop, 30 to 100 people, so the picker closes a workshop at 100. */
+/** Runners in one session of a workshop (Maya, 1 January 2027: "Max 100 per session"). */
 export const WORKSHOP_CAPACITY = 100;
+/** Sessions for runners, 15 to 21 March (7 days): butterflies twice a day, birds once. The others count as one session. */
+const SESSIONS: Record<string, number> = { "Butterflies and Us": 14, "Birds with Merlin": 7 };
+/** Runners a workshop takes over all its sessions; the picker closes it then. The team gives each runner a session. */
+export const workshopCapacity = (title: string) => WORKSHOP_CAPACITY * (SESSIONS[title] ?? 1);
 
 /** Race Day distances a Signature runner chooses from ("Race distance: All, required" in the tracker; Maya, 21 Dec 2026: up to 50 km). */
 export const raceDistances = officialDistancePrices.map((d) => d.distance);

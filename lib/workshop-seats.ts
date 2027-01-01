@@ -1,4 +1,4 @@
-import { currentWorkshop, pickableWorkshops, WORKSHOP_CAPACITY } from "@/lib/package-logic";
+import { currentWorkshop, pickableWorkshops, workshopCapacity } from "@/lib/package-logic";
 import { listBookings } from "@/lib/store";
 
 /**
@@ -12,7 +12,7 @@ export async function seatsLeft(): Promise<Record<string, number>> {
   for (const w of pickableWorkshops) {
     // Mustang bookings are saved with every workshop listed; they are counted once, above.
     const picked = paid.filter((b) => b.pkgId !== "mustang" && b.workshops?.some((x) => currentWorkshop(x) === w)).length;
-    out[w] = Math.max(0, WORKSHOP_CAPACITY - picked - mustang);
+    out[w] = Math.max(0, workshopCapacity(w) - picked - mustang);
   }
   return out;
 }

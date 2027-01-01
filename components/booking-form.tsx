@@ -517,15 +517,24 @@ export function BookingForm() {
     } catch {}
   }, [pkgId]);
 
-  // Back to this page, kept whole by the browser, after paying: the booking page has forgotten the saved
-  // details, so load it again, empty, for the next booking.
+  // Back to this page, kept whole by the browser. After paying, the booking page has forgotten the saved
+  // details, so load it again, empty, for the next booking. Without paying, the Pay button works again.
   const paying = useRef(false);
   useEffect(() => {
     const shown = (e: PageTransitionEvent) => {
       if (!e.persisted || !paying.current) return;
       try {
-        if (!sessionStorage.getItem(DRAFT)) window.location.reload();
+        if (!sessionStorage.getItem(DRAFT)) return window.location.reload();
       } catch {}
+      setBusy(false);
+      // Paid, but came back before the booking page opened: show the booking, so nobody pays twice.
+      const orderId = recall();
+      if (orderId)
+        verify(orderId, 1).then(({ ok }) => {
+          if (!ok) return;
+          forget();
+          goToBooking(orderId);
+        });
     };
     window.addEventListener("pageshow", shown);
     return () => window.removeEventListener("pageshow", shown);
@@ -697,9 +706,11 @@ export function BookingForm() {
       // window that browsers often block; on Cashfree's page every method works, and Cashfree
       // brings the runner back to /booking?order=… to see the result.
       if (window.location.protocol === "https:") {
-        await window
+        const left = await window
           .Cashfree({ mode: order.mode === "production" ? "production" : MODE })
           .checkout({ paymentSessionId: order.sessionId, redirectTarget: "_self" });
+        if (left?.error)
+          throw new Error("The payment page could not open. Please try again.");
         return;
       }
       // Test machine (http): Cashfree cannot return to it, so keep the checkout inside the page.

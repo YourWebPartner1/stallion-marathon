@@ -320,7 +320,6 @@ export const everyRunnerGets = [
 ];
 
 export const winnersGet = [
-  "A prize", // [prize details]
   "Public recognition on our channels",
   "A trophy delivered to your home",
   "A premium ticket to the official Stallion Marathon on 14 March 2027, valid for any race category you choose",
@@ -372,7 +371,7 @@ export const virtualSteps = [
   { title: "Run", body: "Run between 1 and 7 February 2027, anywhere you like." },
   { title: "Submit", body: `Send a screenshot of your run with your booking number on WhatsApp. ${virtualSubmitByLine}` },
   { title: "Results", body: virtualWinnersLine },
-  { title: "Receive", body: "Receive your medal and goodie bag at home. Winners also receive their trophy and prize." },
+  { title: "Receive", body: "Receive your medal and goodie bag at home. Winners also receive their trophy." },
 ];
 
 export const venue = {
@@ -702,7 +701,7 @@ export const faqDefaults: FaqGroup[] = [
       { q: "What distances can I choose?", a: "5 km, 8 km, 10 km, 15 km, 21 km and 42 km, or the Two-Day Stallion: 25 km a day for two days, 50 km in total." },
       { q: "How much does it cost?", a: `${tiers.map((t) => `${t.km === 50 ? "Two-Day Stallion" : t.distance} ${inr(t.price)}`).join(", ")}.` },
       { q: "What do I get?", a: "A finisher's medal and a goodie bag delivered to your home, and free workshops if you can attend in Hyderabad." },
-      { q: "What do winners get?", a: "A prize, recognition, a trophy delivered to your home, and a premium ticket to Race Day on 14 March 2027 in any category you choose." },
+      { q: "What do winners get?", a: "Recognition, a trophy delivered to your home, and a premium ticket to Race Day on 14 March 2027 in any category you choose." },
       { q: "How do I submit my run?", a: virtualSubmitHow },
       { q: "Which apps can I use? Can I run on a treadmill?", a: `${virtualApps}. The screenshot must show your name, the date, the distance and your time. Treadmill runs count, with a photo of the treadmill screen.` },
       { q: "Do I have to run the distance in one go?", a: "Yes. Each distance is one continuous run, recorded as a single activity; short stops are fine. For the Two-Day Stallion, run 25 km on each of any two days from 1 to 7 February, each day in one go." },

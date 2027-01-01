@@ -22,7 +22,7 @@ export default function TermsPage() {
         "Tickets are non-refundable.",
         "Virtual Run: 1 to 7 February 2027, anywhere. Medals and goodie bags are shipped to you.",
         "Race Day: Sunday 14 March 2027. Follow marshals and medical staff.",
-        "Virtual Run winners get a prize, a trophy and a premium Race Day ticket.",
+        "Virtual Run winners get a trophy and a premium Race Day ticket.",
       ]}
       sections={[
         {
@@ -54,9 +54,9 @@ export default function TermsPage() {
           ],
         },
         {
-          heading: "Prizes and premium tickets",
+          heading: "Winners and premium tickets",
           body: [
-            "Virtual Run winners receive a prize, recognition, a trophy and a premium ticket to Race Day, valid for any race category they choose.",
+            "Virtual Run winners receive recognition, a trophy and a premium ticket to Race Day, valid for any race category they choose.",
           ],
         },
         {
