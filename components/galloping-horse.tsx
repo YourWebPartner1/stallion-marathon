@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 // Pages where it would get in the way of a form or a bottom bar.
 const HIDDEN_ON = ["/categories", "/prizes", "/book", "/booking", "/admin", "/check-in", "/my-run", "/schools", "/volunteer"];
@@ -107,6 +107,22 @@ export function GallopingHorse() {
   const ctx = useRef<AudioContext | null>(null);
   const lastBeat = useRef(0);
 
+  // He steps aside while the packages are at the bottom of the screen, so he never covers a distance or a button.
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const under = new Set<Element>();
+    const seen = new IntersectionObserver((list) => {
+      for (const e of list) under[e.isIntersecting ? "add" : "delete"](e.target);
+      setAway(under.size > 0);
+    }, { rootMargin: "-86% 0px 0px 0px" });
+    // On phones #packages has no booking buttons: the phone list is marked instead.
+    document.querySelectorAll(matchMedia("(min-width: 640px)").matches ? "#packages" : "[data-horse-away]").forEach((el) => seen.observe(el));
+    return () => {
+      seen.disconnect();
+      setAway(false);
+    };
+  }, [pathname]);
+
   useEffect(() => (horse.current && sheet.current ? runWithScroll(horse.current, sheet.current) : undefined), [pathname]);
 
   useEffect(() => {
@@ -148,7 +164,7 @@ export function GallopingHorse() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-3 z-30 h-10 [--horse:88px] sm:[--horse:128px]">
+    <div className={`pointer-events-none fixed inset-x-0 bottom-3 z-30 h-10 transition-[opacity,visibility] duration-200 [--horse:88px] sm:[--horse:128px] ${away ? "invisible opacity-0" : ""}`}>
       <div ref={horse} className="gallop absolute -bottom-2 left-14 w-[var(--horse)]">
         <span aria-hidden className="gallop-run">
           <span ref={sheet} />

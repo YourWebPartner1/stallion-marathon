@@ -131,7 +131,7 @@ export const bookSlots: BookSlot[] = [
     ],
     about: [
       { text: ["Can’t be in Hyderabad? Run with us virtually. Choose your distance, run from any city in India between 1 and 7 February 2027, and record it on a running app."] },
-      { title: "What you get", list: ["A finisher’s medal and a goodie bag, sent to your home", "Free workshops with the Stallion team, if you can attend in Hyderabad", "Winners earn a premium ticket to Stallion Marathon, Hyderabad, on 14 March 2027"] },
+      { title: "What you get", list: ["A finisher’s medal and a goodie bag, sent to your home", "One free workshop with the Stallion team, if you can attend in Hyderabad", "Winners earn a premium ticket to Stallion Marathon, Hyderabad, on 14 March 2027"] },
       { title: "How it works", list: ["Choose your distance and book.", "Run it in one go, on any day from 1 to 7 February.", "Send us a screenshot from your running app by 7 February.", "Your medal and goodie bag come to your home."] },
     ],
   },

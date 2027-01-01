@@ -315,7 +315,7 @@ export const showPlacesLeftBelow: number = siteSettings.showPlacesLeftBelow ?? 3
 export const everyRunnerGets = [
   "A finisher's medal shipped to your home",
   "A goodie bag shipped to your home",
-  "Free workshops with the Stallion team, for runners who can attend in Hyderabad",
+  "One free workshop with the Stallion team, for runners who can attend in Hyderabad",
   "A chance to win",
 ];
 
@@ -700,7 +700,7 @@ export const faqDefaults: FaqGroup[] = [
       { q: "Where do I run the virtual run?", a: "Anywhere you like." },
       { q: "What distances can I choose?", a: "5 km, 8 km, 10 km, 15 km, 21 km and 42 km, or the Two-Day Stallion: 25 km a day for two days, 50 km in total." },
       { q: "How much does it cost?", a: `${tiers.map((t) => `${t.km === 50 ? "Two-Day Stallion" : t.distance} ${inr(t.price)}`).join(", ")}.` },
-      { q: "What do I get?", a: "A finisher's medal and a goodie bag delivered to your home, and free workshops if you can attend in Hyderabad." },
+      { q: "What do I get?", a: "A finisher's medal and a goodie bag delivered to your home, and one free workshop if you can attend in Hyderabad." },
       { q: "What do winners get?", a: "Recognition, a trophy delivered to your home, and a premium ticket to Race Day on 14 March 2027 in any category you choose." },
       { q: "How do I submit my run?", a: virtualSubmitHow },
       { q: "Which apps can I use? Can I run on a treadmill?", a: `${virtualApps}. The screenshot must show your name, the date, the distance and your time. Treadmill runs count, with a photo of the treadmill screen.` },
@@ -737,7 +737,7 @@ export const faqDefaults: FaqGroup[] = [
   {
     group: "Workshops, schools and volunteers",
     items: [
-      { q: "Are the workshops free?", a: "Yes, for virtual run participants who can attend in Hyderabad. If you aren’t participating in the Marathon, our public workshops are ₹299 + GST for the first one and ₹200 + GST for each extra one." },
+      { q: "Are the workshops free?", a: "One workshop is free for Virtual Run participants who can attend in Hyderabad. If you aren’t participating in the Marathon, our public workshops are ₹299 + GST for the first one and ₹200 + GST for each extra one." },
       { q: "Can my school or college take part?", a: "Yes. Stallion for Schools & Colleges brings an animal care and wildlife workshop to your campus. Register on the Schools & Colleges page." },
       { q: "Can I volunteer?", a: "Yes. Fill in the form on the Volunteers page and send it to us on WhatsApp." },
     ],

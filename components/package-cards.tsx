@@ -185,7 +185,7 @@ export function PackageCards({ run, section = "Categories" }: { run?: PackageCar
 /** One run's packages on phones, in place of the longer lists laptops show. */
 export function PhonePackages({ run, title, note }: { run: PackageCard["run"]; title: string; note?: string | null }) {
   return (
-    <section aria-label={title} className="sm:hidden">
+    <section data-horse-away aria-label={title} className="sm:hidden">
       <h2 className="m-0 mb-2 text-2xl font-bold leading-tight">{title}</h2>
       <PackageCards run={run} section={title} />
       {note && <p className="m-0 mt-4 text-base text-ink/75">{note}</p>}
