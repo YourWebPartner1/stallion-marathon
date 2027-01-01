@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     "Run 1 to 50 km at Gachibowli Stadium, Hyderabad, on 14 March 2027, in the race led by a Stallion. Or join the Virtual Run from anywhere in India, 1–7 February. Book now.",
   // The codes Google Search Console and Bing Webmaster Tools give to prove the site is ours.
   verification: {
-    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    google: process.env.GOOGLE_SITE_VERIFICATION || "PUZayg3mk3mSdO_bN7h4Vf0wfTz6RZFcM0SynD_R5xY",
     other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
   },
   keywords: [
