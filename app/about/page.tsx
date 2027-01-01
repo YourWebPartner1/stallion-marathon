@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import { Seo } from "@/components/seo";
 import Link from "next/link";
 import { ButtonLink } from "@/components/button-link";
 import { GivingPie } from "@/components/giving-pie";
@@ -9,7 +10,7 @@ import { bookHref, causes, venue } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
-  title: "About Us",
+  title: "About Us: a Hyderabad Run for Animal Care",
   description: "What the Stallion Marathon is, and the causes it supports: animal care, nature and the animal cemetery.",
 };
 
@@ -19,6 +20,7 @@ const PAINT = ["#f2b705", "#c99400", "#ab71e3", "#3b1f8e"];
 export default function AboutPage() {
   return (
     <div className="theme-light bg-navy text-ink">
+      <Seo trail={[["About Us", "/about"]]} />
       <section className="px-[max(20px,2.78vw)] pb-16 pt-[max(120px,9.44vw)]">
         <PageHeading
           title="About Us"

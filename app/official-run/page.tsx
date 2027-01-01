@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Seo } from "@/components/seo";
 import { jsonLd, officialRunEvent } from "@/lib/structured-data";
 import Link from "next/link";
 import { FeaturedCardView } from "@/components/featured-chapters";
@@ -13,8 +14,8 @@ import { PriceStrip } from "@/components/price-strip";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/official-run" },
-  title: { absolute: "Stallion Marathon 14 March 2027, Gachibowli Stadium" },
-  description: "Hyderabad's race day starts behind a Stallion. Choose your category and book.",
+  title: { absolute: "Stallion Marathon Hyderabad, 14 March 2027 | 5K, 10K, 21K, 42K, 50K" },
+  description: "Race Day at Gachibowli Stadium, Hyderabad, led by a Stallion. Kids' runs, 5 km, 10 km, 21 km half marathon, 42 km full marathon and 50 km ultra. Choose and book.",
 };
 
 /**
@@ -27,6 +28,7 @@ const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 export default function OfficialRunPage() {
   return (
     <div className="theme-light bg-navy text-ink">
+      <Seo trail={[["Race Day", "/official-run"]]} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(officialRunEvent) }} />
       <section className="flex flex-col gap-16 px-[max(20px,2.78vw)] pb-16 pt-[max(120px,9.44vw)]">
         <PageHeading

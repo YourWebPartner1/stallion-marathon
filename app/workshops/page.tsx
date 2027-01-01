@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Seo } from "@/components/seo";
 import Image from "next/image";
 import { ButtonLink } from "@/components/button-link";
 import { WalkPhotos, WorkshopPhotos } from "@/components/workshop-photos";
@@ -22,6 +23,7 @@ const h2 = "display m-0 text-[clamp(30px,2.8vw,48px)] leading-[1.05] tracking-[-
 export default function WorkshopsPage() {
   return (
     <div className="theme-light bg-navy text-ink">
+      <Seo trail={[["Workshops", "/workshops"]]} />
       <section className="px-[max(20px,2.78vw)] pb-14 pt-[124px] sm:pt-[140px]">
         <h1 className="display m-0 text-[clamp(48px,6vw,96px)] leading-none tracking-[-0.02em]">Workshops</h1>
         <p className="m-0 mt-3 text-[clamp(20px,1.6vw,26px)] leading-[1.35]">Are you running the Marathon?</p>

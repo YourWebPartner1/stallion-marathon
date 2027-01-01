@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Seo } from "@/components/seo";
 import { VolunteerSignup } from "@/components/volunteer-signup";
 import { volunteerBenefits, volunteerShifts } from "@/lib/content";
 import { volunteerRoleCount } from "@/lib/volunteer-roles";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 export default function VolunteerPage() {
   return (
     <div className="theme-light bg-navy text-ink">
+      <Seo trail={[["Volunteer", "/volunteer"]]} />
       <section className="flex flex-col gap-3 px-[max(20px,2.78vw)] pb-6 pt-[116px] sm:pt-[132px]">
         <h1 className="display m-0 text-[clamp(44px,4.6vw,80px)] leading-none tracking-[-0.02em]">Volunteers</h1>
         <p className="m-0 text-[clamp(20px,1.6vw,26px)] leading-[1.3]">The crew that keeps the race running.</p>

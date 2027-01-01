@@ -11,7 +11,10 @@ export type FormResult = { via: "email"; inbox: string } | { via: "whatsapp"; li
  */
 export async function sendForm(kind: FormKind, heading: string, lines: [string, string][], website = ""): Promise<FormResult> {
   // Maya, 24 December 2026: volunteers sign up on WhatsApp, on this number, not by email.
-  if (kind === "volunteer") return openWhatsApp(site.phone, heading, lines);
+  if (kind === "volunteer") {
+    track("volunteer_signup");
+    return openWhatsApp(site.phone, heading, lines);
+  }
   track("group_enquiry_submit", { form: kind });
   try {
     const res = await fetch("/api/forms", {

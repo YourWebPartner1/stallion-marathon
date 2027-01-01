@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Seo } from "@/components/seo";
 import Link from "next/link";
 import { Accordion } from "@/components/accordion";
 import { FaqSearch } from "@/components/faq-search";
@@ -9,8 +10,8 @@ import { faqPage, jsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/faq" },
-  title: "FAQ",
-  description: "Answers about the Stallion Marathon virtual run, race day, workshops and payments.",
+  title: "FAQ: Entry, Distances, Workshops and Refunds",
+  description: "Answers about Stallion Marathon, Hyderabad, 14 March 2027: how to book, distances and prices, the Virtual Run, workshops, medals, payments and refunds.",
 };
 
 /**
@@ -25,6 +26,7 @@ export default function FaqPage() {
 
   return (
     <div className="theme-light bg-navy text-ink">
+      <Seo trail={[["FAQ", "/faq"]]} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqPage) }} />
       <section className="px-[max(20px,2.78vw)] pb-16 pt-[max(120px,9.44vw)]">
         <PageHeading

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Seo } from "@/components/seo";
 import { FormBand } from "@/components/form-band";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { QuoteLink } from "@/components/quote-link";
@@ -20,6 +21,7 @@ const card = "flex flex-col gap-3 border border-[#3b1f8e]/30 bg-white p-6 text-[
 export default function SponsorshipPage() {
   return (
     <div className="theme-light bg-navy text-ink">
+      <Seo trail={[["Sponsorship", "/sponsorship"]]} />
       <section className={`${pad} pb-14 pt-[max(120px,9.44vw)]`}>
         <PageHeading
           title="Sponsorship"

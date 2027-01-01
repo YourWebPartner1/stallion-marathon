@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Seo } from "@/components/seo";
 import { jsonLd, virtualRunEvent } from "@/lib/structured-data";
 import { CountLedger, PageHeading } from "@/components/page-heading";
 import { FactLedger } from "@/components/official-run";
@@ -9,8 +10,8 @@ import { PriceStrip } from "@/components/price-strip";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/virtual-run" },
-  title: { absolute: "Virtual Run 1–7 February 2027 | Stallion Marathon" },
-  description: `Run 5 to 50 km anywhere, 1 to 7 February 2027. Medal and goodie bag delivered home. From ${fromPrice.virtual}.`,
+  title: { absolute: "Virtual Run India, 1–7 February 2027 | Stallion Marathon" },
+  description: `Run 5 to 50 km anywhere in India, 1 to 7 February 2027, and record it on your running app. Medal and goodie bag delivered home. From ${fromPrice.virtual}.`,
 };
 
 /**
@@ -23,6 +24,7 @@ const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 export default function VirtualRunPage() {
   return (
     <div className="theme-light bg-navy text-ink">
+      <Seo trail={[["Virtual Run", "/virtual-run"]]} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(virtualRunEvent) }} />
       <section className="flex flex-col gap-16 px-[max(20px,2.78vw)] pb-16 pt-[max(120px,9.44vw)]">
         <PageHeading

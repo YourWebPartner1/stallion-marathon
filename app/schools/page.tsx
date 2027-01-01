@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Seo } from "@/components/seo";
 import Image from "next/image";
 import { Accordion } from "@/components/accordion";
 import { ButtonLink } from "@/components/button-link";
@@ -53,6 +54,7 @@ const h2 = "display m-0 text-[clamp(36px,3.5vw,68px)] leading-[1.02] tracking-[-
 export default function SchoolsPage() {
   return (
     <div className="theme-light bg-navy text-ink">
+      <Seo trail={[["Schools and colleges", "/schools"]]} />
       <SchoolStickyButton />
 
       {/* 1. Hero */}

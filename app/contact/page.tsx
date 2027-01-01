@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Seo } from "@/components/seo";
 import { ContactPanel } from "@/components/contact-panel";
 import { FeaturedCardView } from "@/components/featured-chapters";
 import { PageHeading } from "@/components/page-heading";
@@ -7,7 +8,7 @@ import { bookHref, faqs, site, tiers, bookingChannelsText, bookWhere } from "@/l
 
 export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
-  title: "Contact",
+  title: "Contact the Hyderabad Team",
   description: `Contact the ${site.organiser} on ${site.phoneDisplay} or at ${site.email}.`,
 };
 
@@ -20,6 +21,7 @@ export default function ContactPage() {
   const questions = faqs.reduce((n, g) => n + g.items.length, 0);
   return (
     <div className="theme-light bg-navy text-ink">
+      <Seo trail={[["Contact", "/contact"]]} />
       <section className="px-[max(20px,2.78vw)] pb-16 pt-[max(120px,9.44vw)]">
         <PageHeading
           title="Contact"

@@ -6,6 +6,7 @@ import { site } from "@/lib/content";
 import { bookable, bookableTitles, dayAndTime, needsSlot, NOT_OPEN, publicWorkshops, seatPrice, sessionsFor, slotted, slotTimes } from "@/lib/book-slots";
 import { loadCheckout, MODE, ONLINE } from "@/lib/checkout-client";
 import { quoteOptions } from "@/lib/sponsorship";
+import { track } from "@/lib/analytics";
 import { sendForm, type FormResult } from "@/lib/send-form";
 
 type Field = {
@@ -183,6 +184,7 @@ export function RegisterForm({ kind, extra = [], children }: { kind: keyof typeo
       const order = (await res.json().catch(() => ({}))) as { orderId?: string; sessionId?: string; mode?: string; error?: string };
       if (!res.ok || !order.orderId || !order.sessionId) throw new Error(order.error ?? "Could not start the payment. Please try again.");
       if (!(await loadCheckout()) || !window.Cashfree) throw new Error("The payment page could not load. Check your connection and try again.");
+      track("begin_checkout", { value: cost.total, currency: "INR", run_type: "workshop", runners: people });
       // On the website: Cashfree's own page, which comes back to /booking. On a test machine (http) it opens over this page.
       const https = window.location.protocol === "https:";
       const out = await window.Cashfree({ mode: order.mode === "production" ? "production" : MODE }).checkout({ paymentSessionId: order.sessionId, redirectTarget: https ? "_self" : "_modal" });
@@ -238,7 +240,7 @@ export function RegisterForm({ kind, extra = [], children }: { kind: keyof typeo
   }
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} aria-label={form.heading} className="relative grid gap-x-6 gap-y-6 sm:grid-cols-2">
+    <form data-clarity-mask="true" ref={formRef} onSubmit={onSubmit} aria-label={form.heading} className="relative grid gap-x-6 gap-y-6 sm:grid-cols-2">
       {/* Left empty by people; robots fill it in. */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-px w-px opacity-0" />
       {children && <div className="sm:col-span-2">{children}</div>}

@@ -9,6 +9,7 @@ import {
   tiers,
   venue,
 } from "@/lib/content";
+import { publicWorkshops } from "@/lib/book-slots";
 
 /**
  * Event structured data (schema.org JSON-LD) for search engines, as the content
@@ -18,7 +19,14 @@ import {
  */
 
 const organizer = { "@type": "Organization", name: site.organiser, legalName: site.legalName, telephone: `+91${site.phone}`, url: site.url };
-const bookingUrl = booking.websiteUrl ?? undefined;
+const bookOn = (path: string) => booking.websiteUrl ?? `${site.url}${path}`;
+
+/** Home > page, for the line above the title in search results. */
+export const breadcrumbs = (...trail: [name: string, path: string][]) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [["Home", "/"] as const, ...trail].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${site.url}${path === "/" ? "" : path}` })),
+});
 
 export const virtualRunEvent = {
   "@context": "https://schema.org",
@@ -40,7 +48,7 @@ export const virtualRunEvent = {
     price: t.price,
     priceCurrency: "INR",
     availability: "https://schema.org/InStock",
-    ...(bookingUrl ? { url: bookingUrl } : {}),
+    url: bookOn("/book/virtual-run"),
   })),
 };
 
@@ -73,7 +81,7 @@ export const officialRunEvent = {
       price: p.price,
       priceCurrency: "INR",
       availability: "https://schema.org/InStock",
-      ...(bookingUrl ? { url: bookingUrl } : {}),
+      url: bookOn("/book/marathon"),
     })),
     ...officialDistancePrices.flatMap((d) =>
       (["basic", "standard", "premium"] as const).filter((tier) => d[tier] !== null).map((tier) => ({
@@ -82,7 +90,7 @@ export const officialRunEvent = {
         price: d[tier],
         priceCurrency: "INR",
         availability: "https://schema.org/InStock",
-        ...(bookingUrl ? { url: bookingUrl } : {}),
+        url: bookOn("/book/marathon"),
       })),
     ),
     ...signaturePackages.map((p) => ({
@@ -91,7 +99,7 @@ export const officialRunEvent = {
       price: p.price,
       priceCurrency: "INR",
       availability: "https://schema.org/InStock",
-      ...(bookingUrl ? { url: bookingUrl } : {}),
+      url: bookOn("/book/marathon"),
     })),
   ],
 };
@@ -118,6 +126,30 @@ export const website = {
   url: site.url,
   inLanguage: "en-IN",
   publisher: { "@id": `${site.url}/#organization` },
+};
+
+const eventBase = { "@context": "https://schema.org", "@type": "Event", image: `${site.url}/opengraph-image.png`, eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode", organizer };
+
+/** The snake and reptile week. The March workshops join once their place is known: Google needs a place. */
+export const workshopsEvent = {
+  ...eventBase,
+  name: "Snake and Reptile Workshops, Hyderabad",
+  url: `${site.url}/book/workshops`,
+  description: `Snake Awareness Programme and Reptile Interaction by ${publicWorkshops.febBy}, ${publicWorkshops.dates}. Open to everyone.`,
+  startDate: dates.virtualStart.slice(0, 10),
+  endDate: dates.virtualClose!.slice(0, 10),
+  location: { "@type": "Place", name: "Lemerian Workin Café", address: { "@type": "PostalAddress", addressLocality: "Hyderabad", addressRegion: "Telangana", addressCountry: "IN" } },
+  offers: { "@type": "Offer", name: "One workshop", price: publicWorkshops.first, priceCurrency: "INR", availability: "https://schema.org/InStock", url: `${site.url}/book/workshops` },
+};
+
+/** The adoption drive, after the race at the same stadium. */
+export const adoptionEvent = {
+  ...eventBase,
+  name: "Pet Adoption Drive",
+  url: `${site.url}/book/adoption-drive`,
+  description: "Meet pets who are looking for a home, with our partner NGOs, after Stallion Marathon.",
+  startDate: `${dates.raceDay.slice(0, 10)}T16:00:00+05:30`,
+  location: officialRunEvent.location,
 };
 
 /** The FAQ page's questions and answers. */

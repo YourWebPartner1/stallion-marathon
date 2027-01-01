@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Seo } from "@/components/seo";
 import { BookEvent } from "@/components/book-event";
 import { BookOptions } from "@/components/book-options";
 import { priceNote } from "@/lib/content";
@@ -11,8 +12,11 @@ export const metadata: Metadata = {
 
 export default function BookMarathonPage() {
   return (
-    <BookEvent id="marathon" bookTitle="Choose your package" note={`${priceNote} Tickets are non-refundable.`} more={{ href: "/categories", label: "See everything each package includes" }}>
-      <BookOptions run="race" />
-    </BookEvent>
+    <>
+      <Seo trail={[["Book Now", "/book"], ["Stallion Marathon", "/book/marathon"]]} />
+      <BookEvent id="marathon" bookTitle="Choose your package" note={`${priceNote} Tickets are non-refundable.`} more={{ href: "/categories", label: "See everything each package includes" }}>
+        <BookOptions run="race" />
+      </BookEvent>
+    </>
   );
 }

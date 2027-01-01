@@ -121,7 +121,7 @@ export function SchoolForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} aria-label="Register your institution" className="relative flex flex-col gap-12">
+    <form data-clarity-mask="true" onSubmit={onSubmit} aria-label="Register your institution" className="relative flex flex-col gap-12">
       {/* Left empty by people; robots fill it in. */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-px w-px opacity-0" />
       <Block title="A · Institution details">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Seo } from "@/components/seo";
 import Image from "next/image";
 import { ButtonLink } from "@/components/button-link";
 import { VetScene } from "@/components/vet-scene";
@@ -8,7 +9,7 @@ import { bookHref, causes, ngoPartners } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/ngos" },
-  title: "Participating NGOs",
+  title: "NGO Partners for Animal Care and Wildlife",
   description: `The NGOs taking part in the Stallion Marathon: ${[...ngoPartners.map((n) => n.name), "Paw Memories"].join(", ")}.`,
 };
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default function NgosPage() {
   return (
     <div className="theme-light bg-navy text-ink">
+      <Seo trail={[["Participating NGOs", "/ngos"]]} />
       <section className="px-[max(20px,2.78vw)] pb-16 pt-[124px] sm:pt-[140px]">
         <div className="mb-10 flex flex-col gap-4">
           <h1 className="display m-0 text-[clamp(44px,5.6vw,92px)] leading-none tracking-[-0.02em]">Participating NGOs</h1>

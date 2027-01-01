@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Seo } from "@/components/seo";
 import Link from "next/link";
 import { PackageCards } from "@/components/package-cards";
 import { RunFinder } from "@/components/run-finder";
@@ -6,7 +7,7 @@ import { fromPrice, priceNote } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/categories" },
-  title: "Categories and Packages",
+  title: "Packages and Prices, 1 to 50 km",
   description: `Every Stallion Marathon package and what it includes: the Virtual Run, 1–7 February 2027, from ${fromPrice.virtual}, and Race Day, 14 March 2027, from ${fromPrice.kids}.`,
 };
 
@@ -26,6 +27,7 @@ const more = [
 export default function CategoriesPage() {
   return (
     <div className="theme-light bg-navy text-ink">
+      <Seo trail={[["Packages", "/categories"]]} />
       <section id="packages" aria-labelledby="categories-title" className="px-[max(20px,2.78vw)] pb-16 pt-[124px] sm:pt-[132px]">
         <div className="mb-8 flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">

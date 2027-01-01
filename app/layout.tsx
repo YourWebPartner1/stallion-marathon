@@ -61,17 +61,20 @@ export const metadata: Metadata = {
     template: "%s | Stallion Marathon",
   },
   description:
-    "Virtual run 1–7 February 2027 and the official Marathon at Gachibowli Stadium on 14 March 2027. Book now.",
+    "Run 1 to 50 km at Gachibowli Stadium, Hyderabad, on 14 March 2027, in the race led by a Stallion. Or join the Virtual Run from anywhere in India, 1–7 February. Book now.",
+  // The codes Google Search Console and Bing Webmaster Tools give to prove the site is ours.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
+  },
   keywords: [
     "Hyderabad Marathon 2027",
     "virtual run February 2027",
     "Gachibowli Marathon",
     "virtual Marathon India",
   ],
+  // No title or description here: each page's own is used when its link is shared.
   openGraph: {
-    title: "Stallion Marathon, Chapter I",
-    description:
-      "Virtual run 1–7 February 2027 and the official Marathon at Gachibowli Stadium on 14 March 2027. Book now.",
     type: "website",
     locale: "en_IN",
     siteName: site.name,

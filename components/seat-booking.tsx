@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TrackPurchase } from "@/components/analytics";
 import { AutoRefresh, ClearBookingDraft, PayAgain, PrintButton, WaitTimer } from "@/components/booking-status-client";
 import { btnPrimary, btnSecondary, Panel } from "@/components/booking-panel";
 import { site } from "@/lib/content";
@@ -61,6 +62,7 @@ export function SeatBooking({ status }: { status: Exclude<SeatStatus, { state: "
     <>
       <ClearBookingDraft />
       <Panel tone="good" label="Payment successful" title={`Your seats are booked, ${s.name.split(" ")[0]}.`}>
+        <TrackPurchase orderId={s.orderId} value={s.total} runType="workshop" runners={s.people} />
         <p className="m-0 max-w-2xl text-lg leading-[1.45] text-ink/80">
           We have received <strong>{total}</strong>. {seatNext} Your receipt is on its way by email.
         </p>

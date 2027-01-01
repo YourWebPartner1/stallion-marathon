@@ -951,6 +951,7 @@ export function BookingForm() {
         </div>
       )}
       <form
+        data-clarity-mask="true"
         onSubmit={onSubmit}
         onInvalidCapture={onInvalid}
         aria-label="Book your place"

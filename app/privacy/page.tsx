@@ -8,6 +8,12 @@ export const metadata: Metadata = {
   description: "How Stallion Marathon uses the information you give when you book.",
 };
 
+const tools = [
+  process.env.NEXT_PUBLIC_GA_ID && "Google Analytics",
+  process.env.NEXT_PUBLIC_META_PIXEL_ID && "the Meta Pixel",
+  process.env.NEXT_PUBLIC_CLARITY_ID && "Microsoft Clarity",
+].filter(Boolean) as string[];
+
 // DRAFT: written from the master document's list of booking details. Have legal counsel review before launch.
 export default function PrivacyPage() {
   return (
@@ -16,7 +22,7 @@ export default function PrivacyPage() {
       word="Privacy"
       title="Privacy policy"
       intro="This explains what information we collect when you book and how we use it."
-      updated="December 2026"
+      updated="January 2027"
       summary={[
         "We collect only what we need to run your booking: who you are, how to reach you, and where to send your medal.",
         "Card and UPI details go straight to Cashfree; we never see them.",
@@ -53,11 +59,12 @@ export default function PrivacyPage() {
         {
           heading: "Cookies, visit statistics and ads",
           body: [
-            "If you arrive from one of our ads or shared links, we keep that link's campaign tag (for example \"instagram / ad / early-bird\") in a small cookie for 90 days and save it with your booking, so we know which posts bring runners. It never includes your name or contact details.",
+            "When you first arrive from an ad, a shared link, a search engine or another website, we keep where you came from (for example \"instagram / ad / early-bird\" or \"google / search\") in a small cookie for 90 days and save it with your booking, so we know what brings runners. It never includes your name or contact details.",
             "Invite pages (/r/…) keep a cookie for 30 days so a booking can count for the runner who invited you. My Run keeps you signed in with a cookie for 30 days.",
-            ...(process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID
+            ...(tools.length
               ? [
-                  "We use Google Analytics and the Meta Pixel to count visits and see which pages and ads work, such as which run people choose and when a booking is paid. They do not receive your name, email or phone number. Their own privacy policies apply.",
+                  `We use ${tools.join(", ").replace(/, ([^,]*)$/, " and $1")} to count visits and see which pages, buttons and ads work, such as which run people choose and when a booking is paid. They use cookies. We do not send them your name, email, phone number or booking page. Their own privacy policies apply.`,
+                  ...(process.env.NEXT_PUBLIC_CLARITY_ID ? ["Microsoft Clarity also records how pages are used, such as clicks and scrolling. What you type into our forms is hidden from it."] : []),
                 ]
               : []),
           ],
