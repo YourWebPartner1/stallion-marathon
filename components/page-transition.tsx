@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "@/components/logo";
 import { holdIntro, markIntroReady } from "@/lib/intro";
+import { isPrivatePage } from "@/lib/analytics";
 
 // The site's four curtain colours, each sheet arriving at its own tilt, navy last.
 const SHEETS = [
@@ -114,6 +115,11 @@ export function PageTransition() {
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
       if (url.pathname === location.pathname) return;
+      // A person's own booking opens with a full load, so the visit counters on this page never see its address.
+      if (url.search && isPrivatePage(url.pathname) && !url.pathname.startsWith("/admin")) {
+        e.preventDefault();
+        return window.location.assign(url.href);
+      }
       const plain = () => {
         window.clearTimeout(watchdog.current);
         watchdog.current = window.setTimeout(() => window.location.assign(url.href), PATIENCE);

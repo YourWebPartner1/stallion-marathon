@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
-import { GA_ID } from "@/lib/analytics";
+import { CLARITY_ID, GA_ID } from "@/lib/analytics";
 import { site, hasBookMyShow } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const tools = [
   GA_ID && "Google Analytics",
   process.env.NEXT_PUBLIC_META_PIXEL_ID && "the Meta Pixel",
-  process.env.NEXT_PUBLIC_CLARITY_ID && "Microsoft Clarity",
+  CLARITY_ID && "Microsoft Clarity",
 ].filter(Boolean) as string[];
 
 // DRAFT: written from the master document's list of booking details. Have legal counsel review before launch.
@@ -65,7 +65,7 @@ export default function PrivacyPage() {
             ...(tools.length
               ? [
                   `We use ${tools.join(", ").replace(/, ([^,]*)$/, " and $1")} to count visits and see which pages, buttons and ads work, such as which run people choose and when a booking is paid. They use cookies. We do not send them your name, email, phone number or booking page. Their own privacy policies apply.`,
-                  ...(process.env.NEXT_PUBLIC_CLARITY_ID ? ["Microsoft Clarity also records how pages are used, such as clicks and scrolling. What you type into our forms is hidden from it."] : []),
+                  ...(CLARITY_ID ? ["Microsoft Clarity also records how pages are used, such as clicks and scrolling. What you type into our forms is hidden from it."] : []),
                 ]
               : []),
           ],

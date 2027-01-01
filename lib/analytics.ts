@@ -27,12 +27,13 @@ type Fbq = ((...a: unknown[]) => void) & { queue?: unknown[]; callMethod?: (...a
 type Clarity = ((...a: unknown[]) => void) & { q?: unknown[] };
 type W = Window & { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void; fbq?: Fbq; _fbq?: Fbq; clarity?: Clarity; };
 
-/** The website's Google Analytics ID (public: it is in every page). Counts on the real website only, never on test copies. */
+/** The website's Google Analytics and Microsoft Clarity IDs (public: they are in every page). They count on the real website only, never on test copies. */
 export const GA_ID = "G-DT6V18N2MB";
+export const CLARITY_ID = "1024snjdz18";
 const live = typeof window !== "undefined" && window.location.hostname === "stallionmarathon.com";
 const GA = process.env.NEXT_PUBLIC_GA_ID || (live ? GA_ID : "");
 const PIXEL = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "";
-const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID ?? "";
+const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID || (live ? CLARITY_ID : "");
 
 /** One person's booking, or the team's pages. Their addresses carry order numbers and private links. */
 export const isPrivatePage = (path: string) => /^\/(admin|booking|check-in|my-run)(\/|$)|^\/s\/.*students/.test(path);
@@ -59,6 +60,9 @@ function addScript(src: string) {
   document.head.appendChild(s);
 }
 
+/** A private page was open since the last full load: the Back button can show its address again. */
+let sawPrivate = false;
+
 /** The page Google starts on: it counts that one by itself. */
 let countedByGoogle = "";
 
@@ -66,7 +70,8 @@ let countedByGoogle = "";
 function ready(): boolean {
   if (typeof window === "undefined" || !(GA || PIXEL || CLARITY) || location.pathname.startsWith("/admin") || inEurope()) return false;
   const w = window as W;
-  const hidden = isPrivatePage(location.pathname) || (cameFromUs() && isPrivatePage(new URL(document.referrer).pathname));
+  if (isPrivatePage(location.pathname)) sawPrivate = true;
+  const hidden = sawPrivate || (cameFromUs() && isPrivatePage(new URL(document.referrer).pathname));
   if (GA && !w.gtag) {
     w.dataLayer = w.dataLayer ?? [];
     // Google reads the "arguments" object itself, not a list.
@@ -82,7 +87,7 @@ function ready(): boolean {
     countedByGoogle = location.pathname;
     addScript(`https://www.googletagmanager.com/gtag/js?id=${GA}`);
   }
-  // Meta and Clarity read this page's address and the one before it by themselves, so they never start on or right after a private page.
+  // Meta and Clarity read this page's address and the one before it by themselves, so they never start on or after a private page.
   if (PIXEL && !w.fbq && !hidden) {
     const n: Fbq = function (...a: unknown[]) {
       if (n.callMethod) n.callMethod(...a);
@@ -124,6 +129,7 @@ let stopped = false;
 /** No recording of a person's own booking: stopped as soon as such a page opens, and on again after it. */
 export function recordPage() {
   const clarity = (window as W).clarity, hidden = isPrivatePage(location.pathname);
+  if (hidden) sawPrivate = true;
   if (!clarity || hidden === stopped) return;
   clarity(hidden ? "stop" : "start");
   stopped = hidden;
