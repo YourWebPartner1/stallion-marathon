@@ -27,7 +27,10 @@ type Fbq = ((...a: unknown[]) => void) & { queue?: unknown[]; callMethod?: (...a
 type Clarity = ((...a: unknown[]) => void) & { q?: unknown[] };
 type W = Window & { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void; fbq?: Fbq; _fbq?: Fbq; clarity?: Clarity; };
 
-const GA = process.env.NEXT_PUBLIC_GA_ID ?? "";
+/** The website's Google Analytics ID (public: it is in every page). Counts on the real website only, never on test copies. */
+export const GA_ID = "G-DT6V18N2MB";
+const live = typeof window !== "undefined" && window.location.hostname === "stallionmarathon.com";
+const GA = process.env.NEXT_PUBLIC_GA_ID || (live ? GA_ID : "");
 const PIXEL = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "";
 const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID ?? "";
 
@@ -41,6 +44,10 @@ function cleanAddress() {
   const q = keep.toString();
   return location.origin + location.pathname + (q ? `?${q}` : "");
 }
+
+/** The page before this one. Our own pages without what follows the "?": a booking's order number is there. */
+const cameFromUs = () => document.referrer.startsWith(`${location.origin}/`);
+const cleanReferrer = () => (cameFromUs() ? document.referrer.split(/[?#]/)[0] : /cashfree/.test(document.referrer) ? "" : document.referrer);
 
 // European rules need a yes before any statistics, so visitors there are not counted at all.
 const inEurope = () => /^(Europe|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe))/.test(Intl.DateTimeFormat().resolvedOptions().timeZone ?? "");
@@ -56,7 +63,7 @@ function addScript(src: string) {
 function ready(): boolean {
   if (typeof window === "undefined" || !(GA || PIXEL || CLARITY) || location.pathname.startsWith("/admin") || inEurope()) return false;
   const w = window as W;
-  const hidden = isPrivatePage(location.pathname);
+  const hidden = isPrivatePage(location.pathname) || (cameFromUs() && isPrivatePage(new URL(document.referrer).pathname));
   if (GA && !w.gtag) {
     w.dataLayer = w.dataLayer ?? [];
     // Google reads the "arguments" object itself, not a list.
@@ -66,10 +73,11 @@ function ready(): boolean {
     };
     w.gtag("js", new Date());
     // Coming back from the payment page is not a new visit from Cashfree.
-    w.gtag("config", GA, { send_page_view: false, page_location: cleanAddress(), ...(/cashfree/.test(document.referrer) ? { ignore_referrer: true } : {}) });
+    w.gtag("set", { page_location: cleanAddress(), page_referrer: cleanReferrer() });
+    w.gtag("config", GA, { send_page_view: false, ...(/cashfree/.test(document.referrer) ? { ignore_referrer: true } : {}) });
     addScript(`https://www.googletagmanager.com/gtag/js?id=${GA}`);
   }
-  // Meta and Clarity read the page's address by themselves, so they never start on a private page.
+  // Meta and Clarity read this page's address and the one before it by themselves, so they never start on or right after a private page.
   if (PIXEL && !w.fbq && !hidden) {
     const n: Fbq = function (...a: unknown[]) {
       if (n.callMethod) n.callMethod(...a);

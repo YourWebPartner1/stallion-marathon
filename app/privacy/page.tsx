@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
+import { GA_ID } from "@/lib/analytics";
 import { site, hasBookMyShow } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const tools = [
-  process.env.NEXT_PUBLIC_GA_ID && "Google Analytics",
+  GA_ID && "Google Analytics",
   process.env.NEXT_PUBLIC_META_PIXEL_ID && "the Meta Pixel",
   process.env.NEXT_PUBLIC_CLARITY_ID && "Microsoft Clarity",
 ].filter(Boolean) as string[];
