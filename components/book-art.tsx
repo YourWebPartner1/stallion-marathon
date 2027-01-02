@@ -3,12 +3,12 @@ import { ngoPartners } from "@/lib/content";
 import type { SlotId } from "@/lib/book-slots";
 
 /** The picture on a Book Now page: Maya's logo artwork, or the NGOs' own logos. Decorative. */
-export function BookArt({ id, big = false }: { id: SlotId; big?: boolean }) {
-  const sizes = big ? "(max-width: 1023px) 100vw, 60vw" : "(max-width: 639px) 100vw, 25vw";
+export function BookArt({ id, big = false, small = false }: { id: SlotId; big?: boolean; /** A small square on phones and tablets. */ small?: boolean }) {
+  const sizes = small ? "(max-width: 1023px) 120px, 60vw" : big ? "(max-width: 1023px) 100vw, 60vw" : "(max-width: 639px) 100vw, 25vw";
   return (
-    <div aria-hidden className={`book-art relative overflow-hidden ${big ? "h-[clamp(200px,24vw,360px)]" : "h-[clamp(150px,12.5vw,220px)]"}`}>
+    <div aria-hidden className={`book-art relative overflow-hidden ${small ? "h-[104px] lg:h-[clamp(200px,24vw,360px)]" : big ? "h-[clamp(200px,24vw,360px)]" : "h-[clamp(150px,12.5vw,220px)]"}`}>
       {id === "marathon" && <Image src="/hero/pack.webp" alt="" fill sizes={sizes} preload={big} className="object-contain p-3" />}
-      {id === "virtual-run" && <Image src="/book/runner.webp" alt="" fill sizes={sizes} preload={big} className="object-contain p-3" />}
+      {id === "virtual-run" && <Image src="/book/runner.webp" alt="" fill sizes={sizes} preload={big} className={`object-contain ${small ? "p-1.5 lg:p-3" : "p-3"}`} />}
       {id === "workshops" && (
         <>
           <Image src="/book/eagle.webp" alt="" fill sizes={sizes} preload={big} className="object-contain object-[70%_0%] px-[8%] pb-[24%] pt-3" />

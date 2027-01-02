@@ -14,7 +14,7 @@ export default function BookVirtualRunPage() {
   return (
     <>
       <Seo trail={[["Book Now", "/book"], ["Virtual Run", "/book/virtual-run"]]} />
-      <BookEvent id="virtual-run" bookTitle="Book your Virtual Run" note={`${priceNote} Tickets are non-refundable.`} more={{ href: "/virtual-run", label: "Read the Virtual Run rules" }}>
+      <BookEvent id="virtual-run" gift="Finisher’s medal and goodie bag sent to your home" bookTitle="Book your Virtual Run" note={`${priceNote} Tickets are non-refundable.`} more={{ href: "/virtual-run", label: "Read the Virtual Run rules" }}>
         <BookOptions run="virtual" />
       </BookEvent>
     </>

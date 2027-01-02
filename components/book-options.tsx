@@ -57,12 +57,12 @@ export function BookOptions({ run }: { run: "virtual" | "race" }) {
         </fieldset>
       )}
       {card.options.length > 1 ? distances : <p className="m-0 text-base">Any race distance, 5 to 50 km. You choose it next.</p>}
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-[#3b1f8e]/25 pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 max-[400px]:gap-x-3 border-t border-[#3b1f8e]/25 pt-5">
         <p className="m-0 flex items-baseline gap-2" aria-live="polite">
           <span className="text-[2.2rem] font-extrabold leading-none tracking-[-0.02em] tabular-nums">{rupees(option.price)}</span>
           <span className="text-base">+ GST</span>
         </p>
-        <Link href={`/book/details?pkg=${option.id}#booking`} className="cta book-btn flex min-h-14 flex-1 items-center justify-center px-6 text-[1.15rem]">
+        <Link href={`/book/details?pkg=${option.id}#booking`} className="cta book-btn flex min-h-14 flex-1 items-center justify-center whitespace-nowrap px-4 text-[1.15rem] max-[400px]:px-2">
           {card.apply ? "Apply Now" : "Book Now"}
           <span className="sr-only">
             : {card.name}, {option.label}

@@ -120,8 +120,9 @@ export function SiteHeader() {
             </span>
           </button>
 
+          {/* On the Virtual Run booking page (where the ads lead) it goes to that page's own booking box. */}
           {/* Always on the far right, on phones too, whether the menu is open or closed. */}
-          <Link href={bookHref} onClick={() => setOpen(false)} className="cta book-btn flex min-h-11 shrink-0 items-center whitespace-nowrap px-4 text-[1rem] max-[400px]:px-3 max-[340px]:px-2.5 max-[400px]:text-[0.9rem] sm:px-6 sm:text-[1.05rem]">
+          <Link href={pathname === "/book/virtual-run" ? "/book/virtual-run#choose" : bookHref} onClick={() => setOpen(false)} className="cta book-btn flex min-h-11 shrink-0 items-center whitespace-nowrap px-4 text-[1rem] max-[400px]:px-3 max-[340px]:px-2.5 max-[400px]:text-[0.9rem] sm:px-6 sm:text-[1.05rem]">
             Book Now
           </Link>
         </div>
