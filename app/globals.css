@@ -454,6 +454,13 @@ label:has(> input.sr-only:focus-visible) {
   -webkit-mask: url(/brand/stallion-logo.webp) center / contain no-repeat;
 }
 
+@media (max-width: 639px) {
+  .intro-shine {
+    mask-image: url("/_next/image?url=%2Fbrand%2Fstallion-logo.webp&w=640&q=75");
+    -webkit-mask-image: url("/_next/image?url=%2Fbrand%2Fstallion-logo.webp&w=640&q=75");
+  }
+}
+
 .intro-shine::before {
   content: "";
   position: absolute;

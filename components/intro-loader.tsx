@@ -54,8 +54,12 @@ export function IntroLoader() {
   return (
     <div ref={ref} aria-hidden className="intro">
       <div className="intro-logo">
-        {/* eslint-disable-next-line @next/next/no-img-element -- must paint at once, before the page's scripts */}
-        <img src="/brand/stallion-logo.webp" alt="" width={900} height={272} fetchPriority="high" decoding="sync" />
+        <picture>
+          {/* Phones: the copy the menu bar already loads, so the logo needs no second download. Same address in globals.css, .intro-shine. */}
+          <source media="(max-width: 639px)" srcSet="/_next/image?url=%2Fbrand%2Fstallion-logo.webp&w=640&q=75" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- must paint at once, before the page's scripts */}
+          <img src="/brand/stallion-logo.webp" alt="" width={900} height={272} fetchPriority="high" decoding="sync" />
+        </picture>
         <span className="intro-shine" />
       </div>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 const BLUE = "/footer/track-blue.webp";
 const GOLD = "/footer/track-gold.webp";
@@ -21,6 +21,23 @@ type Point = { x: number; y: number; d: number; t: number; pen: number; first?: 
  */
 export function FooterScene({ area, className }: { area: RefObject<HTMLElement | null>; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [near, setNear] = useState(false);
+
+  // The picture loads when the footer is about a screen and a half away. The browser's own lazy loading starts far earlier on slow phones.
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setNear(true);
+        io.disconnect();
+      },
+      { rootMargin: "1000px 0px" },
+    );
+    io.observe(canvas);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -204,7 +221,7 @@ export function FooterScene({ area, className }: { area: RefObject<HTMLElement |
     <div aria-hidden className={`pointer-events-none aspect-[1600/1000] ${className ?? ""}`}>
       {/* A plain picture: both copies must line up exactly, so neither is resized by the image service. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={BLUE} alt="" width={1600} height={1000} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full" />
+      {near && <img src={BLUE} alt="" width={1600} height={1000} decoding="async" className="absolute inset-0 h-full w-full" />}
       <canvas ref={ref} className="absolute inset-0 h-full w-full" />
     </div>
   );
