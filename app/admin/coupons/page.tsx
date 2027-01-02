@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ADMIN_COOKIE, isValidSession } from "@/lib/admin-auth";
 import { describe, todayIST, toRule, unusableReason } from "@/lib/coupons";
-import { packages } from "@/lib/packages";
+import { nameWithKm, packages } from "@/lib/packages";
 import { couponUses, listCoupons, storeIsLive } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -186,7 +186,7 @@ async function Coupons({ searchParams }: { searchParams: Promise<Search> }) {
             {packages.map((p) => (
               <label key={p.id} className="flex items-center gap-2">
                 <input type="checkbox" name="packages" value={p.id} className="size-4 accent-[#3b1f8e]" />
-                {p.chapter === "virtual" ? "Virtual" : "Race"} · {p.name}
+                {p.chapter === "virtual" ? "Virtual" : "Race"} · {nameWithKm(p)}
               </label>
             ))}
           </div>

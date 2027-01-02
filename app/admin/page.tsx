@@ -5,8 +5,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ADMIN_COOKIE, adminIsSetUp, isValidSession } from "@/lib/admin-auth";
 import { checkinUrl } from "@/lib/checkin";
-import { applyFilter, deliveryLabel, istDate, possibleDoubles, readFilter, statusLabel, summarise, type BookingFilter } from "@/lib/admin-bookings";
-import { packages } from "@/lib/packages";
+import { applyFilter, deliveryLabel, istDate, packageLabel, possibleDoubles, readFilter, statusLabel, summarise, type BookingFilter } from "@/lib/admin-bookings";
+import { nameWithKm, packages } from "@/lib/packages";
 import { ADD_ON_PRICE } from "@/lib/package-logic";
 import { listBookings, storeIsLive } from "@/lib/store";
 
@@ -173,7 +173,7 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
       {totals.byPkg.length > 0 && (
         <p className="m-0 text-sm leading-[1.6] text-ink/70">
           <span className="text-ink/50">Paid by package: </span>
-          {totals.byPkg.map((p) => `${p.name} ${p.count}`).join(" · ")}
+          {totals.byPkg.map((p) => `${p.name}: ${p.count}`).join(", ")}
         </p>
       )}
 
@@ -215,7 +215,7 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
             <option value="">All packages</option>
             {packages.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.chapter === "virtual" ? "Virtual" : "Race"} · {p.name}
+                {p.chapter === "virtual" ? "Virtual" : "Race"} · {nameWithKm(p)}
               </option>
             ))}
           </select>
@@ -258,7 +258,7 @@ async function Admin({ searchParams }: { searchParams: Promise<Search> }) {
                   {b.group ? <span className="block text-xs font-normal text-ink/60">{b.group}</span> : null}
                 </span>
                 <span className="text-sm">
-                  {b.pkgName} <span className="text-ink/60">· {b.chapter === "virtual" ? "Virtual" : "Race Day"}</span>
+                  {packageLabel(b)} <span className="text-ink/60">· {b.chapter === "virtual" ? "Virtual" : "Race Day"}</span>
                   {b.bib ? <span className="block text-xs text-ink/60">BIB {b.bib}</span> : null}
                 </span>
                 <span className="text-sm tabular-nums">{b.phone}</span>

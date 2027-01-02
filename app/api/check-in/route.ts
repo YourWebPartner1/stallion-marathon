@@ -6,7 +6,7 @@ import { ADULT_SIZES, GENDERS, KID_SIZES } from "@/lib/group";
 import { sendMail, teamAddress } from "@/lib/mail";
 import { reportError } from "@/lib/monitor";
 import { currentWorkshop, extraCount, extrasProblem, hasPin, heldProblem, picksRequired, readRunnerExtras, relevantExtras } from "@/lib/package-logic";
-import { priceOf } from "@/lib/packages";
+import { nameWithKm, priceOf } from "@/lib/packages";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { loadGroup, saveGroup } from "@/lib/store";
 import { seatsLeft } from "@/lib/workshop-seats";
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
     if (booking) await recordPaid(booking);
     const lines = [
       ["Booking", order.replace(/-[0-9a-f]{6}$/, "")],
-      ["Package", pkg.name],
+      ["Package", nameWithKm(pkg)],
       ["Runner", first.name],
       ...(pkg.kid ? [["Parent or guardian", guardian]] : []),
       ["Date of birth, gender", `${dob}, ${gender}`],
@@ -122,7 +122,7 @@ export async function POST(request: Request) {
     ] as [string, string][];
     await sendMail({
       to: teamAddress(),
-      subject: `Runner details received: ${first.name} (${pkg.name})`.slice(0, 160),
+      subject: `Runner details received: ${first.name} (${nameWithKm(pkg)})`.slice(0, 160),
       text: ["Runner details received from the website.", "", ...lines.map(([k, v]) => `${k}: ${v}`)].join("\n"),
       html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#1e1146"><p><strong>Runner details received</strong> from the website.</p><table cellpadding="6" style="border-collapse:collapse">${lines
         .map(([k, v]) => `<tr><td style="color:#6b5a99;vertical-align:top">${k.replace(/</g, "&lt;")}</td><td>${v.replace(/</g, "&lt;")}</td></tr>`)

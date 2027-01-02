@@ -1,5 +1,5 @@
-import { site, venue, virtualSubmitHow, virtualWinnersLine } from "@/lib/content";
-import type { Pkg } from "@/lib/packages";
+import { site, venue, virtualAppsLine, virtualSubmitHow, virtualWinnersLine } from "@/lib/content";
+import { nameWithKm, type Pkg } from "@/lib/packages";
 import type { GroupRunner } from "@/lib/group";
 
 /** Everything a confirmed booking email needs, gathered from the Cashfree order and payment. */
@@ -54,6 +54,7 @@ function nextSteps(p: Pkg) {
   if (p.chapter === "virtual")
     return [
       "Run your distance any day between 1 and 7 February 2027, anywhere you like.",
+      virtualAppsLine,
       virtualSubmitHow,
       virtualWinnersLine,
       "Your medal and goodie bag are shipped to the address you gave us.",
@@ -187,9 +188,9 @@ export function runnerEmail(b: PaidBooking) {
 export function teamEmail(b: PaidBooking, to: string) {
   const group: [string, string][] = (b.runners ?? []).map((r, i) => [
     `Runner ${i + 1}`,
-    [r.name, r.pkg.name, rupees(r.price), r.bib && `BIB ${r.bib}`, r.guardian && `parent: ${r.guardian}`, r.born, r.tshirt && `T-shirt ${r.tshirt}`, r.address, ...extraBits(r)].filter(Boolean).join(" · "),
+    [r.name, nameWithKm(r.pkg), rupees(r.price), r.bib && `BIB ${r.bib}`, r.guardian && `parent: ${r.guardian}`, r.born, r.tshirt && `T-shirt ${r.tshirt}`, r.address, ...extraBits(r)].filter(Boolean).join(" · "),
   ]);
-  const what = b.runners?.length ? `Group of ${b.runners.length}` : b.pkg.name;
+  const what = b.runners?.length ? `Group of ${b.runners.length}` : nameWithKm(b.pkg);
   const all: [string, string][] = [
     ["Booking number", b.ref],
     ...(b.bib ? ([["BIB number", String(b.bib)]] as [string, string][]) : []),

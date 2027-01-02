@@ -1,4 +1,4 @@
-import { priceOf } from "@/lib/packages";
+import { nameWithKm, priceOf } from "@/lib/packages";
 import type { BookingRecord } from "@/lib/store";
 
 /** The admin list's filters, read from the address (?q=&status=&chapter=&pkg=). */
@@ -77,11 +77,18 @@ export function possibleDoubles(list: BookingRecord[]) {
   return out;
 }
 
+/** A booking's package with its kilometres: "Trot · 5 km", or "Mustang · 21 km" once the runner has picked a distance. */
+export function packageLabel(b: BookingRecord) {
+  const pkg = priceOf(b.pkgId)?.pkg;
+  const name = pkg?.chapter === "virtual" ? nameWithKm(pkg) : b.pkgName;
+  return b.distance && !/\d+ km/.test(name) ? `${name} · ${b.distance}` : name;
+}
+
 /** Totals for the summary cards. */
 export function summarise(list: BookingRecord[]) {
   const paid = list.filter((b) => b.status === "paid");
   const byPkg = new Map<string, { name: string; count: number }>();
-  for (const b of paid) byPkg.set(b.pkgId, { name: b.pkgName, count: (byPkg.get(b.pkgId)?.count ?? 0) + 1 });
+  for (const b of paid) byPkg.set(b.pkgId, { name: priceOf(b.pkgId) ? nameWithKm(priceOf(b.pkgId)!.pkg) : b.pkgName, count: (byPkg.get(b.pkgId)?.count ?? 0) + 1 });
   return {
     paid: paid.length,
     payLater: list.filter((b) => b.status === "pay-later").length,
@@ -115,7 +122,7 @@ const COLUMNS: [string, (b: BookingRecord) => string | number | undefined][] = [
   ["Order ID", (b) => (b.status === "pay-later" ? "" : (b.order ?? b.orderId))],
   ["Group", (b) => b.group],
   ["Chapter", (b) => (b.chapter === "virtual" ? "Virtual Run" : "Race Day")],
-  ["Package", (b) => b.pkgName],
+  ["Package", (b) => packageLabel(b)],
   ["Price", (b) => b.price],
   ["Coupon", (b) => b.coupon],
   ["Discount", (b) => b.discount],

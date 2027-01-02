@@ -1,6 +1,6 @@
 import { esc, shell } from "@/lib/booking-email";
 import { checkinUrl } from "@/lib/checkin";
-import { site, venue, virtualSubmitHow, virtualWinnersLine } from "@/lib/content";
+import { site, venue, virtualAppsLine, virtualSubmitHow, virtualWinnersLine } from "@/lib/content";
 import type { BookingRecord } from "@/lib/store";
 
 /**
@@ -30,6 +30,7 @@ export const reminders: Reminder[] = [
     lines: [
       "The Virtual Run opens on Monday 1 February 2027. Run your distance any day from 1 to 7 February, anywhere you like.",
       "Use this week for a couple of easy runs, and pick your route.",
+      virtualAppsLine,
       virtualSubmitHow,
     ],
   },
@@ -41,7 +42,7 @@ export const reminders: Reminder[] = [
     heading: "Tomorrow, the run opens.",
     lines: [
       "From tomorrow, 1 February, until 7 February 2027, run your distance whenever it suits you.",
-      "Track it with any running app or watch, and keep a screenshot.",
+      virtualAppsLine,
       virtualSubmitHow,
     ],
   },
@@ -53,6 +54,7 @@ export const reminders: Reminder[] = [
     heading: "It's open. Go run.",
     lines: [
       "The Virtual Run is live from today until 7 February 2027.",
+      virtualAppsLine,
       virtualSubmitHow,
       virtualWinnersLine,
     ],

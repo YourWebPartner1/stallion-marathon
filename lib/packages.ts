@@ -78,6 +78,12 @@ export function priceOf(id: string) {
   return { pkg, gst, total: pkg.price + gst };
 }
 
+/** The package name with its kilometres, for the team (Maya, 2 January 2027): "Trot · 5 km". Race names already carry theirs. */
+export function nameWithKm(pkg: Pkg): string {
+  const km = pkg.chapter === "virtual" ? pkg.id.match(/^v-(\d+)$/)?.[1] : undefined;
+  return km ? `${pkg.name} · ${km === "50" ? "50 km (2 × 25 km)" : `${km} km`}` : pkg.name;
+}
+
 /**
  * Booking links (developer guide 4.2): /book/details?run=virtual&distance=10,
  * /book/details?run=race&distance=10&package=premium, /book/details?run=kids&distance=2, or the

@@ -330,7 +330,11 @@ export const winnersGet = [
  * Maya; change any line here and the Virtual Run page, FAQ and booking emails
  * follow.
  */
-export const virtualApps = "Strava, Garmin Connect, Nike Run Club, Google Fit, Apple Fitness, Samsung Health or Adidas Running";
+// Maya, 2 January 2027: name all such apps (Nike, Strava, Garmin, Apple and more). Google Health is the new name of the Fitbit app.
+export const virtualApps =
+  "Strava, Nike Run Club, Garmin Connect, Apple Fitness, Samsung Health, Google Health (Fitbit), Google Fit, Adidas Running, ASICS Runkeeper, MapMyRun, COROS, Polar Flow, Suunto, Zepp (Amazfit) or a similar running app";
+/** The same list as a line of its own: booking page, confirmation email and reminders. */
+export const virtualAppsLine = `Record your run on any of these apps: ${virtualApps}. The screenshot must show your name, the date, the distance and your time.`;
 /** The last day to send proof (Maya, 21 December 2026: 7 February, the last day of the run). While null, no date is shown. */
 export const virtualSubmitBy: string | null = "7 February 2027";
 /** When the Virtual Run winners are announced, such as "14 February 2027". [Maya to give the new date.] */

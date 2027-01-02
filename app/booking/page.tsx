@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { checkinToken } from "@/lib/checkin";
 import { AutoRefresh, ClearBookingDraft, ForgetPayment, PayAgain, PrintButton, WaitTimer } from "@/components/booking-status-client";
 import { bookingStatus, recordPaid, type BookingStatus } from "@/lib/confirm-booking";
-import { site, venue, virtualSubmitHow, virtualWinnersLine } from "@/lib/content";
+import { site, venue, virtualAppsLine, virtualSubmitHow, virtualWinnersLine } from "@/lib/content";
 import { extraBits, extraRows } from "@/lib/booking-email";
 import { orderRefunded } from "@/lib/store";
 import { ShareRun } from "@/components/share-run";
@@ -186,6 +186,7 @@ async function Status({ orderId }: { orderId: string }) {
     b.pkg.chapter === "virtual"
       ? [
           "Run your distance any day between 1 and 7 February 2027, anywhere you like.",
+          virtualAppsLine,
           virtualSubmitHow,
           virtualWinnersLine,
           "Your medal and goodie bag are shipped to the address you gave us.",
